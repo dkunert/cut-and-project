@@ -60,6 +60,8 @@ no finite period.
 - `LaTeX/rational_cut_and_project_gap_periods.tex` — main paper
   (statements, proofs, related-literature discussion, and Lean
   correspondence in Table 1).
+- **[Download the PDF](https://github.com/dkunert/cut-and-project/releases/latest/download/rational_cut_and_project_gap_periods.pdf)**
+  (built by CI from the latest tagged release).
 
 ## Companion work
 
