@@ -50,6 +50,18 @@ Lean~4 formalization}
 
 \date{June 1, 2026}
 
+% amsart's \footnoterule has a non-zero net height (11pt - \footnotesep) that
+% TeX's page builder does not see, so a tightly filled page with footnotes
+% comes out slightly overfull. Reserve that height in \skip\footins and take
+% it back inside the rule: the printed spacing is unchanged, only the page
+% builder's bookkeeping becomes exact.
+\makeatletter
+\AtBeginDocument{%
+  \@tempdima=\dimexpr 11\p@-\footnotesep\relax
+  \advance\skip\footins by \@tempdima
+  \edef\footnoterule{\kern-\the\@tempdima
+    \kern-.4\p@\hrule\@width 5pc\kern11\p@\kern-\footnotesep}}
+\makeatother
 \begin{document}
 
 \begin{abstract}
