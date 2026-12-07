@@ -102,8 +102,9 @@ with larger multiplicity form a proper cyclic interval after passing to the
 \(m\)-stepping parametrization (a relabeling of the residues by the
 invertible multiplier \(m \equiv -\alpha\beta^{-1} \pmod{D}\)); its only
 translational symmetry is the identity,
-which rules out any smaller period.  The algebraic core of both proofs
-has been formalized in Lean~4.
+which rules out any smaller period.  Lean~4 verifies both period length
+formulas for the integer projection coordinate
+\(\tilde p = \beta x + \alpha y\) of the accepted lattice points.
 \end{abstract}
 
 \maketitle
@@ -184,14 +185,17 @@ formula then follows from the same residue-distribution analysis: under
 and multiset coincide as sequences; under \(N \ge D\) every residue is hit
 and the underlying set is~\(\mathbb{Z}\) in the \(\tilde{p}\)-coordinate.
 
-The algebraic core of both proofs has been formalized in Lean~4, with the
-geometric residue map
-\(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) threaded through to the period
-theorems on both the multiset and set sides.  The formalization verifies
-the residue-class and minimal-period arguments; the strip-to-residue
-reduction itself is hand-verified in Sections~\ref{sec:setup}
-and~\ref{subsec:step2} and forms the boundary between the two layers
-documented in Section~\ref{subsec:lean_scope}.
+Theorems~\ref{thm:main} and~\ref{thm:setperiod} have been formalized in
+Lean~4.  The formalization verifies
+the residue-class and minimal-period arguments for the residue model, with
+the geometric residue map
+\(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) threaded through on both the
+multiset and set sides, and it verifies the strip-to-residue reduction of
+Sections~\ref{subsec:step1} and~\ref{subsec:step2}.  Both theorems
+are thereby machine-checked, in the coordinate~\(\tilde p\), as statements
+about the accepted lattice points of the strip.  The two layers, and what
+remains outside the formalization, are documented in
+Section~\ref{subsec:lean_scope}.
 
 The paper is organized as follows.  Section~\ref{sec:setup} gives the
 construction and fixes the two multiplicity conventions.
@@ -1849,28 +1853,32 @@ aperiodic side is the classical setting of model sets and aperiodic order
 % =====================================================================
 
 The main period theorems of this paper have been formalized in
-Lean~4~\cite{Moura2021} using the Mathlib library~\cite{Mathlib2020},
-at the level of their residue-combinatorial core: the machine-checked
-layer starts from the residue model, while the strip-to-residue
-reduction is hand-verified (see Section~\ref{subsec:lean_scope} for
-the precise boundary between the two layers).
+Lean~4~\cite{Moura2021} using the Mathlib library~\cite{Mathlib2020}.
 The rational case (Theorems~\ref{thm:main} and~\ref{thm:setperiod})
-is formalized in this residue-model form in
-\texttt{Basic.lean}, including the geometric residue
+is formalized in two files.  \texttt{Basic.lean} proves both theorems
+for the residue model, including the geometric residue
 map \(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) (the multiplier is
-threaded through to the headline theorems
+threaded through to the theorems
 \texttt{main\_\allowbreak theorem\_\allowbreak geometric\_\allowbreak concrete}
 and \texttt{set\_\allowbreak main\_\allowbreak theorem\_\allowbreak geometric\_\allowbreak concrete}).
+\texttt{Strip.lean} proves the strip-to-residue reduction and derives
+the headline theorems
+\texttt{main\_\allowbreak theorem\_\allowbreak strip} and
+\texttt{set\_\allowbreak main\_\allowbreak theorem\_\allowbreak strip},
+which state the two period formulas for the accepted lattice points of
+the strip~\eqref{eq:points} and mention neither residues nor the residue
+model (see Section~\ref{subsec:lean_scope} for the precise scope).
 The irrational case (Proposition~\ref{prop:irrational}) is formalized
-separately in \texttt{Irrational.lean}.  The two files together
-comprise approximately 3{,}760 lines of verified code with no
+separately in \texttt{Irrational.lean}.  The three files together
+comprise approximately 4{,}620 lines of verified code with no
 \texttt{sorry} axioms, and are available in the accompanying code
 repository~\cite{Kunert2026} under \texttt{Lean/CutAndProject/}.
 
 \subsection{Architecture}\label{subsec:lean_arch}
 
-The proof is structured in two parts, an abstract Lean part and a
-concrete Lean part.  The abstract part proves
+The proof for the residue model (\texttt{Basic.lean}) is structured in
+two parts, an abstract Lean part and a concrete Lean part.  The abstract
+part proves
 Theorem~\ref{thm:main} from four abstract axioms collected in a
 typeclass \texttt{GeometricProjection}:
 \begin{enumerate}
@@ -1896,6 +1904,53 @@ Each axiom is discharged by a separate lemma
 \texttt{period\_degenerate\_concrete},
 \texttt{sigma\_of\_period\_concrete}).
 
+\paragraph{From the residue model to the strip.}
+\texttt{Strip.lean} (863 lines) connects the residue model to the
+construction of Section~\ref{sec:setup}.  It defines the accepted lattice
+points~\eqref{eq:points}, the invariant \(r = \alpha x - \beta y\) and the
+coordinate \(\tilde p = \beta x + \alpha y\)
+(\texttt{acceptedPoints}, \texttt{invariant}, \texttt{ptilde}), and
+proceeds in four steps.
+\begin{enumerate}
+    \item \emph{Strip-to-residue reduction}
+          (Sections~\ref{subsec:step1} and~\ref{subsec:step2}).  The strip
+          condition is the bound~\eqref{eq:r_range} on the invariant
+          (\texttt{mem\_\allowbreak acceptedPoints\_\allowbreak iff}), and
+          for every integer \(p\) the invariant maps the lattice points
+          with \(\tilde p = p\) bijectively onto the levels \(r\) with
+          \(c_r \equiv p \pmod{D}\) (\texttt{invariant\_bijOn}).  Hence the
+          number of accepted lattice points with \(\tilde p = p\) is the
+          value of the hit counter of the residue model at the residue
+          of~\(p\) (\texttt{card\_\allowbreak accepted\_\allowbreak fibre}).
+    \item \emph{Uniqueness of enumerations}
+          (Sections~\ref{subsec:gapseq} and~\ref{subsec:setdef}).  Two
+          nondecreasing \(\mathbb{Z}\)-indexed integer sequences in which
+          every value occurs the same finite number of times differ by a
+          translation of the index
+          (\texttt{exists\_\allowbreak shift\_\allowbreak of\_\allowbreak monotone}),
+          as do two strictly increasing sequences with the same range
+          (\texttt{exists\_\allowbreak shift\_\allowbreak of\_\allowbreak strictMono});
+          a translation of the index does not change the period length
+          (\texttt{hasPeriodLength\_shift}).
+    \item \emph{The sequences of the residue model enumerate the projected
+          points.}  The sorted sequence of \texttt{Basic.lean} is
+          nondecreasing and takes every integer exactly as often as the hit
+          counter prescribes
+          (\texttt{sorted\_\allowbreak multiset\_\allowbreak unit\_\allowbreak monotone},
+          \texttt{sorted\_\allowbreak multiset\_\allowbreak unit\_\allowbreak fibre\_\allowbreak ncard});
+          its set-valued analogue is strictly increasing, and its range
+          consists of the integers whose residue is hit
+          (\texttt{set\_\allowbreak sorted\_\allowbreak unit\_\allowbreak strictMono},
+          \texttt{range\_\allowbreak set\_\allowbreak sorted\_\allowbreak unit}).
+    \item \emph{Transfer.}  Steps~1--3 carry the two theorems of
+          \texttt{Basic.lean} over to every enumeration of the strip
+          (\texttt{main\_\allowbreak theorem\_\allowbreak strip},
+          \texttt{set\_\allowbreak main\_\allowbreak theorem\_\allowbreak strip}),
+          and such enumerations exist
+          (\texttt{exists\_\allowbreak strip\_\allowbreak enumeration},
+          \texttt{exists\_\allowbreak strip\_\allowbreak set\_\allowbreak enumeration}).
+\end{enumerate}
+
 \paragraph{Irrational case.}
 The irrational case (Proposition~\ref{prop:irrational}) is formalized
 in \texttt{Irrational.lean} (896 lines), separately from the rational
@@ -1920,7 +1975,8 @@ window \(W\).
 
 Table~\ref{tab:lean} gives the correspondence between the main
 results of this paper and the Lean~4 declarations.  The rational
-case lives in \texttt{Basic.lean}; the irrational case
+case lives in \texttt{Basic.lean} (residue model) and
+\texttt{Strip.lean} (strip level); the irrational case
 (Section~\ref{sec:irrational}) lives in \texttt{Irrational.lean}.
 
 \begin{table}[ht]
@@ -1992,6 +2048,29 @@ Theorem~\ref{thm:setperiod} for an arbitrary unit twist
 Theorem~\ref{thm:setperiod} for \(c_r\) enumeration (geometric)
   & \texttt{set\_main\_theorem\_geometric\_concrete} & 2849 \\
 \hline
+\multicolumn{3}{l}{\textit{Strip level (Sections~\ref{sec:setup}, \ref{subsec:step1} and~\ref{subsec:step2}, file \texttt{Strip.lean})}} \\
+\hline
+Accepted lattice points \(\mathbf{C}\), equation~\eqref{eq:points}
+  & \texttt{acceptedPoints} & 63 \\
+Equation~\eqref{eq:r_range} (strip condition as a bound on \(r\))
+  & \texttt{mem\_acceptedPoints\_iff} & 75 \\
+Step~2 (points over \(p\) \(\leftrightarrow\) levels with \(c_r \equiv p\))
+  & \texttt{invariant\_bijOn} & 202 \\
+Strip-to-residue reduction (fibre count)
+  & \texttt{card\_accepted\_fibre} & 260 \\
+Uniqueness of the enumeration (set)
+  & \texttt{exists\_shift\_of\_strictMono} & 299 \\
+Uniqueness of the enumeration (multiset)
+  & \texttt{exists\_shift\_of\_monotone} & 377 \\
+Theorem~\ref{thm:main} for the strip
+  & \texttt{main\_theorem\_strip} & 758 \\
+Existence of the enumeration (multiset)
+  & \texttt{exists\_strip\_enumeration} & 787 \\
+Theorem~\ref{thm:setperiod} for the strip
+  & \texttt{set\_main\_theorem\_strip} & 828 \\
+Existence of the enumeration (set)
+  & \texttt{exists\_strip\_set\_enumeration} & 853 \\
+\hline
 \multicolumn{3}{l}{\textit{Irrational case (Section~\ref{sec:irrational}, file \texttt{Irrational.lean})}} \\
 \hline
 Step~1 (\(\tilde p\) injective on \(\mathbb{Z}^2\))
@@ -2017,9 +2096,9 @@ Proposition~\ref{prop:irrational} (multiset \(=\) set)
 \hline
 \end{tabular}
 \caption{Correspondence between paper results and Lean~4 declarations.
-Line numbers in the upper part of the table refer to
-\texttt{Basic.lean}, those in the lower part to
-\texttt{Irrational.lean}, both under
+Line numbers in the first three parts of the table refer to
+\texttt{Basic.lean}, those in the fourth part to \texttt{Strip.lean},
+and those in the last part to \texttt{Irrational.lean}, all under
 \texttt{Lean/\allowbreak CutAndProject/\allowbreak CutAndProject/} in the
 accompanying code repository version submitted with the
 paper~\cite{Kunert2026}.}
@@ -2028,22 +2107,37 @@ paper~\cite{Kunert2026}.}
 
 \subsection{Scope of the formalization}\label{subsec:lean_scope}
 
-The formalization is structured in two layers, distinguishing what is
-machine-checked from what is hand-verified in the present paper.
+The formalization of the rational case has two layers, both
+machine-checked, and a final step that joins them.
 
-\paragraph{Layer~1: hand-verified strip-to-residue reduction
-(Sections~\ref{sec:setup} and~\ref{subsec:step2}).} The geometric content
-of the cut-and-project construction --- the strip in~\(\mathbb{R}^2\),
-the projection onto \(y = (\alpha/\beta)x\), and the derivation of the
-residue formula \(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) in
-equation~\eqref{eq:residue} --- is verified by hand in
-Sections~\ref{sec:setup} and~\ref{subsec:step2}.
+\paragraph{Layer~1: strip-to-residue reduction
+(Sections~\ref{sec:setup}, \ref{subsec:step1} and~\ref{subsec:step2};
+file \texttt{Strip.lean}).} The geometric input of the cut-and-project
+construction is formalized directly: the accepted lattice points are the
+integer points satisfying~\eqref{eq:points} (\texttt{acceptedPoints}),
+and \(\tilde p = \beta x + \alpha y\) is the coordinate along the line
+(\texttt{ptilde}).  The reduction of Sections~\ref{subsec:step1}
+and~\ref{subsec:step2}, including the derivation of the residue formula
+\(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) in
+equation~\eqref{eq:residue}, is proved in the form
+\[
+    \#\{z \in \mathbf{C} : \tilde p(z) = p\}
+    \;=\;
+    \#\{r \in \mathcal{R} : c_r \equiv p \pmod{D}\}
+    \qquad\text{for every } p \in \mathbb{Z}
+\]
+(\texttt{invariant\_bijOn}, \texttt{card\_\allowbreak accepted\_\allowbreak fibre});
+the right-hand side is the value, at the residue of~\(p\), of the hit
+counter \texttt{count\_\allowbreak hits\_\allowbreak unit} of
+Layer~2, taken with the geometric multiplier, the first level
+\(r_0 = -\lfloor\omega\beta\rfloor\) and \(N\) levels.
 This layer reduces the geometric problem to a discrete enumeration of
 \(N\) consecutive residue classes modulo~\(D\) under the multiplier
 \(m = -\alpha\beta^{-1}\).
 
-\paragraph{Layer~2: machine-checked residue model with the geometric
-multiplier (Sections~\ref{sec:proof}--\ref{sec:setvalued}).} Starting
+\paragraph{Layer~2: residue model with the geometric
+multiplier (Sections~\ref{sec:proof}--\ref{sec:setvalued}; file
+\texttt{Basic.lean}).} Starting
 from the residue model, the Lean formalization \emph{includes the
 geometric multiplier as a first-class object}.  Specifically:
 
@@ -2064,7 +2158,7 @@ geometric multiplier as a first-class object}.  Specifically:
           \texttt{sorted\_\allowbreak multiset\_\allowbreak unit},
           \texttt{difference\_\allowbreak sequence\_\allowbreak unit}).
     \item Theorem~\ref{thm:main} is established for the unit-aware
-          residue enumeration in the headline statement
+          residue enumeration in the statement
           \[
               \texttt{main\_theorem\_geometric\_concrete}
           \]
@@ -2095,24 +2189,67 @@ multiplicity function.  The unit-aware analogue
 \texttt{set\_difference\_sequence\_unit} mirrors this construction with
 \texttt{count\_hits\_unit} in place of \texttt{count\_hits}, and
 \texttt{set\_main\_theorem\_geometric\_concrete} establishes
-Theorem~\ref{thm:setperiod} for the residue-combinatorial core with
-the geometric multiplier \(u = -\alpha\beta^{-1}\) threaded through to
-the final theorem.
+Theorem~\ref{thm:setperiod} for the residue model with
+the geometric multiplier \(u = -\alpha\beta^{-1}\).
 
-\paragraph{Boundary between the two layers.} The hand-verified
-strip-to-residue reduction of Layer~1 is standard cut-and-project
-mathematics.  Layer~2 proves the period theorems not only for the
+Layer~2 proves the period theorems not only for the
 normalized residue map (\(u = 1\)), for which the abstract typeclass
 \texttt{GeometricProjection} is instantiated, but also, via dedicated
 unit-aware theorems, for arbitrary unit twists, so that the
 geometric multiplier is fully threaded through to the period theorems on
 both the multiset and set sides.
 
-\paragraph{Outside the formalization.} The corollaries of
+\paragraph{Joining the two layers.} The theorems of Layer~2 are
+statements about sequences that are defined combinatorially.
+\texttt{Strip.lean} proves that these sequences enumerate the projected
+points: with the geometric multiplier, \texttt{sorted\_multiset\_unit} is
+nondecreasing and takes every integer \(p\) exactly
+\(\#\{z \in \mathbf{C} : \tilde p(z) = p\}\) times, and
+\texttt{set\_sorted\_unit} is strictly increasing with range
+\(\tilde p(\mathbf{C})\).  Since such enumerations are unique up to a
+translation of the index, which does not change the period length, this
+yields the two headline theorems.
+\begin{itemize}
+    \item \texttt{main\_theorem\_strip}: for every bijection
+          \(e \colon \mathbb{Z} \to \mathbf{C}\) for which
+          \(i \mapsto \tilde p(e(i))\) is nondecreasing, the sequence
+          \(\delta^{(i)} = \tilde p(e(i+1)) - \tilde p(e(i))\) has the
+          minimal period~\eqref{eq:formula}.
+    \item \texttt{set\_main\_theorem\_strip}: for every strictly
+          increasing \(s \colon \mathbb{Z} \to \mathbb{Z}\) with range
+          \(\tilde p(\mathbf{C})\), the sequence
+          \(\delta^{(i)}_{\mathrm{set}} = s(i+1) - s(i)\) has the minimal
+          period~\eqref{eq:setformula}.
+\end{itemize}
+These are Theorems~\ref{thm:main} and~\ref{thm:setperiod} for the gap
+sequences~\eqref{eq:delta} and~\eqref{eq:delta_set}.  Neither statement
+mentions residues, the multiplier, or the sequences of Layer~2: beyond
+standard Mathlib notions, a reader has to check only the definitions of
+the strip, of~\(\tilde p\), and of the minimal period
+(\texttt{acceptedPoints}, \texttt{ptilde}, \texttt{HasPeriodLength}).
+Enumerations of both kinds exist
+(\texttt{exists\_\allowbreak strip\_\allowbreak enumeration},
+\texttt{exists\_\allowbreak strip\_\allowbreak set\_\allowbreak enumeration}),
+so the statements are not vacuous.  A variant,
+\texttt{main\_\allowbreak theorem\_\allowbreak strip\_\allowbreak of\_\allowbreak fibres},
+states the multiset theorem for an arbitrary nondecreasing sequence that
+takes every value \(p\) exactly
+\(\#\{z \in \mathbf{C} : \tilde p(z) = p\}\) times.
+
+\paragraph{Outside the formalization.} The Lean statements are formulated
+in the coordinate~\(\tilde p\); the passage from the orthogonal projection
+to~\(\tilde p\) in Sections~\ref{subsec:projection}
+and~\ref{subsec:gapseq}, a rescaling by a positive constant, is not
+formalized.  Corollary~\ref{cor:setlemultiset} and the corollaries of
 Section~\ref{sec:corollaries} are derived by hand.  In particular, the
 headline theorems are stated for the window of Section~\ref{sec:setup}, that
 is, for the first level \(r_0 = -\lfloor\omega\beta\rfloor\) and the count
-\(N\) of~\eqref{eq:ND}; the shifted-window statement of
+\(N\) of~\eqref{eq:ND}.  For a shifted window, only the fibre count of
+Layer~1 is formalized, for an arbitrary integer interval \([a, b]\) of levels
+(\texttt{card\_\allowbreak fibre\_\allowbreak of\_\allowbreak level\_\allowbreak interval}).
+The window \(I_t\) of Section~\ref{subsec:offsets} is the case
+\(a = \lceil t - \omega\beta \rceil\), \(b = \lfloor t + \omega\alpha \rfloor\);
+this identification, the period statement of
 Corollary~\ref{cor:offset} and the gap values of
 Corollary~\ref{cor:gapvalues} are not formalized.
 
@@ -2248,7 +2385,7 @@ formula of the present kind is formulated there.  Neither the modulus
 \(D = \alpha^2+\beta^2\) nor the multiset/set period dichotomy occurs in
 either reference.  The
 present formula records, with an explicit closed form and a machine-checked
-proof of its residue-combinatorial core, precisely the case these standard
+proof, precisely the case these standard
 treatments set aside as degenerate.
 
 The word ``rational'' also occurs in this literature with a different
@@ -2355,6 +2492,12 @@ review of version~\texttt{v1.8} of this paper by OpenAI's GPT-6.2~Astra.
 Anthropic's Claude Fable~5.2, working through the Claude~Code agent, checked the
 claims of that review and drafted the corresponding text, including the proof of
 Corollary~\ref{cor:gapvalues}; GPT-6.2~Astra reviewed the draft.
+The extension to shifted windows and a Lean lemma for the strip-to-residue
+reduction were first suggested by optional notes of the automated check that the
+preprint platform aiXiv ran on this paper (aiXiv:2612.02560).
+The review of version~\texttt{v1.8} formulated that lemma as a fibrewise
+bijection between the strip and the residue model; Claude Fable~5.2 proved it in
+\texttt{Strip.lean} and derived both period theorems for the strip.
 The author has independently verified the mathematical content and accepts full
 responsibility for the results and any errors.
 

@@ -505,9 +505,9 @@ def HasPeriodLength (s : ℤ → ℤ) (L : ℕ) : Prop :=
 Abstract interface for the combinatorial residue model obtained by reducing
 the cut-and-project geometry to the distribution of `N` consecutive residue
 classes modulo `D = α² + β²`. The four axioms are periodic-combinatorial
-in nature; the geometric construction is not formalised from first
-principles. Concrete instances are built from the geometric data via
-`GeometricProjectionConcrete`.
+in nature. This file treats the residue model; `Strip.lean` proves its
+connection to the accepted lattice points of the strip. The instance
+`GeometricProjectionConcrete` covers the normalized sequence (`u = 1`).
 -/
 class GeometricProjection (α β : ℕ) (ω : ℝ) (s : ℤ → ℤ) [NeZero (α ^ 2 + β ^ 2)] where
   N_pos : 0 < (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat
@@ -1410,7 +1410,7 @@ private lemma sorted_multiset_unit_of_lt_N (α β : ℕ) (ω : ℝ)
   simp only [sorted_multiset_unit, h_mod, h_div, Int.toNat_natCast, zero_mul,
              add_zero]
 
-private lemma cumulative_hits_unit_mono (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
+lemma cumulative_hits_unit_mono (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ) :
     Monotone (cumulative_hits_unit α β ω u) := by
   intro a b hab
@@ -1465,7 +1465,7 @@ private lemma cumulative_hits_unit_eq_N (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2
         (((-⌊ω * ↑β⌋ : ℤ) : ZMod (α ^ 2 + β ^ 2)).val)
         (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat]
 
-private lemma V_unit_lt_D (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
+lemma V_unit_lt_D (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
     (k : ℕ) (hk : k < (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat) :
     V_unit α β ω u k < α ^ 2 + β ^ 2 := by
@@ -1479,7 +1479,7 @@ private lemma V_unit_lt_D (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
         Nat.find_min' h_exists ((cumulative_hits_unit_eq_N α β ω u).symm ▸ hk)
     _ < α ^ 2 + β ^ 2 := Nat.sub_lt (NeZero.pos _) Nat.one_pos
 
-private lemma V_unit_eq_iff (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
+lemma V_unit_eq_iff (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
     (k : ℕ) (hk : k < (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat) (v : ℕ) :
     V_unit α β ω u k = v ↔
@@ -1510,7 +1510,7 @@ private lemma V_unit_eq_iff (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
             (show Nat.find h_exists ≤ v - 1 by omega)
         linarith [Nat.find_spec h_exists]
 
-private lemma V_unit_fiber_card (α β : ℕ) (ω : ℝ) (_h_ω : 0 ≤ ω)
+lemma V_unit_fiber_card (α β : ℕ) (ω : ℝ) (_h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)] (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
     (v : ℕ) (hv : v < α ^ 2 + β ^ 2) :
     let N := (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat
@@ -2498,11 +2498,11 @@ theorem main_theorem_geometric_concrete
   main_theorem_unit_concrete α β h_coprime ω h_ω (multiplier α β h_coprime)
 
 /--
-The geometric residue of the integer point indexed by `r`, as defined in
-equation `eq:residue` of the paper:
+The common projection residue of the lattice points on level `r`, as defined
+in equation `eq:residue` of the paper:
 `c_r ≡ -α · β⁻¹ · r (mod D)`.
 
-This formalises the residue-class formula used by Section 3 of the paper
+This formalises the residue-class formula of Section 4.2 of the paper
 (strip-to-residue reduction). The function below is just `multiplier · r`
 in `ZMod D`; the bridge lemma `c_r_eq_multiplier_mul_r` makes the equation
 to the paper explicit, and `count_hits_unit_multiplier_eq_c_r_count`

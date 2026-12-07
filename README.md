@@ -77,44 +77,73 @@ companion project:
 
 ## Lean 4 formalization
 
-The mathematical core is formalized in
-`Lean/CutAndProject/CutAndProject/` across two files, totaling
-~3,760 lines with no `sorry`, `admit`, or `axiom`:
+The period theorems are formalized in
+`Lean/CutAndProject/CutAndProject/` across three files, totaling
+~4,620 lines with no `sorry`, `admit`, or `axiom`:
 
-- `Basic.lean` (~2,862 lines) — both period theorems for the
-  rational case (multiset and set conventions).
-- `Irrational.lean` (~896 lines) — Proposition 1 of the paper:
+- `Basic.lean` (~2,862 lines) — both period theorems for the residue
+  model of the rational case (multiset and set conventions).
+- `Strip.lean` (~863 lines) — the strip-to-residue reduction, and both
+  period theorems for the accepted lattice points of the strip itself.
+- `Irrational.lean` (~896 lines) — Proposition 8.1 of the paper:
   for positive irrational slope and window parameter $\omega > 0$,
   the projected gap sequence has no finite period.
 
-The headline theorems for the rational, geometric enumeration are:
+The headline theorems for the rational case are:
 
-- `main_theorem_geometric_concrete` — multiset period.
-- `set_main_theorem_geometric_concrete` — set period.
+- `main_theorem_strip` — multiset period. For every enumeration of the
+  accepted lattice points by $\mathbb{Z}$, each point once, in
+  nondecreasing order of $\tilde p = \beta x + \alpha y$, the gap
+  sequence has minimal period $N/D$ if $D \mid N$, and $N$ otherwise.
+- `set_main_theorem_strip` — set period. For every strictly increasing
+  enumeration of the set of projected values, the gap sequence has
+  minimal period $N$ if $N < D$, and $1$ otherwise.
 
-Both thread the geometric residue map
-$c_r \equiv -\alpha\beta^{-1}r \pmod{D}$ through to the concrete
-period statement. A full line-by-line correspondence between paper
-results and Lean declarations is given in Table 1 of the paper.
+Neither statement mentions residues. Both are derived from the
+residue-model theorems `main_theorem_geometric_concrete` and
+`set_main_theorem_geometric_concrete` of `Basic.lean`, which thread the
+geometric residue map $c_r \equiv -\alpha\beta^{-1}r \pmod{D}$ through
+to the concrete period statement. `exists_strip_enumeration` and
+`exists_strip_set_enumeration` show that such enumerations exist. A full
+line-by-line correspondence between paper results and Lean declarations
+is given in Table 1 of the paper.
 
 ### Architecture
 
-The proof has two layers.
+The proof has two layers, both machine-checked.
 
-**Layer 1:** The strip geometry and projection are reduced to a
-discrete enumeration of $N$ consecutive residue classes modulo $D$
-under the multiplier $m = -\alpha\beta^{-1}$ (Sections 2 and 4.2 of the
-paper).
+**Layer 1 (`Strip.lean`):** The strip geometry and projection are
+reduced to a discrete enumeration of $N$ consecutive residue classes
+modulo $D$ under the multiplier $m = -\alpha\beta^{-1}$ (Sections 2,
+4.1 and 4.2 of the paper): for every integer $p$, the accepted lattice
+points with $\beta x + \alpha y = p$ correspond bijectively to the
+levels $r$ with $c_r \equiv p \pmod{D}$ (`invariant_bijOn`,
+`card_accepted_fibre`).
 
-**Layer 2:** Starting from the residue model, Lean
+**Layer 2 (`Basic.lean`):** Starting from the residue model, Lean
 proves coprimality, residue distribution (uniform and non-uniform),
 the cyclic-interval structure, the trivial stabilizer lemma, generic
 minimality, the degenerate case, and the case dispatch — for both the
-multiset and set conventions. The geometric multiplier is threaded
-through via the `GeometricProjection` typeclass; the concrete instance
-`GeometricProjectionConcrete` discharges its four axioms. The
-set-valued enumeration mirrors the multiset construction with
-multiplicities flattened to $\{0,1\}$.
+multiset and set conventions. The abstract typeclass
+`GeometricProjection` is instantiated for the normalized residue map
+($u = 1$); the concrete instance `GeometricProjectionConcrete`
+discharges its four axioms. The geometric multiplier is handled by
+dedicated theorems for an arbitrary unit $u$
+(`main_theorem_unit_concrete`, `set_main_theorem_unit`), which
+`main_theorem_geometric_concrete` and
+`set_main_theorem_geometric_concrete` specialize to
+$u = -\alpha\beta^{-1}$. The set-valued enumeration mirrors the
+multiset construction with multiplicities flattened to $\{0,1\}$.
+
+`Strip.lean` then joins the two layers: the combinatorial sequences of
+Layer 2 enumerate the projected points, and such an enumeration is
+unique up to a shift of the index, which does not change the period.
+
+Not formalized: the rescaling between the orthogonal projection and the
+coordinate $\tilde p = \beta x + \alpha y$, and the corollaries of the
+paper (Corollary 6.2 and Section 7), which are derived by hand. For
+shifted windows (Corollary 7.8) only the fibre count is formalized
+(`card_fibre_of_level_interval`).
 
 ### Relation to Mathlib
 

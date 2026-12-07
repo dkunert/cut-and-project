@@ -699,7 +699,7 @@ private lemma ell_mem_projectedSet
     ell a ω ha ha_pos hω i ∈ projectedSet a ω :=
   ((enumerate a ω ha ha_pos hω) i).property
 
-/-- **Step 2 of Proposition 1.** If the gap sequence has finite period λ, there is a
+/-- **Step 2 of Proposition 8.1.** If the gap sequence has finite period λ, there is a
 non-zero lattice translation `v` with `tildeP v > 0` that preserves `acceptedSet`. -/
 theorem period_lifts_to_lattice_translation
     (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
@@ -793,7 +793,7 @@ private lemma sInternal_sub (z w : ℤ × ℤ) :
   push_cast
   ring
 
-/-- **Step 3 of Proposition 1.** If `v ∈ ℤ²` preserves `acceptedSet` under
+/-- **Step 3 of Proposition 8.1.** If `v ∈ ℤ²` preserves `acceptedSet` under
 addition, then `v = 0`. -/
 theorem lattice_translation_must_be_zero
     (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (v : ℤ × ℤ)
