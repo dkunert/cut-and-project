@@ -12,9 +12,9 @@ The formalisation comprises approximately 4,620 lines of verified code split acr
 
 The proof is structured in two parts.
 
-The first part states an abstract typeclass `GeometricProjection` collecting four axioms (positivity of `N`, that `N` is a period of the difference sequence, the degenerate case `D ∣ N`, and that any period induces a residue-preserving translation). Given these axioms, the generic minimality argument (`generic_minimality`) and the case dispatch (`main_theorem`) are proved purely algebraically.
+The first part states an abstract typeclass `GeometricProjection` collecting four hypotheses (positivity of `N`, that `N` is a period of the difference sequence, the degenerate case `D ∣ N`, and that any period induces a residue-preserving translation). Given these hypotheses, the generic minimality argument (`generic_minimality`) and the case dispatch (`main_theorem`) are proved purely algebraically.
 
-The second part constructs a concrete instance (`GeometricProjectionConcrete`) by defining the sorted multiset and the difference sequence explicitly, then discharges each axiom by a separate lemma:
+The second part constructs a concrete instance (`GeometricProjectionConcrete`) by defining the sorted multiset and the difference sequence explicitly, then discharges each hypothesis by a separate lemma:
 
 * `N_pos_concrete`
 * `period_N_concrete`

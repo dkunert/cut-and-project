@@ -277,24 +277,27 @@ the ordering of projected points is determined by
 
   % background lattice (faint gray)
   \foreach \x in {0,...,3} {
-    \foreach \y in {-1,...,7} {
+    \foreach \y in {-2,...,7} {
       \fill[gray!40] (\x,\y) circle (1.6pt);
     }
   }
 
   % strip shading (between l(x)=2x-2 and u(x)=2x+1)
   \begin{scope}
-    \clip (-0.3,-1.3) rectangle (3.6,7.6);
+    \clip (-0.3,-2.3) rectangle (3.6,7.6);
     \fill[blue!9] (-0.3,-2.6) -- (-0.3,0.4) -- (3.6,8.2) -- (3.6,5.2) -- cycle;
   \end{scope}
 
-  % strip boundaries and projection line (clipped)
+  % strip boundaries (clipped)
   \begin{scope}
-    \clip (-0.3,-1.3) rectangle (3.6,7.6);
+    \clip (-0.3,-2.3) rectangle (3.6,7.6);
     \draw[blue!55!black, thick] (-0.3, 0.4) -- (3.6, 8.2);   % u(x)
     \draw[blue!55!black, thick] (-0.3,-2.6) -- (3.6, 5.2);   % l(x)
-    \draw[red!70!black,  very thick]    (-0.3,-0.6) -- (3.6, 7.2);   % f(x)
   \end{scope}
+
+  % projection line; it runs past the plotted part of the strip so that
+  % it carries the projections of (0,-1) and (0,-2)
+  \draw[red!70!black,  very thick]    (-0.95,-1.9) -- (3.6, 7.2);   % f(x)
 
   % line labels (outside clip, near right edge)
   \node[font=\scriptsize, blue!55!black, anchor=west] at (3.62, 7.55)
@@ -305,7 +308,7 @@ the ordering of projected points is determined by
     {$l(x)=\tfrac{\alpha}{\beta}(x-\omega)$};
 
   % accepted lattice points (large blue dots)
-  \foreach \x/\y in {0/-1, 0/0, 0/1, 1/0, 1/1, 1/2, 1/3,
+  \foreach \x/\y in {0/-2, 0/-1, 0/0, 0/1, 1/0, 1/1, 1/2, 1/3,
                      2/2, 2/3, 2/4, 2/5,
                      3/4, 3/5, 3/6, 3/7} {
     \fill[blue!65!black] (\x,\y) circle (2.6pt);
@@ -313,7 +316,7 @@ the ordering of projected points is determined by
 
   % orthogonal projection of every accepted point onto f(x)=2x
   % proj of (x,y) onto f(x)=2x is at ((x+2y)/5, 2(x+2y)/5)
-  \foreach \x/\y in {0/-1, 0/0, 0/1, 1/0, 1/1, 1/2, 1/3,
+  \foreach \x/\y in {0/-2, 0/-1, 0/0, 0/1, 1/0, 1/1, 1/2, 1/3,
                      2/2, 2/3, 2/4, 2/5,
                      3/4, 3/5, 3/6, 3/7} {
     \pgfmathsetmacro{\px}{(\x + 2*\y)/5}
@@ -324,10 +327,11 @@ the ordering of projected points is determined by
 
   % axes
   \draw[->] (-0.3, 0) -- (3.7, 0) node[right, font=\small] {$x$};
-  \draw[->] (0, -1.3) -- (0, 7.7) node[above, font=\small] {$y$};
+  \draw[->] (0, -2.3) -- (0, 7.7) node[above, font=\small] {$y$};
   \foreach \x in {1,2,3}
     \node[below, font=\scriptsize] at (\x, -0.05) {$\x$};
-  \foreach \y in {-1,1,2,3,4,5,6,7}
+  % no tick labels below the x-axis: the projection line runs there
+  \foreach \y in {1,2,3,4,5,6,7}
     \node[left, font=\scriptsize] at (-0.05, \y) {$\y$};
 
 \end{tikzpicture}
@@ -601,13 +605,13 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
 
   % strip shading (same setup as Figure~\ref{fig:construction}: alpha=2, beta=1, omega=1)
   \begin{scope}
-    \clip (-0.3,-1.3) rectangle (3.6,7.6);
+    \clip (-0.3,-2.3) rectangle (3.6,7.6);
     \fill[blue!9] (-0.3,-2.6) -- (-0.3,0.4) -- (3.6,8.2) -- (3.6,5.2) -- cycle;
   \end{scope}
 
   % faint background lattice
   \foreach \x in {0,...,3} {
-    \foreach \y in {-1,...,7} {
+    \foreach \y in {-2,...,7} {
       \fill[gray!40] (\x,\y) circle (1.6pt);
     }
   }
@@ -616,7 +620,7 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
   \draw[blue!70!black,   thick] (0,1)   -- (3,7);   % r=-1: y=2x+1
   \draw[green!55!black,  thick] (0,0)   -- (3,6);   % r= 0: y=2x
   \draw[orange!80!black, thick] (0,-1) -- (3,5);   % r= 1: y=2x-1
-  \draw[red!65!black,    thick] (1,0)   -- (3,4);   % r= 2: y=2x-2
+  \draw[red!65!black,    thick] (0,-2) -- (3,4);   % r= 2: y=2x-2
 
   % accepted lattice points coloured by track
   \foreach \x/\y in {0/1, 1/3, 2/5, 3/7}
@@ -625,7 +629,7 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
     \fill[green!55!black]  (\x,\y) circle (2.6pt);
   \foreach \x/\y in {0/-1, 1/1, 2/3, 3/5}
     \fill[orange!80!black] (\x,\y) circle (2.6pt);
-  \foreach \x/\y in {1/0, 2/2, 3/4}
+  \foreach \x/\y in {0/-2, 1/0, 2/2, 3/4}
     \fill[red!65!black]    (\x,\y) circle (2.6pt);
 
   % r labels on the right
@@ -645,10 +649,10 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
 
   % axes
   \draw[->] (-0.3, 0) -- (3.7, 0) node[right, font=\small] {$x$};
-  \draw[->] (0, -1.3) -- (0, 7.7) node[above, font=\small] {$y$};
+  \draw[->] (0, -2.3) -- (0, 7.7) node[above, font=\small] {$y$};
   \foreach \x in {1,2,3}
     \node[below, font=\scriptsize] at (\x, -0.05) {$\x$};
-  \foreach \y in {-1,1,2,3,4,5,6,7}
+  \foreach \y in {-2,-1,1,2,3,4,5,6,7}
     \node[left, font=\scriptsize] at (-0.05, \y) {$\y$};
 
 \end{tikzpicture}
@@ -1879,7 +1883,7 @@ repository~\cite{Kunert2026} under \texttt{Lean/CutAndProject/}.
 The proof for the residue model (\texttt{Basic.lean}) is structured in
 two parts, an abstract Lean part and a concrete Lean part.  The abstract
 part proves
-Theorem~\ref{thm:main} from four abstract axioms collected in a
+Theorem~\ref{thm:main} from four abstract hypotheses, the fields of a
 typeclass \texttt{GeometricProjection}:
 \begin{enumerate}
     \item \(N > 0\) \hfill (\texttt{N\_pos})
@@ -1891,7 +1895,7 @@ typeclass \texttt{GeometricProjection}:
           by some \(\sigma\) with \(\sigma N = LD\)
           \hfill (\texttt{sigma\_of\_period})
 \end{enumerate}
-Given these axioms, the generic minimality argument
+Given these hypotheses, the generic minimality argument
 (\texttt{generic\_minimality}, corresponding to
 Section~\ref{subsec:step5}) and the case dispatch
 (\texttt{main\_theorem}, corresponding to Theorem~\ref{thm:main})
@@ -1899,7 +1903,7 @@ are proved purely algebraically.
 
 The concrete part constructs a concrete instance of this typeclass
 by defining the sorted multiset and gap sequence explicitly.
-Each axiom is discharged by a separate lemma
+Each field is discharged by a separate lemma
 (\texttt{N\_pos\_concrete}, \texttt{period\_N\_concrete},
 \texttt{period\_degenerate\_concrete},
 \texttt{sigma\_of\_period\_concrete}).
@@ -2130,7 +2134,7 @@ equation~\eqref{eq:residue}, is proved in the form
 the right-hand side is the value, at the residue of~\(p\), of the hit
 counter \texttt{count\_\allowbreak hits\_\allowbreak unit} of
 Layer~2, taken with the geometric multiplier, the first level
-\(r_0 = -\lfloor\omega\beta\rfloor\) and \(N\) levels.
+\(r_0 = -\lfloor\omega\beta\rfloor\) modulo~\(D\) and \(N\) levels.
 This layer reduces the geometric problem to a discrete enumeration of
 \(N\) consecutive residue classes modulo~\(D\) under the multiplier
 \(m = -\alpha\beta^{-1}\).

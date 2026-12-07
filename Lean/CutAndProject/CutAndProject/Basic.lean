@@ -504,7 +504,7 @@ def HasPeriodLength (s : ℤ → ℤ) (L : ℕ) : Prop :=
 /--
 Abstract interface for the combinatorial residue model obtained by reducing
 the cut-and-project geometry to the distribution of `N` consecutive residue
-classes modulo `D = α² + β²`. The four axioms are periodic-combinatorial
+classes modulo `D = α² + β²`. The four hypotheses are periodic-combinatorial
 in nature. This file treats the residue model; `Strip.lean` proves its
 connection to the accepted lattice points of the strip. The instance
 `GeometricProjectionConcrete` covers the normalized sequence (`u = 1`).
@@ -2845,7 +2845,7 @@ theorem set_main_theorem_unit
 
 /-- Geometric concrete set-valued main theorem. Specialises
 `set_main_theorem_unit` to `u = multiplier α β h_coprime` and discharges
-the dichotomy axioms via the unit-aware Phase C lemmas. -/
+the dichotomy hypotheses via the unit-aware Phase C lemmas. -/
 theorem set_main_theorem_geometric_concrete
     (α β : ℕ) (h_coprime : Nat.Coprime α β) (ω : ℝ) (h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)] :

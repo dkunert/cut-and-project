@@ -127,7 +127,7 @@ minimality, the degenerate case, and the case dispatch — for both the
 multiset and set conventions. The abstract typeclass
 `GeometricProjection` is instantiated for the normalized residue map
 ($u = 1$); the concrete instance `GeometricProjectionConcrete`
-discharges its four axioms. The geometric multiplier is handled by
+discharges its four hypotheses. The geometric multiplier is handled by
 dedicated theorems for an arbitrary unit $u$
 (`main_theorem_unit_concrete`, `set_main_theorem_unit`), which
 `main_theorem_geometric_concrete` and
