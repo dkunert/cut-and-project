@@ -27,7 +27,7 @@ make clean      # Remove binaries and object files
 
 ```bash
 cd src/python
-make run        # Run verify_paper.py against tests/*.csv (Python stdlib only, no venv needed)
+make run        # Run verify_paper.py against tests/*.csv, then verify_offsets_and_gaps.py (Python stdlib only, no venv needed)
 make clean      # Remove venv and __pycache__
 ```
 
@@ -63,7 +63,9 @@ Key functions:
 
 ### Python Code Structure
 
-**`verify_paper.py`** reads CSVs from `tests/` and verifies both period theorems and all corollaries of `LaTeX/rational_cut_and_project_gap_periods.tex`. Defaults to `../../tests/multiset_and_set_new_find_patterns_51012_lines.csv`, `../../tests/multiset_and_set_degenerate_patterns_5000_lines.csv`, and `../../tests/set_theorem_balanced_test.csv`. Pure stdlib — no external dependencies.
+**`verify_paper.py`** reads CSVs from `tests/` and verifies both period theorems and the window-parameter corollaries (Section 7.1) of `LaTeX/rational_cut_and_project_gap_periods.tex`. Defaults to `../../tests/multiset_and_set_new_find_patterns_51012_lines.csv`, `../../tests/multiset_and_set_degenerate_patterns_5000_lines.csv`, and `../../tests/set_theorem_balanced_test.csv`. Pure stdlib — no external dependencies.
+
+**`verify_offsets_and_gaps.py`** checks the shifted-window formula (Corollary 7.8) and the gap values with their frequencies (Corollary 7.11) by direct lattice enumeration on 20,000 pseudo-random windows (fixed seed, no input files). The counts it prints are quoted in the paper (Remark 7.14, label `rem:verification_offsets`); after a change of the sampler or its settings, update that remark and the script's `QUOTED_IN_PAPER` table together. Pure stdlib — no external dependencies.
 
 Earlier exploratory scripts (`main.py` with XGBoost / OLS / curve-fit, `anomaly.py`, `test_conjecture_7.py`, plus the older 70 977-line dataset) are archived under `experiments/src/`.
 

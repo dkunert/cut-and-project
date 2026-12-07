@@ -6,14 +6,14 @@ Checks, for every row:
   * Theorem 3.1 (multiset period):
         lambda_multiset = N        if D does not divide N
                         = N / D    if D divides N
-  * Theorem 4.6 (set-valued period):
+  * Theorem 6.1 (set-valued period):
         lambda_set = N             if N <  D
                    = 1             if N >= D
-  * Corollary 5.1 (finiteness):    lambda_multiset > 0  and  lambda_set > 0
-  * Corollary 5.2 (omega = 1):     lambda_multiset = alpha + beta + 1
-  * Corollary 5.3 (0 < omega < 1): lambda_multiset < alpha + beta + 1
-  * Corollary 5.4 (1 < omega < 2,  D nmid N): lambda_multiset >= alpha + beta + 1
-  * Corollary 5.5 (omega > 2,      D nmid N): lambda_multiset >  alpha + beta + 1
+  * Corollary 7.1 (finiteness):    lambda_multiset > 0  and  lambda_set > 0
+  * Corollary 7.2 (omega = 1):     lambda_multiset = alpha + beta + 1
+  * Corollary 7.3 (0 < omega < 1): lambda_multiset < alpha + beta + 1
+  * Corollary 7.4 (1 < omega < 2,  D nmid N): lambda_multiset >= alpha + beta + 1
+  * Corollary 7.6 (omega >= 2,     D nmid N): lambda_multiset >  alpha + beta + 1
 
 The CSVs use the six-column format
     o_n, o_d, a_n, a_d, period_multiset, period_set
@@ -23,6 +23,9 @@ Negative period_set values are reported separately (sentinel error codes
 emitted by aborted C-side runs).  The expected value from the theorem is
 also printed for any negative-sentinel row, so the user can patch the
 CSV if needed.
+
+The shifted-window formula (Corollary 7.8) and the gap values (Corollary
+7.11) are checked by verify_offsets_and_gaps.py, which needs no CSV input.
 
 Pure standard library; no third-party dependencies.
 """
@@ -110,7 +113,7 @@ def verify_csv(path: str) -> dict:
                 cor_medium_tested += 1
                 if period_multi >= Lambda:
                     cor_medium_pass += 1
-            if omega > 2 and N % D != 0:
+            if omega >= 2 and N % D != 0:
                 cor_large_tested += 1
                 if period_multi > Lambda:
                     cor_large_pass += 1
@@ -121,7 +124,7 @@ def verify_csv(path: str) -> dict:
     print()
     print(f"--- Multiset (Theorem 3.1) ---")
     print(f"  Mismatches: {multi_mismatches} / {total}")
-    print(f"--- Set (Theorem 4.6) ---")
+    print(f"--- Set (Theorem 6.1) ---")
     print(f"  Mismatches:        {set_mismatches} / {total}")
     print(f"  Negative sentinel: {set_negative_sentinels} / {total}")
     print(f"--- Finiteness ---")
@@ -132,10 +135,10 @@ def verify_csv(path: str) -> dict:
         print(f"  {label}: {status}")
 
     print(f"--- Corollaries ---")
-    report("5.2 (omega=1)            ", cor_omega1_pass, cor_omega1_tested)
-    report("5.3 (0<omega<1)          ", cor_small_pass, cor_small_tested)
-    report("5.4 (1<omega<2, D nmid N)", cor_medium_pass, cor_medium_tested)
-    report("5.5 (omega>2,   D nmid N)", cor_large_pass, cor_large_tested)
+    report("7.2 (omega=1)            ", cor_omega1_pass, cor_omega1_tested)
+    report("7.3 (0<omega<1)          ", cor_small_pass, cor_small_tested)
+    report("7.4 (1<omega<2, D nmid N)", cor_medium_pass, cor_medium_tested)
+    report("7.6 (omega>=2,  D nmid N)", cor_large_pass, cor_large_tested)
 
     return {
         "total": total,

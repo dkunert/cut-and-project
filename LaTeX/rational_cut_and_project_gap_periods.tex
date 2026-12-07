@@ -48,7 +48,7 @@ period length, set-valued period, multiplicity conventions,
 rational slope, residue classes, lattice projection,
 Lean~4 formalization}
 
-\date{June 1, 2026}
+\date{December 7, 2026}
 
 % amsart's \footnoterule has a non-zero net height (11pt - \footnotesep) that
 % TeX's page builder does not see, so a tightly filled page with footnotes
@@ -200,11 +200,13 @@ Section~\ref{sec:proof} proves the generic case \(D \nmid N\).
 Section~\ref{sec:degenerate} treats the uniform case \(D \mid N\).
 Section~\ref{sec:setvalued} states and proves the set-valued period formula
 and records its comparison with the multiset period.
-Section~\ref{sec:corollaries} records some immediate corollaries.
+Section~\ref{sec:corollaries} records some immediate corollaries, the
+extension to shifted windows, and the gap values with their frequencies.
 Section~\ref{sec:irrational} records the complementary irrational case.
 Section~\ref{sec:lean} describes the Lean~4 formalization.
 Section~\ref{sec:literature} discusses related literature.
-Section~\ref{sec:discussion} collects open questions.
+Section~\ref{sec:discussion} discusses the case split and states an open
+problem.
 
 % =====================================================================
 \section{Construction of the Sequences}\label{sec:setup}
@@ -1280,7 +1282,9 @@ All 51{,}729 cases match formula~\eqref{eq:setformula} with zero failures.
 \section{Corollaries}\label{sec:corollaries}
 % =====================================================================
 
-Throughout this section, \(\lambda\) denotes the multiset period
+\subsection{Dependence on the window parameter}\label{subsec:omega_corollaries}
+
+Throughout this subsection, \(\lambda\) denotes the multiset period
 \(\lambda_{\mathrm{multiset}}\) of Theorem~\ref{thm:main}.  Set-valued
 versions can be read off from Theorem~\ref{thm:setperiod}: for
 \(N < D\) one has \(\lambda_{\mathrm{set}} = \lambda_{\mathrm{multiset}}\)
@@ -1384,6 +1388,251 @@ In both corollaries above, the degenerate case \(D \mid N\) can produce
 small periods: \(\lambda = N/D\) may be much less than
 \(\Lambda_{\alpha,\beta}\).  This occurs when the window parameter is tuned so
 that the number of tracks is an exact multiple of \(D = \alpha^2+\beta^2\).
+\end{remark}
+
+\subsection{Transversal offsets}\label{subsec:offsets}
+
+The strip of Section~\ref{subsec:construction} is positioned so that the
+window \([-\omega\beta,\,\omega\alpha]\) of the invariant
+\(r = \alpha x - \beta y\) contains~\(0\).  The period formulas do not depend
+on this choice.  For \(t \in \mathbb{R}\), move the window to
+\[
+    I_t \;:=\; [\,t - \omega\beta,\; t + \omega\alpha\,],
+\]
+that is, shift both bounding lines \(l\) and \(u\) vertically by
+\(-t/\beta\), and let
+\[
+    \mathbf{C}_t \;:=\;
+    \bigl\{(x, y) \in \mathbb{Z}^2 : \alpha x - \beta y \in I_t\bigr\}
+\]
+be the resulting set of accepted lattice points, so that
+\(\mathbf{C}_0 = \mathbf{C}\).  The number of admissible levels is
+\begin{equation}\label{eq:Nt}
+    N_t \;:=\; \#\bigl(I_t \cap \mathbb{Z}\bigr)
+    \;=\; \lfloor t + \omega\alpha \rfloor - \lceil t - \omega\beta \rceil + 1,
+\end{equation}
+and \(N_0 = N\).
+
+\begin{corollary}[Shifted window]\label{cor:offset}
+Let \(t \in \mathbb{R}\).  If \(N_t \ge 1\), then the multiset and set gap
+sequences of \(\mathbf{C}_t\) have minimal periods
+\[
+    \lambda_{\mathrm{multiset}} \;=\;
+    \begin{cases}
+        N_t   & \text{if } D \nmid N_t, \\
+        N_t/D & \text{if } D \mid N_t,
+    \end{cases}
+    \qquad
+    \lambda_{\mathrm{set}} \;=\;
+    \begin{cases}
+        N_t & \text{if } N_t < D, \\
+        1   & \text{if } N_t \ge D,
+    \end{cases}
+\]
+that is, formulas~\eqref{eq:formula} and~\eqref{eq:setformula} hold with
+\(N_t\) in place of~\(N\).  If \(N_t = 0\), then
+\(\mathbf{C}_t = \emptyset\) and there is no gap sequence.
+\end{corollary}
+
+\begin{proof}
+The invariant \(r = \alpha x - \beta y\) of a point of \(\mathbf{C}_t\) is an
+integer in \(I_t\), so it lies in
+\(\mathcal{R}_t := I_t \cap \mathbb{Z}\), a set of \(N_t\) consecutive
+integers.  If \(N_t = 0\), no lattice point is accepted.  Let \(N_t \ge 1\).
+The argument of Section~\ref{subsec:step2} does not use the position of the
+window: for every integer \(r\), the lattice points with invariant \(r\) have
+the projected values \(P_r\) of~\eqref{eq:Pr}.  The projected multiset of
+\(\mathbf{C}_t\) is therefore \(\bigcup_{r \in \mathcal{R}_t} P_r\).  From
+there on, the proofs of Lemmas~\ref{lem:nonuniform} and~\ref{lem:uniform},
+Proposition~\ref{prop:generic_period}, and Theorems~\ref{thm:degenerate}
+and~\ref{thm:setperiod} use \(\mathcal{R}\) only through the fact that it
+consists of \(N\) consecutive integers, and they are valid for every value
+of its smallest element~\(r_0\).  They apply verbatim to \(\mathcal{R}_t\)
+and \(N_t\).
+\end{proof}
+
+\begin{remark}[How the offset enters]\label{rem:offset}
+The offset matters only through the count \(N_t\): replacing the first level
+\(r_0\) by \(r_0 + h\) translates the projected multiset by an integer
+congruent to \(mh\) modulo~\(D\), which merely shifts the index of the gap
+sequence.  A closed interval of
+length \(w := \omega(\alpha + \beta)\) contains \(\lfloor w \rfloor\) or
+\(\lfloor w \rfloor + 1\) integers, and both numbers occur as \(t\) varies;
+in particular the window contains no integer for some \(t\) exactly when
+\(w < 1\).
+The shifted windows also realize counts that the unshifted window never
+attains.  Since \(\gcd(\alpha, \beta) = 1\), the two floors in~\eqref{eq:ND}
+jump simultaneously exactly at the positive integers \(\omega = k\), where
+\(N\) jumps from \(k(\alpha + \beta) - 1\) to \(k(\alpha + \beta) + 1\); all
+other jumps have size~\(1\).  Hence \(N\) takes every positive integer value
+except the multiples of \(\alpha + \beta\).  For the slope
+\(\alpha/\beta = 1\), \(N = 2\lfloor\omega\rfloor + 1\) is odd while
+\(D = 2\), so the degenerate case \(D \mid N_t\) occurs only for shifted
+windows.  This is the only slope with that property:
+\(D = (\alpha + \beta)^2 - 2\alpha\beta\) and
+\(\gcd(\alpha + \beta, \alpha\beta) = 1\) give
+\(\gcd(\alpha + \beta, D) = \gcd(\alpha + \beta, 2)\), so \(\alpha + \beta\)
+divides \(D\) only for \(\alpha = \beta = 1\), and for every other slope the
+unshifted window already attains \(N = D\).
+\end{remark}
+
+\begin{example}[An offset changes the period]\label{ex:offset}
+Let \((\alpha, \beta, \omega) = (2, 1, 3/2)\), so that \(D = 5\) and
+\(m = 3\).  For \(t = 0\) the window \([-3/2,\,3]\) contains the five levels
+\(-1, \ldots, 3\); thus \(N = 5 = D\) and both periods equal~\(1\)
+(Example~\ref{ex:set_eq}).  For \(t = -1/4\) the window \([-7/4,\,11/4]\)
+contains only the four levels \(-1, 0, 1, 2\), with residues
+\(3r \bmod 5 = 2, 0, 3, 1\).  The projected values are the integers not
+congruent to \(4\) modulo~\(5\), the gap sequence is
+\((\ldots, 1, 1, 1, 2, 1, 1, 1, 2, \ldots)\), and both periods equal
+\(N_t = 4\).
+\end{example}
+
+\subsection{Gap values and their frequencies}\label{subsec:gapvalues}
+
+Theorems~\ref{thm:main} and~\ref{thm:setperiod} give the length of the
+repeating block of gaps, not its content.  The content is governed by the
+three-distance theorem (Section~\ref{sec:literature}) in its quantitative
+form.  Recall that the \emph{Farey sequence of order~\(N\)} is the increasing
+sequence of reduced fractions in \([0, 1]\) with denominator at most~\(N\),
+and let \(m \in \{1, \ldots, D-1\}\) be the representative of
+\(-\alpha\beta^{-1}\) modulo~\(D\) (Section~\ref{subsec:step4}).
+
+\begin{corollary}[Gap values and their frequencies]\label{cor:gapvalues}
+Measure gaps in the \(\tilde{p}\)-coordinate.
+\begin{enumerate}
+    \item[\textup{(a)}] Let \(N < D\).  Then \(m/D\) lies strictly between
+    two consecutive terms \(a/b < a'/b'\) of the Farey sequence of
+    order~\(N\).  Put
+    \[
+        \gamma \;:=\; bm - aD, \qquad \gamma' \;:=\; a'D - b'm.
+    \]
+    In either convention, every block of \(N\) consecutive gaps consists of
+    \(N - b\) gaps equal to~\(\gamma\), of \(N - b'\) gaps equal
+    to~\(\gamma'\), and of \(b + b' - N\) gaps equal to \(\gamma + \gamma'\).
+    If \(\gamma = \gamma'\), the first two counts add up: there are
+    \(2N - b - b'\) gaps equal to~\(\gamma\).
+    \item[\textup{(b)}] Let \(N \ge D\).  In the set convention every gap
+    equals~\(1\).  In the multiset convention every block of \(N\)
+    consecutive gaps consists of \(D\) gaps equal to~\(1\) and of \(N - D\)
+    gaps equal to~\(0\).
+\end{enumerate}
+\end{corollary}
+
+\begin{proof}
+(a)  Since \(\gcd(m, D) = 1\) (Section~\ref{subsec:step4}),
+\(m/D\) is a reduced fraction in \((0, 1)\) whose denominator
+exceeds~\(N\).  It is therefore not a term of the Farey sequence of
+order~\(N\) and lies strictly between two consecutive terms
+\(a/b < a'/b'\).  Consecutive terms satisfy
+\begin{equation}\label{eq:farey}
+    a'b - ab' = 1, \qquad b + b' > N
+\end{equation}
+\cite[Theorems~28 and~30]{HardyWright2008}, and \(1 \le b, b' \le N\) by
+definition.  Hence \(\gamma\) and \(\gamma'\) are positive integers with
+\begin{equation}\label{eq:gammasum}
+    b'\gamma + b\gamma' = (a'b - ab')\,D = D,
+    \qquad
+    bm \equiv \gamma, \quad -b'm \equiv \gamma' \pmod{D}.
+\end{equation}
+
+By Section~\ref{subsec:step4}, the residues of the projected values are
+\(x_j := m(r_0 + j) \bmod D\) for \(0 \le j < N\).  Since \(N < D\) and
+\(m\) is a unit, they are pairwise distinct.  The two conventions therefore
+coincide (proof of Theorem~\ref{thm:setperiod}), the set of projected values
+is the union of the \(N\) residue classes in
+\(X := \{x_0, \ldots, x_{N-1}\} \subset \mathbb{Z}/D\mathbb{Z}\), and every
+block of \(N\) consecutive gaps consists of the \(N\) cyclic gaps of~\(X\).
+Here the cyclic gap at \(x \in X\) is the least
+\(h \in \{1, \ldots, D\}\) with \(x + h \in X\); the \(N\) cyclic gaps sum
+to~\(D\).
+
+For \(0 \le j < N\) put
+\[
+    h_j \;:=\;
+    \begin{cases}
+        \gamma           & \text{if } 0 \le j < N - b, \\
+        \gamma + \gamma' & \text{if } N - b \le j < b', \\
+        \gamma'          & \text{if } b' \le j < N.
+    \end{cases}
+\]
+The three ranges partition \(\{0, \ldots, N-1\}\), because
+\(0 \le N - b < b' \le N\) by~\eqref{eq:farey}.  By~\eqref{eq:gammasum},
+\(x_j + h_j\) equals \(x_{j+b}\), \(x_{j+b-b'}\), and \(x_{j-b'}\) in the
+three cases, and each of these indices lies in \(\{0, \ldots, N-1\}\); in
+the middle case, \(j + b - b' \ge N - b' \ge 0\) and
+\(j + b - b' \le b - 1 < N\).  Moreover
+\(1 \le h_j \le \gamma + \gamma' \le b'\gamma + b\gamma' = D\).  Thus
+\(h_j\) is a step in \(\{1, \ldots, D\}\) leading from \(x_j\) into~\(X\), so
+it is at least the cyclic gap at~\(x_j\).  But
+\[
+    \sum_{j=0}^{N-1} h_j
+    \;=\; (N - b)\,\gamma + (b + b' - N)(\gamma + \gamma') + (N - b')\,\gamma'
+    \;=\; b'\gamma + b\gamma' \;=\; D
+\]
+is also the sum of the \(N\) cyclic gaps.  Hence \(h_j\) is the cyclic gap
+at \(x_j\) for every~\(j\), and the three ranges contain \(N - b\),
+\(b + b' - N\), and \(N - b'\) indices.
+
+\smallskip
+\noindent(b)  For \(N \ge D\) every integer is a projected value (proof of
+Theorem~\ref{thm:setperiod}).  Hence all set-valued gaps equal~\(1\), and
+all multiset gaps lie in \(\{0, 1\}\).  Each interval \([kD, (k+1)D)\)
+contains exactly \(N\) entries of the sorted multiset, so every block of
+\(N\) consecutive multiset gaps sums to~\(D\); it therefore consists of
+\(D\) ones and \(N - D\) zeros.
+\end{proof}
+
+\begin{remark}[Relation to the three-distance theorem]\label{rem:gapvalues}
+Part~(a) is the three-distance theorem for the rotation number \(m/D\) and
+\(N\) points, rescaled by~\(D\): at most three distinct gap values occur,
+and if there are three, the largest is the sum of the other two.  A
+description through Farey neighbours is given for irrational rotation
+numbers in~\cite{PolancoSchultzZaharescu2016} (Lemma~2.1 and Remark~2.2 of
+the arXiv version, with the Farey sequence of order \(N - 1\) instead
+of~\(N\)) and, in the form used here, for arbitrary rotation numbers
+in~\cite[Theorem~2]{Taha2017}; the argument above covers the rational
+rotation number needed here.  The count \(b + b' - N\) is positive, so the
+value \(\gamma + \gamma'\) always occurs.  Fewer than three distinct values
+occur exactly when a count \(N - b\) or \(N - b'\) vanishes or
+\(\gamma = \gamma'\).  The latter happens exactly when \(D = b + b'\), and
+then \(\gamma = \gamma' = 1\).  Indeed, \(a'b - ab' = 1\) gives
+\(m = a'\gamma + a\gamma'\) and \(D = b'\gamma + b\gamma'\), so a common
+value of \(\gamma\) and \(\gamma'\) divides \(\gcd(m, D) = 1\); conversely,
+\(D = b + b'\) and \(\gamma, \gamma' \ge 1\) force
+\(\gamma = \gamma' = 1\).  Euclidean
+gap lengths along the line are obtained by dividing by~\(\sqrt{D}\).  By the
+proof of Corollary~\ref{cor:offset}, both parts hold verbatim for a shifted
+window, with \(N_t \ge 1\) in place of~\(N\).
+\end{remark}
+
+\begin{example}\label{ex:gapvalues}
+Let \((\alpha, \beta, \omega) = (2, 3, 1)\), so that \(N = 6\), \(D = 13\),
+and \(m = 8\).  In the Farey sequence of order~\(6\) the neighbours of
+\(8/13\) are \(3/5 < 8/13 < 2/3\), which gives
+\(\gamma = 5 \cdot 8 - 3 \cdot 13 = 1\) and
+\(\gamma' = 2 \cdot 13 - 3 \cdot 8 = 2\).
+Corollary~\ref{cor:gapvalues} predicts one gap equal to~\(1\), three gaps
+equal to~\(2\), and two gaps equal to~\(3\).  Indeed, the residues
+\(8r \bmod 13\) for \(r = -3, \ldots, 2\) are \(2, 10, 5, 0, 8, 3\), and the
+sorted values \(0, 2, 3, 5, 8, 10, 13\) have the gaps \(2, 1, 2, 3, 2, 3\).
+\end{example}
+
+\begin{remark}[Computational verification]\label{rem:verification_offsets}
+Corollaries~\ref{cor:offset} and~\ref{cor:gapvalues} and
+Examples~\ref{ex:offset} and~\ref{ex:gapvalues} have also been checked by
+direct lattice enumeration.  The script
+\texttt{verify\_\allowbreak offsets\_\allowbreak and\_\allowbreak gaps.py}
+in the repository's \texttt{src/python/} folder enumerates the accepted
+lattice points from the strip inequality, without the residue description
+of Section~\ref{sec:proof}, and compares the minimal periods, the gap
+values, and their frequencies with the formulas.  On 20{,}000 pairwise
+distinct pseudo-random windows with \(\alpha, \beta \le 12\), of which
+17{,}453 are shifted (\(t \ne 0\)), it finds zero failures: 15{,}083
+windows have \(1 \le N_t < D\), 3{,}175 have \(N_t \ge D\) (2{,}105 of
+them with \(D \mid N_t\)), and 1{,}742 contain no integer.  As in
+Remark~\ref{rem:verification}, this is a consistency check only; the
+proofs above are independent of it.
 \end{remark}
 
 % =====================================================================
@@ -1599,7 +1848,7 @@ aperiodic side is the classical setting of model sets and aperiodic order
 \section{Machine-Checked Formalization}\label{sec:lean}
 % =====================================================================
 
-All period theorems of this paper have been formalized in
+The main period theorems of this paper have been formalized in
 Lean~4~\cite{Moura2021} using the Mathlib library~\cite{Mathlib2020},
 at the level of their residue-combinatorial core: the machine-checked
 layer starts from the residue model, while the strip-to-residue
@@ -1859,6 +2108,14 @@ unit-aware theorems, for arbitrary unit twists, so that the
 geometric multiplier is fully threaded through to the period theorems on
 both the multiset and set sides.
 
+\paragraph{Outside the formalization.} The corollaries of
+Section~\ref{sec:corollaries} are derived by hand.  In particular, the
+headline theorems are stated for the window of Section~\ref{sec:setup}, that
+is, for the first level \(r_0 = -\lfloor\omega\beta\rfloor\) and the count
+\(N\) of~\eqref{eq:ND}; the shifted-window statement of
+Corollary~\ref{cor:offset} and the gap values of
+Corollary~\ref{cor:gapvalues} are not formalized.
+
 % =====================================================================
 \section{Related Literature}\label{sec:literature}
 % =====================================================================
@@ -1879,6 +2136,10 @@ two essential ways:
     \item It characterizes the number of distinct gap lengths, not the
           minimal period length of a gap sequence.
 \end{itemize}
+The two results meet in Corollary~\ref{cor:gapvalues}: for \(N < D\) the
+projected residues are a translate of \(N\) consecutive multiples of \(m\)
+modulo~\(D\), and the quantitative form of the three-distance theorem gives
+the gap values and their frequencies within one period.
 
 A companion to the present work gives a self-contained Lean~4 / Mathlib
 formalization of the three-distance theorem itself, uniform in the rotation
@@ -1990,13 +2251,18 @@ present formula records, with an explicit closed form and a machine-checked
 proof of its residue-combinatorial core, precisely the case these standard
 treatments set aside as degenerate.
 
-Where the rational case is treated, the emphasis is on different invariants:
-for instance, \cite{GaehlerHuntonKellendonk2013} computes the integral
-\v{C}ech cohomology of the tiling spaces associated with rational
-projection-method patterns, an algebraic-topological invariant unrelated to
-the minimal period of the sorted gap sequence studied here.  The constant
+The word ``rational'' also occurs in this literature with a different
+meaning.  G\"ahler, Hunton, and
+Kellendonk~\cite{GaehlerHuntonKellendonk2013} compute the integral
+\v{C}ech cohomology of aperiodic projection patterns under a rationality
+condition on the arrangement of the singular spaces determined by the window.
+Their schemes are assumed to be in total irrational position, so their
+``rational projection method patterns'' are not patterns of rational slope,
+and the invariant is unrelated to the minimal period of the sorted gap
+sequence studied here.  The constant
 \(D = \alpha^2+\beta^2\) itself does appear in this literature, but in an
-enumerative role: in Baake and Zeiner's Chapter~3 of~\cite{BaakeGrimm2017} it is
+enumerative role: in the chapter of Baake and
+Zeiner~\cite{BaakeZeiner2017} it is
 the Gaussian-integer norm form that counts the similar sublattices and
 coincidence-site lattices of \(\mathbb{Z}^2\), not the period modulus of a gap
 sequence.
@@ -2054,37 +2320,22 @@ arithmetic progressions modulo~\(D\), distribute uniformly or not:
           pattern of period \(N/D\).
 \end{itemize}
 
-\subsection{Open problems}
+\subsection{An open problem}
 
-\begin{enumerate}
-    \item \textbf{Dependence on the window position.}
-    A natural extension is to allow arbitrary transversal offsets of
-    the strip.  In that case the admissible \(r\)-values should again
-    form an interval of integers, but its endpoints and cardinality
-    depend on the offset.  It would be useful to formulate the
-    resulting period length formulas explicitly in terms of that cardinality
-    and to check whether any genuinely new boundary phenomena occur.
+Two questions that earlier versions of this paper listed as open are
+answered in Section~\ref{sec:corollaries}.  The dependence on the window
+position is settled by Corollary~\ref{cor:offset}: the period formulas hold
+for every transversal offset whose window contains an integer, with the
+number of admissible levels in place of~\(N\).  The gap values and their frequencies within one period are given
+by Corollary~\ref{cor:gapvalues}; for \(N < D\) this is the classical
+three-distance theorem, read in the \(\tilde{p}\)-coordinate.  What remains
+open is the following.
 
-    \item \textbf{Higher dimensions.}
-    The cut-and-project construction generalizes to higher-dimensional
-    lattices.  Whether analogous period length formulas hold in dimension
-    \(d \ge 2\) is unexplored.
-
-    \item \textbf{Distribution of gap lengths.}
-    For fixed \(\alpha, \beta, \omega\), one may ask for a precise
-    characterization of the distinct gap values and their multiplicities
-    within one minimal period (in either convention).  Much of this is
-    within reach of classical tools: for \(N \ge D\) all gaps lie in
-    \(\{0, 1\}\) with counts given by
-    Lemmas~\ref{lem:nonuniform} and~\ref{lem:uniform}, and for
-    \(N < D\) the positive gap values are the cyclic gaps of \(N\)
-    consecutive multiples of \(m\) modulo \(D\), to which the
-    three-distance theory of Section~\ref{sec:literature} applies (at
-    most three distinct values).  What appears to remain open is an
-    explicit closed form for the values and their frequencies directly
-    in terms of \(\alpha, \beta, \omega\), for example via the
-    continued-fraction expansion of \(m/D\).
-\end{enumerate}
+\smallskip
+\noindent\textbf{Higher dimensions.}
+The cut-and-project construction generalizes to higher-dimensional
+lattices.  Whether analogous period length formulas hold in dimension
+\(d \ge 2\) is unexplored.
 
 % =====================================================================
 \section*{Acknowledgments}
@@ -2097,6 +2348,13 @@ further with AI assistance.
 Beyond that, the author used ChatGPT, Gemini, and Claude as AI assistants during
 mathematical exploration, literature search, drafting, proof construction, and the
 creation of the Lean formalization.
+The extension to shifted windows (Corollary~\ref{cor:offset}), the gap values and
+their frequencies (Corollary~\ref{cor:gapvalues}), and the corrected account
+of~\cite{GaehlerHuntonKellendonk2013} in Section~\ref{sec:literature} follow a
+review of version~\texttt{v1.8} of this paper by OpenAI's GPT-6.2~Astra.
+Anthropic's Claude Fable~5.2, working through the Claude~Code agent, checked the
+claims of that review and drafted the corresponding text, including the proof of
+Corollary~\ref{cor:gapvalues}; GPT-6.2~Astra reviewed the draft.
 The author has independently verified the mathematical content and accepts full
 responsibility for the results and any errors.
 
@@ -2104,6 +2362,10 @@ responsibility for the results and any errors.
 \sloppy
 \begin{thebibliography}{99}
 % =====================================================================
+% A reference page that starts at the top of a page contains no stretchable
+% glue, so it cannot be set flush.  A trace of stretch between the items
+% (at most 0.5pt each, used only when needed) avoids the underfull \vbox.
+\addtolength{\itemsep}{0pt plus 0.5pt}
 
 \bibitem{BaakeGrimm2013}
 Michael Baake and Uwe Grimm,
@@ -2116,6 +2378,17 @@ Michael Baake and Uwe Grimm (eds.),
 \emph{Aperiodic Order. Vol.~2: Crystallography and Almost Periodicity},
 Encyclopedia of Mathematics and its Applications, Vol.~166,
 Cambridge University Press, 2017.
+
+\bibitem{BaakeZeiner2017}
+Michael Baake and Peter Zeiner,
+``Geometric Enumeration Problems for Lattices and Embedded
+\(\mathbb{Z}\)-Modules,''
+Chapter~3 in \emph{Aperiodic Order. Vol.~2: Crystallography and Almost
+Periodicity}, edited by Michael Baake and Uwe Grimm,
+Encyclopedia of Mathematics and its Applications, Vol.~166,
+Cambridge University Press, 2017, pp.~73--172.
+\textsc{doi}: \href{https://doi.org/10.1017/9781139033862.005}%
+{10.1017/9781139033862.005}.
 
 \bibitem{BerstelEtAl2008}
 Jean Berstel, Aaron Lauve, Christophe Reutenauer, and Franco V.\ Saliola,
@@ -2143,6 +2416,12 @@ Franz G\"ahler, John Hunton, and Johannes Kellendonk,
 \emph{Algebraic \& Geometric Topology}, vol.~13, no.~3, pp.~1661--1708, 2013.
 \textsc{doi}: \href{https://doi.org/10.2140/agt.2013.13.1661}%
 {10.2140/agt.2013.13.1661}.
+
+\bibitem{HardyWright2008}
+G.\ H.\ Hardy and E.\ M.\ Wright,
+\emph{An Introduction to the Theory of Numbers},
+6th ed., revised by D.\ R.\ Heath-Brown and J.\ H.\ Silverman,
+Oxford University Press, 2008.
 
 \bibitem{HarrissKoivusaloWalton2025}
 Edmund Harriss, Henna Koivusalo, and James J.\ Walton,
@@ -2240,6 +2519,15 @@ LNAI, vol.~12699, pp.~625--635, Springer, 2021.
 \textsc{doi}: \href{https://doi.org/10.1007/978-3-030-79876-5_37}%
 {10.1007/978-3-030-79876-5\_37}.
 
+\bibitem{PolancoSchultzZaharescu2016}
+Gerem\'{\i}as Polanco, Daniel Schultz, and Alexandru Zaharescu,
+``Continuous distributions arising from the Three Gap Theorem,''
+\emph{International Journal of Number Theory}, vol.~12, no.~7,
+pp.~1743--1764, 2016.
+\textsc{doi}: \href{https://doi.org/10.1142/S1793042116501074}%
+{10.1142/S1793042116501074}.
+arXiv:\href{https://arxiv.org/abs/1511.09399}{1511.09399}.
+
 \bibitem{PytheasFogg2002}
 N.\ Pytheas Fogg,
 \emph{Substitutions in Dynamics, Arithmetics and Combinatorics},
@@ -2265,6 +2553,13 @@ Vera T.\ S\'{o}s,
 ``On the distribution mod 1 of the sequence \(n\alpha\),''
 \emph{Annales Universitatis Scientiarum Budapestinensis de Rolando
 E\"{o}tv\"{o}s Nominatae, Sectio Mathematica}, vol.~1, pp.~127--134, 1958.
+
+\bibitem{Taha2017}
+Diaaeldin Taha,
+``The Three Gap Theorem, Interval Exchange Transformations, and Zippered
+Rectangles,''
+preprint, 2017 (revised 2018).
+arXiv:\href{https://arxiv.org/abs/1708.04380}{1708.04380}.
 
 \end{thebibliography}
 

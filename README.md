@@ -189,9 +189,15 @@ a `Makefile` with targets `make all` / `make perf` / `make debug` /
 
 ### Python (`src/python/`)
 
-- `verify_paper.py` — checks both period theorems and all corollaries
-  against the six-column CSVs in `tests/`. Pure stdlib, no
-  dependencies. Targets: `make run` / `make clean`.
+- `verify_paper.py` — checks both period theorems and the corollaries
+  on the window parameter (Section 7.1 of the paper) against the
+  six-column CSVs in `tests/`. Pure stdlib, no dependencies.
+- `verify_offsets_and_gaps.py` — checks the shifted-window formula
+  (Corollary 7.8) and the gap values with their frequencies
+  (Corollary 7.11) by direct lattice enumeration on 20,000
+  pseudo-random windows with a fixed seed. Needs no input files. Pure
+  stdlib, no dependencies.
+- Targets: `make run` (both checks) / `make clean`.
 - `recompute_broken_set_periods.py` — utility that recomputes
   `period_set` for any CSV row whose value is a negative sentinel
   (i.e. an aborted C-side run). Computes the set period from the
