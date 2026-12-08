@@ -203,6 +203,8 @@ LaTeX/*.pdf
 # email drafts, strategy notes, third-party bibliography). Kept locally only.
 # The proof-documenting code/data has been moved out to experiments/ (tracked).
 support/
+# Review exchanges with AI models (comment-*.md) — kept locally only.
+misc/
 
 # Local tooling / editor config (per-machine, not tracked)
 **/.claude/settings.local.json
