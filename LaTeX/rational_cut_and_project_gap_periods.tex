@@ -48,7 +48,7 @@ period length, set-valued period, multiplicity conventions,
 rational slope, residue classes, lattice projection,
 Lean~4 formalization}
 
-\date{December 7, 2026}
+\date{December 8, 2026}
 
 % amsart's \footnoterule has a non-zero net height (11pt - \footnotesep) that
 % TeX's page builder does not see, so a tightly filled page with footnotes
@@ -1599,8 +1599,8 @@ description through Farey neighbours is given for irrational rotation
 numbers in~\cite{PolancoSchultzZaharescu2016} (Lemma~2.1 and Remark~2.2 of
 the arXiv version, with the Farey sequence of order \(N - 1\) instead
 of~\(N\)) and, in the form used here, for arbitrary rotation numbers
-in~\cite[Theorem~2]{Taha2017}; the argument above covers the rational
-rotation number needed here.  The count \(b + b' - N\) is positive, so the
+in~\cite[Theorem~2]{Taha2017}, of which Part~(a) is a special case; the proof
+above is included for completeness.  The count \(b + b' - N\) is positive, so the
 value \(\gamma + \gamma'\) always occurs.  Fewer than three distinct values
 occur exactly when a count \(N - b\) or \(N - b'\) vanishes or
 \(\gamma = \gamma'\).  The latter happens exactly when \(D = b + b'\), and
@@ -2375,12 +2375,12 @@ distributions for irrational cut-and-project sets; the rational,
 sorted-gap minimal period obtained here is a different invariant.
 
 This exclusion is explicit in the standard pedagogical accounts of the area.
-Haynes's lecture notes~\cite{HaynesNotes} single out the planar \(k=2\),
+Haynes's lecture notes~\cite[Section~3.2, p.~40]{HaynesNotes} single out the planar \(k=2\),
 \(d=1\) cut-and-project construction with a \emph{rational} subspace as
 ``the degeneracy'': the resulting point set has a nontrivial group of periods
 and is set aside as producing nothing not already understood, after which an
 irrational slope is assumed throughout; the three-distance theorem is stated
-there for general \(\alpha\), with its continued-fraction refinement given for
+there (Section~1.2) for general \(\alpha\), with its continued-fraction refinement given for
 irrational rotations.  In Arnoux's chapter on Sturmian sequences in the Pytheas
 Fogg volume~\cite{PytheasFogg2002}, a sequence is Sturmian precisely when it is
 balanced and \emph{not} eventually periodic, so the rational, eventually
@@ -2397,7 +2397,8 @@ meaning.  G\"ahler, Hunton, and
 Kellendonk~\cite{GaehlerHuntonKellendonk2013} compute the integral
 \v{C}ech cohomology of aperiodic projection patterns under a rationality
 condition on the arrangement of the singular spaces determined by the window.
-Their schemes are assumed to be in total irrational position, so their
+Their schemes are assumed to be in total irrational
+position~\cite[Definition~2.1]{GaehlerHuntonKellendonk2013}, so their
 ``rational projection method patterns'' are not patterns of rational slope,
 and the invariant is unrelated to the minimal period of the sorted gap
 sequence studied here.  The constant
