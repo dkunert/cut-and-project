@@ -2,7 +2,7 @@ import CutAndProject.Farey
 import CutAndProject.Shifted
 
 /-!
-# Gap values and their frequencies (Corollary `cor:gapvalues`)
+# Gap values and their frequencies (Corollary `cor:gapvalues`, Remark `rem:gapvalues`)
 
 Section 7.3 of the paper determines the values of the gaps, measured in the
 `p̃`-coordinate, and how often each value occurs in a block of `N` consecutive
@@ -62,6 +62,40 @@ gaps are those of all `N` levels (`map_predictedGap_range`), and these sum to
 `b'γ + bγ' = D` (`sum_gapBlockLt`).  The gaps of the block sum to `D` as well
 (`sum_gapBlock`).  Termwise `≤` with equal sums is termwise equality, so every
 gap is the predicted one.
+
+## Remark `rem:gapvalues` and the corollary for strips
+
+* `window_gap_range_lt` -- Remark `rem:gapvalues`: for `N < D` the set of the
+  gap values that occur is `{γ, γ', γ + γ'}`, where `γ` is present only if the
+  count `N − b` is positive and `γ'` only if `N − b'` is positive.  The count
+  `b + b' − N` is positive, so `γ + γ'` always occurs.
+* `window_gap_range_ncard_le_three` -- the three-distance theorem for the
+  window: at most three distinct gap values occur.
+* `window_gap_range_ncard_eq_three_iff` -- Remark `rem:gapvalues`: three
+  distinct values occur exactly when `b < N`, `b' < N` and `γ ≠ γ'`.
+* `mRep`, `mRep_mul_beta`, `mRep_eq_of_mul_beta` -- for the lattice of the
+  paper, `D = α² + β²` and `m` is the representative in `{0, …, D − 1}` of the
+  `multiplier` `−αβ⁻¹` (Section 4.4).  It is the only number below `D` with
+  `mβ ≡ −α` modulo `D`, which is the way to evaluate `mRep`.
+* `cor_gapvalues_exists_farey` -- Corollary `cor:gapvalues` (a), first
+  sentence: for `0 < N < D` the two Farey neighbours of `m / D` exist, so the
+  wrappers for `N < D` are not vacuous.
+* `cor_gapvalues_lt_set_levels`, `cor_gapvalues_lt_multiset_levels`,
+  `cor_gapvalues_ge_set_levels`, `cor_gapvalues_ge_multiset_levels` --
+  Corollary `cor:gapvalues` (a) and (b), in both conventions, for the lattice
+  points with level in an arbitrary interval `[a, b]`; here `N = b + 1 − a`.
+  They instantiate the window theorems through `Levels.lean`
+  (`isWindowSetEnum_of_range`, `isWindowEnum_of_enumeration`).
+* `cor_gapvalues_lt_set`, `cor_gapvalues_lt_multiset`, `cor_gapvalues_ge_set`,
+  `cor_gapvalues_ge_multiset` -- **Corollary `cor:gapvalues` of the paper**
+  for the strip of Section 2, with `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1`: the level versions
+  for `a = −⌊ωβ⌋` and `b = ⌊ωα⌋` (`mem_acceptedPoints_iff_levels`).
+* `cor_gapvalues_lt_set_shifted`, `cor_gapvalues_lt_multiset_shifted`,
+  `cor_gapvalues_ge_set_shifted`, `cor_gapvalues_ge_multiset_shifted` --
+  Remark `rem:gapvalues`, last sentence: both parts hold for the shifted
+  window of Corollary `cor:offset`, with `N_t` (`levelCount`) in place of `N`:
+  the level versions for `a = ⌈t − ωβ⌉` and `b = ⌊t + ωα⌋`
+  (`mem_acceptedPointsShifted_iff_levels`).
 -/
 
 namespace CutAndProject
@@ -550,5 +584,342 @@ theorem window_gap_values_lt {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} 
   exact sum_gapBlock (hs.isWindowEnum hND) i
 
 end GapCore
+
+section GapStrip
+
+/-! ### Remark `rem:gapvalues` and Corollary `cor:gapvalues` for strips -/
+
+/-- The members of a block of gaps are the gaps at its `N` indices. -/
+private lemma mem_gapBlock {s : ℤ → ℤ} {i : ℤ} {N : ℕ} {x : ℤ} :
+    x ∈ gapBlock s i N ↔ ∃ k < N, s (i + k + 1) - s (i + k) = x := by
+  unfold gapBlock
+  simp only [Multiset.mem_map, Multiset.mem_range]
+
+/-- The members of the block that Corollary `cor:gapvalues` (a) predicts: `γ` if the count
+`N − b` is positive, `γ'` if the count `N − b'` is positive, and `γ + γ'` in every case,
+because the count `b + b' − N` is positive (Remark `rem:gapvalues`). -/
+private lemma mem_gapBlockLt {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') {x : ℤ} :
+    x ∈ gapBlockLt N m D q q' ↔
+      (x = fareyGamma m D q ∧ q.den < N) ∨ (x = fareyGamma' m D q' ∧ q'.den < N) ∨
+        x = fareyGamma m D q + fareyGamma' m D q' := by
+  have hlt := hF.lt_den_add_den
+  have h1 : N - q.den ≠ 0 ↔ q.den < N := by omega
+  have h2 : N - q'.den ≠ 0 ↔ q'.den < N := by omega
+  have h3 : q.den + q'.den - N ≠ 0 := by omega
+  unfold gapBlockLt
+  rw [Multiset.mem_add, Multiset.mem_add, Multiset.mem_replicate, Multiset.mem_replicate,
+    Multiset.mem_replicate, h1, h2, or_assoc]
+  tauto
+
+/-- Remark `rem:gapvalues`: the gap values that occur.  At most three distinct values occur,
+and if there are three, the largest is the sum of the other two. -/
+theorem window_gap_range_lt {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hND : N < D) {q q' : ℚ} (hF : FareyConsecutive N q q')
+    (hq : q < ((u : ZMod D).val : ℚ) / D) (hq' : ((u : ZMod D).val : ℚ) / D < q')
+    (hs : IsWindowSetEnum D u r0 N s) :
+    Set.range (fun i => s (i + 1) - s i) =
+      {x : ℤ | (x = fareyGamma (u : ZMod D).val D q ∧ q.den < N) ∨
+        (x = fareyGamma' (u : ZMod D).val D q' ∧ q'.den < N) ∨
+        x = fareyGamma (u : ZMod D).val D q + fareyGamma' (u : ZMod D).val D q'} := by
+  ext x
+  rw [Set.mem_setOf_eq, ← mem_gapBlockLt hF]
+  constructor
+  · -- the gap at `i` is the first gap of the block that starts at `i`
+    rintro ⟨i, rfl⟩
+    rw [← window_gap_values_lt hND hF hq hq' hs i, mem_gapBlock]
+    exact ⟨0, hs.N_pos, by rw [Nat.cast_zero, add_zero]⟩
+  · -- every member of the predicted block is a gap of the block that starts at `0`
+    intro hx
+    rw [← window_gap_values_lt hND hF hq hq' hs 0, mem_gapBlock] at hx
+    obtain ⟨k, -, rfl⟩ := hx
+    exact ⟨0 + k, rfl⟩
+
+/-- A set of integers inside a pair has at most two elements. -/
+private lemma ncard_le_two_of_subset_pair {A : Set ℤ} {x y : ℤ} (h : A ⊆ {x, y}) :
+    A.ncard ≤ 2 :=
+  (Set.ncard_le_ncard h (Set.toFinite _)).trans
+    ((Set.ncard_insert_le x {y}).trans (by rw [Set.ncard_singleton]))
+
+/-- A set of integers inside a triple has at most three elements. -/
+private lemma ncard_le_three_of_subset_triple {A : Set ℤ} {x y z : ℤ} (h : A ⊆ {x, y, z}) :
+    A.ncard ≤ 3 :=
+  (Set.ncard_le_ncard h (Set.toFinite _)).trans
+    ((Set.ncard_insert_le x {y, z}).trans
+      (Nat.succ_le_succ ((Set.ncard_insert_le y {z}).trans (by rw [Set.ncard_singleton]))))
+
+/-- The three-distance theorem for the window: at most three distinct gap values. -/
+theorem window_gap_range_ncard_le_three {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hND : N < D) (hs : IsWindowSetEnum D u r0 N s) :
+    (Set.range (fun i => s (i + 1) - s i)).ncard ≤ 3 := by
+  -- the Farey neighbours of `m / D` exist, and the gaps are among `γ`, `γ'`, `γ + γ'`
+  obtain ⟨q, q', hF, hq, hq'⟩ := exists_farey_of_unit u hs.N_pos hND
+  refine ncard_le_three_of_subset_triple (x := fareyGamma (u : ZMod D).val D q)
+    (y := fareyGamma' (u : ZMod D).val D q')
+    (z := fareyGamma (u : ZMod D).val D q + fareyGamma' (u : ZMod D).val D q') ?_
+  rw [window_gap_range_lt hND hF hq hq' hs]
+  rintro x (⟨rfl, -⟩ | ⟨rfl, -⟩ | rfl) <;> simp
+
+/-- Remark `rem:gapvalues`: fewer than three distinct values occur exactly when a count
+`N − b` or `N − b'` vanishes or `γ = γ'`. -/
+theorem window_gap_range_ncard_eq_three_iff {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hND : N < D) {q q' : ℚ} (hF : FareyConsecutive N q q')
+    (hq : q < ((u : ZMod D).val : ℚ) / D) (hq' : ((u : ZMod D).val : ℚ) / D < q')
+    (hs : IsWindowSetEnum D u r0 N s) :
+    (Set.range (fun i => s (i + 1) - s i)).ncard = 3 ↔
+      q.den < N ∧ q'.den < N ∧
+        fareyGamma (u : ZMod D).val D q ≠ fareyGamma' (u : ZMod D).val D q' := by
+  have hγ := fareyGamma_pos (NeZero.pos D) hq
+  have hγ' := fareyGamma'_pos (NeZero.pos D) hq'
+  have hrange := window_gap_range_lt hND hF hq hq' hs
+  constructor
+  · intro h3
+    -- a set with three elements does not lie in a pair
+    have hpair : ∀ x y : ℤ, ¬ Set.range (fun i => s (i + 1) - s i) ⊆ {x, y} := by
+      intro x y hsub
+      have h2 := ncard_le_two_of_subset_pair hsub
+      omega
+    refine ⟨?_, ?_, ?_⟩
+    · -- if the count `N − b` vanishes, the gaps are among `γ'` and `γ + γ'`
+      by_contra hb
+      refine hpair (fareyGamma' (u : ZMod D).val D q')
+        (fareyGamma (u : ZMod D).val D q + fareyGamma' (u : ZMod D).val D q') ?_
+      rw [hrange]
+      rintro x (⟨-, hlt⟩ | ⟨rfl, -⟩ | rfl)
+      · exact absurd hlt hb
+      · exact Or.inl rfl
+      · exact Or.inr rfl
+    · -- if the count `N − b'` vanishes, the gaps are among `γ` and `γ + γ'`
+      by_contra hb'
+      refine hpair (fareyGamma (u : ZMod D).val D q)
+        (fareyGamma (u : ZMod D).val D q + fareyGamma' (u : ZMod D).val D q') ?_
+      rw [hrange]
+      rintro x (⟨rfl, -⟩ | ⟨-, hlt⟩ | rfl)
+      · exact Or.inl rfl
+      · exact absurd hlt hb'
+      · exact Or.inr rfl
+    · -- if `γ = γ'`, the gaps are among `γ` and `γ + γ'`
+      intro heq
+      refine hpair (fareyGamma (u : ZMod D).val D q)
+        (fareyGamma (u : ZMod D).val D q + fareyGamma' (u : ZMod D).val D q') ?_
+      rw [hrange]
+      rintro x (⟨rfl, -⟩ | ⟨rfl, -⟩ | rfl)
+      · exact Or.inl rfl
+      · exact Or.inl heq.symm
+      · exact Or.inr rfl
+  · -- otherwise the gaps are `γ`, `γ'` and `γ + γ'`, and `γ + γ'` exceeds `γ` and `γ'`
+    rintro ⟨hb, hb', hne⟩
+    rw [hrange, Set.ncard_eq_three]
+    refine ⟨fareyGamma (u : ZMod D).val D q, fareyGamma' (u : ZMod D).val D q',
+      fareyGamma (u : ZMod D).val D q + fareyGamma' (u : ZMod D).val D q', hne, by omega,
+      by omega, ?_⟩
+    ext x
+    simp only [Set.mem_setOf_eq, Set.mem_insert_iff, Set.mem_singleton_iff, hb, hb', and_true]
+
+/-- The representative `m ∈ {0, …, D − 1}` of `−αβ⁻¹` modulo `D` (Section 4.4). -/
+def mRep (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] : ℕ :=
+  ((multiplier α β h : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)).val
+
+/-- `m β ≡ −α (mod D)`. -/
+theorem mRep_mul_beta (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] :
+    ((mRep α β h : ℕ) : ZMod (α ^ 2 + β ^ 2)) * (β : ZMod (α ^ 2 + β ^ 2)) =
+      -(α : ZMod (α ^ 2 + β ^ 2)) := by
+  have hα : ((alpha_unit α β h : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)) = α :=
+    ZMod.coe_unitOfCoprime α (coprime_alpha_D α β h)
+  have hβ : ((beta_unit α β h : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)) = β :=
+    ZMod.coe_unitOfCoprime β (coprime_beta_D α β h)
+  unfold mRep multiplier
+  rw [ZMod.natCast_zmod_val, ← hβ, ← Units.val_mul, inv_mul_cancel_right, Units.val_mul,
+    Units.val_neg, Units.val_one, neg_one_mul, hα]
+
+/-- `m` is the only number below `D` with `m β ≡ −α (mod D)`; used to evaluate `mRep`. -/
+theorem mRep_eq_of_mul_beta (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] (m : ℕ)
+    (hm : m < α ^ 2 + β ^ 2)
+    (hmul : ((m : ℕ) : ZMod (α ^ 2 + β ^ 2)) * (β : ZMod (α ^ 2 + β ^ 2)) =
+      -(α : ZMod (α ^ 2 + β ^ 2))) : mRep α β h = m := by
+  -- `β` is a unit modulo `D`, so it cancels
+  have hβ : IsUnit (β : ZMod (α ^ 2 + β ^ 2)) := by
+    rw [← ZMod.coe_unitOfCoprime β (coprime_beta_D α β h)]
+    exact Units.isUnit _
+  have hcast : ((mRep α β h : ℕ) : ZMod (α ^ 2 + β ^ 2)) = (m : ZMod (α ^ 2 + β ^ 2)) :=
+    hβ.mul_left_injective ((mRep_mul_beta α β h).trans hmul.symm)
+  unfold mRep at hcast ⊢
+  rw [ZMod.natCast_zmod_val] at hcast
+  rw [hcast, ZMod.val_cast_of_lt hm]
+
+/-- Corollary `cor:gapvalues` (a), first sentence, for an interval of levels. -/
+theorem cor_gapvalues_exists_farey (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    {N : ℕ} (hN : 0 < N) (hND : N < α ^ 2 + β ^ 2) :
+    ∃ q q' : ℚ, FareyConsecutive N q q' ∧
+      q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) ∧
+      (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q' :=
+  exists_farey_of_unit (multiplier α β h) hN hND
+
+/-- Corollary `cor:gapvalues` (a), set convention, for an interval `[a, b]` of levels. -/
+theorem cor_gapvalues_lt_set_levels (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (a b : ℤ) (hND : (b + 1 - a).toNat < α ^ 2 + β ^ 2)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    {q q' : ℚ} (hF : FareyConsecutive (b + 1 - a).toNat q q')
+    (hq : q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ))
+    (hq' : (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q')
+    (s : ℤ → ℤ) (hs : StrictMono s) (hrange : Set.range s = ptilde α β '' S) (i : ℤ) :
+    gapBlock s i (b + 1 - a).toNat =
+      gapBlockLt (b + 1 - a).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' :=
+  window_gap_values_lt hND hF hq hq' (isWindowSetEnum_of_range α β h a b S hS s hs hrange) i
+
+/-- Corollary `cor:gapvalues` (a), multiset convention, for an interval `[a, b]` of levels. -/
+theorem cor_gapvalues_lt_multiset_levels (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ) (hND : (b + 1 - a).toNat < α ^ 2 + β ^ 2)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    {q q' : ℚ} (hF : FareyConsecutive (b + 1 - a).toNat q q')
+    (hq : q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ))
+    (hq' : (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q')
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde α β (e j)) i (b + 1 - a).toNat =
+      gapBlockLt (b + 1 - a).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' :=
+  -- below `D` levels the multiset enumeration is a set enumeration
+  window_gap_values_lt hND hF hq hq'
+    ((isWindowEnum_of_enumeration α β h a b S hS e he).isWindowSetEnum hND) i
+
+/-- Corollary `cor:gapvalues` (b), set convention, for an interval `[a, b]` of levels. -/
+theorem cor_gapvalues_ge_set_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (b + 1 - a).toNat)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (s : ℤ → ℤ) (hs : StrictMono s) (hrange : Set.range s = ptilde α β '' S) (i : ℤ) :
+    s (i + 1) - s i = 1 := by
+  haveI := neZero_sq_add_sq α β h
+  exact window_set_gap_eq_one hDN (isWindowSetEnum_of_range α β h a b S hS s hs hrange) i
+
+/-- Corollary `cor:gapvalues` (b), multiset convention, for an interval `[a, b]` of levels. -/
+theorem cor_gapvalues_ge_multiset_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (b + 1 - a).toNat)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde α β (e j)) i (b + 1 - a).toNat =
+      Multiset.replicate (α ^ 2 + β ^ 2) 1 +
+        Multiset.replicate ((b + 1 - a).toNat - (α ^ 2 + β ^ 2)) 0 := by
+  haveI := neZero_sq_add_sq α β h
+  exact window_gap_values_ge hDN (isWindowEnum_of_enumeration α β h a b S hS e he) i
+
+/-- `N = b + 1 − a` for the first level `a = −⌊ωβ⌋` and the last level `b = ⌊ωα⌋` of the
+strip (equation `eq:r_range`): the form in which the level versions state the number of
+levels. -/
+private lemma strip_levelNumber_eq (α β : ℕ) (ω : ℝ) :
+    ⌊ω * α⌋ + ⌊ω * β⌋ + 1 = ⌊ω * α⌋ + 1 - -⌊ω * β⌋ := by
+  ring
+
+/-- `N_t = b + 1 − a` for the first level `a = ⌈t − ωβ⌉` and the last level `b = ⌊t + ωα⌋`
+of the shifted window (equation `eq:Nt`). -/
+private lemma shifted_levelCount_eq (α β : ℕ) (ω t : ℝ) :
+    levelCount α β ω t = ⌊t + ω * α⌋ + 1 - ⌈t - ω * β⌉ := by
+  unfold levelCount
+  ring
+
+/-- **Corollary `cor:gapvalues` (a) of the paper, set convention.** -/
+theorem cor_gapvalues_lt_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    [NeZero (α ^ 2 + β ^ 2)]
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2)
+    {q q' : ℚ} (hF : FareyConsecutive (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat q q')
+    (hq : q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ))
+    (hq' : (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q')
+    (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde α β '' acceptedPoints α β ω) (i : ℤ) :
+    gapBlock s i (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat =
+      gapBlockLt (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' := by
+  rw [strip_levelNumber_eq] at hND hF ⊢
+  exact cor_gapvalues_lt_set_levels α β h (-⌊ω * β⌋) ⌊ω * α⌋ hND (acceptedPoints α β ω)
+    (mem_acceptedPoints_iff_levels α β hβ ω) hF hq hq' s hs hrange i
+
+/-- **Corollary `cor:gapvalues` (a) of the paper, multiset convention.** -/
+theorem cor_gapvalues_lt_multiset (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    [NeZero (α ^ 2 + β ^ 2)]
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2)
+    {q q' : ℚ} (hF : FareyConsecutive (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat q q')
+    (hq : q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ))
+    (hq' : (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q')
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints α β ω})
+    (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde α β (e j)) i (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat =
+      gapBlockLt (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' := by
+  rw [strip_levelNumber_eq] at hND hF ⊢
+  exact cor_gapvalues_lt_multiset_levels α β h (-⌊ω * β⌋) ⌊ω * α⌋ hND (acceptedPoints α β ω)
+    (mem_acceptedPoints_iff_levels α β hβ ω) hF hq hq' e he i
+
+/-- **Corollary `cor:gapvalues` (b) of the paper, set convention.** -/
+theorem cor_gapvalues_ge_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat)
+    (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde α β '' acceptedPoints α β ω) (i : ℤ) :
+    s (i + 1) - s i = 1 := by
+  rw [strip_levelNumber_eq] at hDN
+  exact cor_gapvalues_ge_set_levels α β h (-⌊ω * β⌋) ⌊ω * α⌋ hDN (acceptedPoints α β ω)
+    (mem_acceptedPoints_iff_levels α β hβ ω) s hs hrange i
+
+/-- **Corollary `cor:gapvalues` (b) of the paper, multiset convention.** -/
+theorem cor_gapvalues_ge_multiset (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints α β ω})
+    (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde α β (e j)) i (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat =
+      Multiset.replicate (α ^ 2 + β ^ 2) 1 +
+        Multiset.replicate ((⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat - (α ^ 2 + β ^ 2)) 0 := by
+  rw [strip_levelNumber_eq] at hDN ⊢
+  exact cor_gapvalues_ge_multiset_levels α β h (-⌊ω * β⌋) ⌊ω * α⌋ hDN (acceptedPoints α β ω)
+    (mem_acceptedPoints_iff_levels α β hβ ω) e he i
+
+/-- Remark `rem:gapvalues`, last sentence: Corollary `cor:gapvalues` (a) for a shifted
+window, set convention. -/
+theorem cor_gapvalues_lt_set_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t : ℝ)
+    [NeZero (α ^ 2 + β ^ 2)] (hND : (levelCount α β ω t).toNat < α ^ 2 + β ^ 2)
+    {q q' : ℚ} (hF : FareyConsecutive (levelCount α β ω t).toNat q q')
+    (hq : q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ))
+    (hq' : (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q')
+    (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde α β '' acceptedPointsShifted α β ω t) (i : ℤ) :
+    gapBlock s i (levelCount α β ω t).toNat =
+      gapBlockLt (levelCount α β ω t).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' := by
+  rw [shifted_levelCount_eq] at hND hF ⊢
+  exact cor_gapvalues_lt_set_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hND
+    (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) hF hq hq'
+    s hs hrange i
+
+/-- Corollary `cor:gapvalues` (a) for a shifted window, multiset convention. -/
+theorem cor_gapvalues_lt_multiset_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t : ℝ)
+    [NeZero (α ^ 2 + β ^ 2)] (hND : (levelCount α β ω t).toNat < α ^ 2 + β ^ 2)
+    {q q' : ℚ} (hF : FareyConsecutive (levelCount α β ω t).toNat q q')
+    (hq : q < (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ))
+    (hq' : (mRep α β h : ℚ) / ((α ^ 2 + β ^ 2 : ℕ) : ℚ) < q')
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t})
+    (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde α β (e j)) i (levelCount α β ω t).toNat =
+      gapBlockLt (levelCount α β ω t).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' := by
+  rw [shifted_levelCount_eq] at hND hF ⊢
+  exact cor_gapvalues_lt_multiset_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hND
+    (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) hF hq hq'
+    e he i
+
+/-- Corollary `cor:gapvalues` (b) for a shifted window, set convention. -/
+theorem cor_gapvalues_ge_set_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t : ℝ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (levelCount α β ω t).toNat)
+    (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde α β '' acceptedPointsShifted α β ω t) (i : ℤ) :
+    s (i + 1) - s i = 1 := by
+  rw [shifted_levelCount_eq] at hDN
+  exact cor_gapvalues_ge_set_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hDN
+    (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) s hs
+    hrange i
+
+/-- Corollary `cor:gapvalues` (b) for a shifted window, multiset convention. -/
+theorem cor_gapvalues_ge_multiset_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t : ℝ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (levelCount α β ω t).toNat)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t})
+    (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde α β (e j)) i (levelCount α β ω t).toNat =
+      Multiset.replicate (α ^ 2 + β ^ 2) 1 +
+        Multiset.replicate ((levelCount α β ω t).toNat - (α ^ 2 + β ^ 2)) 0 := by
+  rw [shifted_levelCount_eq] at hDN ⊢
+  exact cor_gapvalues_ge_multiset_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hDN
+    (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) e he i
+
+end GapStrip
 
 end CutAndProject
