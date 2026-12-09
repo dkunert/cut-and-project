@@ -1,7 +1,7 @@
 import CutAndProject.Periods
 
 /-!
-# The model sequence of a window
+# The model sequence and the period theorems of a window
 
 `Strip.lean` treats the window of the strip itself, the levels
 `r = −⌊ωβ⌋, …, ⌊ωα⌋`.  This file fixes an arbitrary window instead: a modulus
@@ -26,6 +26,29 @@ has multiplicity `count_hits_unit D u r0 N p`.
 * `exists_equiv_of_fibre_ncard` -- a type whose fibres over `ℤ` are finite and
   as large as the fibres of a sequence `t` can be enumerated along `t`
   (Section 2.4 of the paper).
+
+The second part proves both period theorems for every enumeration of such a
+window.
+
+* `eq_zero_of_count_hits_unit_invariant` -- if `D ∤ N`, the multiplicity
+  function is invariant under no nonzero translation (the heavy residues form
+  a cyclic interval, Lemma `lem:cyclic_interval_stabilizer`).
+* `IsWindowEnum.sigma_of_period` -- a period `L` of the gap sequence
+  translates the multiset by some `σ` with `σ N = L D` (the minimality part of
+  the proof of Proposition `prop:generic_period`).
+* `IsWindowEnum.exists_shift_eq_ediv` -- if `D ∣ N`, the enumeration lists
+  every integer `N / D` times (proof of Theorem `thm:degenerate`).
+* `window_main_theorem` -- Theorem `thm:main` for an arbitrary window: the gap
+  sequence has minimal period `N / D` if `D ∣ N` (Theorem `thm:degenerate`),
+  and `N` otherwise (Proposition `prop:generic_period`).
+* `IsWindowSetEnum.isWindowEnum`, `IsWindowEnum.isWindowSetEnum` -- below `D`
+  levels the set enumerations are the multiset enumerations (case `N < D` in
+  the proof of Theorem `thm:setperiod`).
+* `window_set_main_theorem` -- Theorem `thm:setperiod` for an arbitrary
+  window: the set-valued gap sequence has minimal period `N` if `N < D`, and
+  `1` otherwise.
+* `exists_isWindowSetEnum` -- a window with at least one level has a set
+  enumeration, so `window_set_main_theorem` is not vacuous.
 -/
 
 namespace CutAndProject
@@ -234,5 +257,225 @@ theorem exists_equiv_of_fibre_ncard {X : Type*} (f : X → ℤ) (t : ℤ → ℤ
   exact ⟨e, fun i => ((hne (t i)).some ⟨i, rfl⟩).2⟩
 
 end WindowModel
+
+section WindowPeriod
+
+/-! ### The period theorems for an arbitrary window -/
+
+/-- If `D ∤ N`, the multiplicity function is invariant under no nonzero translation
+(heavy set = cyclic interval, Lemma `lem:cyclic_interval_stabilizer`). -/
+lemma eq_zero_of_count_hits_unit_invariant (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ)
+    (hdvd : ¬ D ∣ N) (σ : ZMod D)
+    (hinv : ∀ x : ZMod D, count_hits_unit D u r0 N (x + σ) = count_hits_unit D u r0 N x) :
+    σ = 0 := by
+  have hr0 : 0 < N % D := Nat.pos_of_ne_zero fun h => hdvd (Nat.dvd_of_mod_eq_zero h)
+  have hr1 : N % D < D := Nat.mod_lt N (NeZero.pos D)
+  have hheavy := heavy_set_unit_is_cyclic_interval D u r0 N
+  -- the cyclic interval of the heavy residues is invariant under `τ = u⁻¹ σ`
+  have hτ : ((u⁻¹ : (ZMod D)ˣ) : ZMod D) * σ = 0 := by
+    apply cyclic_interval_stabilizer_trivial D (N % D) ((r0 + N / D * D : ℕ) : ZMod D) _ hr0 hr1
+    intro y
+    have h1 := hheavy ((u : ZMod D) * y)
+    have h2 := hheavy ((u : ZMod D) * y + σ)
+    rw [← mul_assoc, Units.inv_mul, one_mul] at h1
+    rw [hinv, mul_add, ← mul_assoc, Units.inv_mul, one_mul] at h2
+    exact h1.symm.trans h2
+  have h := congrArg (fun z : ZMod D => (u : ZMod D) * z) hτ
+  simpa only [← mul_assoc, Units.mul_inv, one_mul, mul_zero] using h
+
+/-- A sequence that advances by `c` after `a` steps advances by `n c` after `n a` steps. -/
+private lemma add_mul_of_add {f : ℤ → ℤ} {a c : ℤ} (h : ∀ i, f (i + a) = f i + c) (n : ℕ)
+    (i : ℤ) : f (i + (n : ℤ) * a) = f i + (n : ℤ) * c := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    have e : i + ((n + 1 : ℕ) : ℤ) * a = i + (n : ℤ) * a + a := by
+      push_cast
+      ring
+    rw [e, h, ih]
+    push_cast
+    ring
+
+/-- A period `L` of the gap sequence translates the enumerated multiset by some `σ` with
+`σ N = L D`, and the multiplicity function is invariant under `σ`. -/
+theorem IsWindowEnum.sigma_of_period {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (L : ℕ)
+    (hL : IsPeriod (fun i => s (i + 1) - s i) L) :
+    ∃ σ : ℕ, σ * N = L * D ∧
+      ∀ x : ZMod D, count_hits_unit D u r0 N (x + (σ : ZMod D)) = count_hits_unit D u r0 N x := by
+  -- `c = s L − s 0 ≥ 0`, and `i ↦ s (i + L) − s i` is constant because its increments vanish
+  have hc0 : 0 ≤ s L - s 0 := sub_nonneg.mpr (hs.mono (Int.natCast_nonneg L))
+  obtain ⟨c, hc⟩ : ∃ c : ℤ, c = s L - s 0 := ⟨_, rfl⟩
+  rw [← hc] at hc0
+  have hgap : ∀ j : ℤ, s (j + L + 1) - s (j + L) = s (j + 1) - s j := hL.2
+  have hstep : ∀ i : ℤ, s (i + L) = s i + c := by
+    intro i
+    induction i using Int.induction_on with
+    | zero =>
+      rw [zero_add]
+      linarith
+    | succ n ih =>
+      have h := hgap n
+      rw [add_right_comm]
+      linarith
+    | pred n ih =>
+      have h := hgap (-(n : ℤ) - 1)
+      have e : -(n : ℤ) - 1 + L + 1 = -(n : ℤ) + L := by ring
+      rw [e, sub_add_cancel] at h
+      linarith
+  -- after `L N` steps the sequence has advanced by `N c` and by `L D`
+  have h1 := add_mul_of_add hstep N 0
+  have h2 := add_mul_of_add hs.add_N L 0
+  have e : (0 : ℤ) + (N : ℤ) * (L : ℤ) = 0 + (L : ℤ) * (N : ℤ) := by ring
+  rw [e, h2] at h1
+  have hσ : ((c.toNat : ℕ) : ℤ) = c := Int.toNat_of_nonneg hc0
+  refine ⟨c.toNat, ?_, fun x => ?_⟩
+  · have h : ((c.toNat * N : ℕ) : ℤ) = ((L * D : ℕ) : ℤ) := by
+      push_cast
+      rw [hσ]
+      linarith
+    exact_mod_cast h
+  · -- the fibre over `p + c` is the fibre over `p`, shifted by `L`
+    obtain ⟨p, rfl⟩ : ∃ p : ℤ, (p : ZMod D) = x := ⟨x.cast, ZMod.intCast_zmod_cast x⟩
+    have hcast : (p : ZMod D) + ((c.toNat : ℕ) : ZMod D) = ((p + c : ℤ) : ZMod D) := by
+      rw [Int.cast_add, ← Int.cast_natCast, hσ]
+    have himage : {i : ℤ | s i = p + c} = (fun i : ℤ => i + (L : ℤ)) '' {i : ℤ | s i = p} := by
+      ext i
+      simp only [Set.mem_setOf_eq, Set.mem_image]
+      constructor
+      · intro h
+        refine ⟨i - L, ?_, sub_add_cancel i _⟩
+        have h' := hstep (i - L)
+        rw [sub_add_cancel] at h'
+        linarith
+      · rintro ⟨j, hj, rfl⟩
+        rw [hstep, hj]
+    rw [hcast, ← hs.fibre_ncard, ← hs.fibre_ncard, himage,
+      Set.ncard_image_of_injective _ (add_left_injective _)]
+
+/-- In the degenerate case the enumeration lists every integer `N / D` times. -/
+theorem IsWindowEnum.exists_shift_eq_ediv {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (hdvd : D ∣ N) :
+    ∃ k : ℤ, ∀ i, s i = (i + k) / ((N / D : ℕ) : ℤ) := by
+  have hq : 0 < N / D := Nat.div_pos (Nat.le_of_dvd hs.N_pos hdvd) (NeZero.pos D)
+  exact CutAndProject.exists_shift_eq_ediv hs.mono hq hs.fibre_finite fun p => by
+    rw [hs.fibre_ncard, uniform_residue_distribution_unit D u r0 N hdvd]
+
+/-- **Multiset period theorem for an arbitrary window of levels.**  For every modulus `D`,
+every unit `u`, every first level `r0` and every number `N ≥ 1` of levels, the gap sequence
+has minimal period `N / D` if `D ∣ N`, and `N` otherwise. -/
+theorem window_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowEnum D u r0 N s) :
+    HasPeriodLength (fun i => s (i + 1) - s i) (if D ∣ N then N / D else N) := by
+  have hN := hs.N_pos
+  have hD : 0 < D := NeZero.pos D
+  split_ifs with hdvd
+  · -- degenerate case (Theorem `thm:degenerate`): the gaps are `0, …, 0, 1`, up to a shift
+    obtain ⟨k, hk⟩ := hs.exists_shift_eq_ediv hdvd
+    have hq : 0 < N / D := Nat.div_pos (Nat.le_of_dvd hN hdvd) hD
+    have hfun : (fun i => s (i + 1) - s i) = fun i =>
+        (fun j : ℤ => (j + 1) / ((N / D : ℕ) : ℤ) - j / ((N / D : ℕ) : ℤ)) (i + k) := by
+      funext i
+      rw [hk (i + 1), hk i, add_right_comm]
+    rw [hfun]
+    exact (hasPeriodLength_shift _ k (N / D)).mpr (hasPeriodLength_gap_ediv (N / D) hq)
+  · -- generic case (Proposition `prop:generic_period`)
+    refine ⟨⟨hN, fun i => ?_⟩, fun L' hL' hper => ?_⟩
+    · -- `N` is a period because `s (i + N) = s i + D`
+      change s (i + N + 1) - s (i + N) = s (i + 1) - s i
+      rw [add_right_comm, hs.add_N, hs.add_N]
+      ring
+    · -- a period `L'` translates the multiset by `σ` with `σ N = L' D`; then `D ∣ σ`
+      obtain ⟨σ, hσ, hinv⟩ := hs.sigma_of_period L' hper
+      have hzero := eq_zero_of_count_hits_unit_invariant D u r0 N hdvd _ hinv
+      obtain ⟨t, rfl⟩ := (ZMod.natCast_eq_zero_iff σ D).mp hzero
+      have hL'eq : L' = t * N := by
+        have h : D * (t * N) = D * L' := by rw [← mul_assoc, hσ, mul_comm]
+        exact (Nat.eq_of_mul_eq_mul_left hD h).symm
+      have ht : 0 < t := by
+        rcases Nat.eq_zero_or_pos t with rfl | ht
+        · rw [zero_mul] at hL'eq
+          omega
+        · exact ht
+      rw [hL'eq]
+      exact Nat.le_mul_of_pos_left N ht
+
+/-- Below `D` levels a set enumeration is a multiset enumeration. -/
+lemma IsWindowSetEnum.isWindowEnum {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowSetEnum D u r0 N s) (hND : N < D) : IsWindowEnum D u r0 N s := by
+  have hinj := hs.strictMono.injective
+  have hsub : ∀ p : ℤ, {i : ℤ | s i = p}.Subsingleton :=
+    fun p i hi j hj => hinj (hi.trans hj.symm)
+  refine ⟨hs.strictMono.monotone, fun p => (hsub p).finite, fun p => ?_⟩
+  have hle := count_hits_unit_le_one D u r0 N hND (p : ZMod D)
+  have hmem : p ∈ Set.range s ↔ 1 ≤ count_hits_unit D u r0 N (p : ZMod D) := by
+    rw [hs.range_eq]
+    rfl
+  by_cases hp : p ∈ Set.range s
+  · -- a value of `s` is taken once, and its residue is hit once
+    have h1 := hmem.mp hp
+    obtain ⟨j, rfl⟩ := hp
+    have hfibre : {i : ℤ | s i = s j} = {j} := by
+      ext i
+      simp only [Set.mem_setOf_eq, Set.mem_singleton_iff, hinj.eq_iff]
+    rw [hfibre, Set.ncard_singleton]
+    omega
+  · -- an integer that `s` does not take has an empty fibre, and its residue is not hit
+    have h0 := mt hmem.mpr hp
+    have hfibre : {i : ℤ | s i = p} = ∅ := by
+      ext i
+      simp only [Set.mem_setOf_eq, Set.mem_empty_iff_false, iff_false]
+      exact fun h => hp ⟨i, h⟩
+    rw [hfibre, Set.ncard_empty]
+    omega
+
+/-- Below `D` levels a multiset enumeration is a set enumeration. -/
+lemma IsWindowEnum.isWindowSetEnum {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowEnum D u r0 N s) (hND : N < D) : IsWindowSetEnum D u r0 N s := by
+  refine ⟨hs.mono.strictMono_of_injective fun i j hij => ?_, ?_⟩
+  · -- no residue is hit twice, so no value is taken twice
+    have hcard : {m : ℤ | s m = s i}.ncard ≤ 1 := by
+      rw [hs.fibre_ncard]
+      exact count_hits_unit_le_one D u r0 N hND _
+    exact (Set.ncard_le_one (hs.fibre_finite (s i))).mp hcard i rfl j hij.symm
+  · ext p
+    rw [Set.mem_setOf_eq, ← hs.fibre_ncard p, Nat.one_le_iff_ne_zero, Nat.pos_iff_ne_zero.symm,
+      Set.ncard_pos (hs.fibre_finite p)]
+    rfl
+
+/-- **Set period theorem for an arbitrary window of levels.** -/
+theorem window_set_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowSetEnum D u r0 N s) :
+    HasPeriodLength (fun i => s (i + 1) - s i) (if N < D then N else 1) := by
+  split_ifs with hND
+  · -- below `D` levels the set is the multiset, and `D ∤ N`
+    have h := window_main_theorem (hs.isWindowEnum hND)
+    rwa [if_neg (Nat.not_dvd_of_pos_of_lt hs.N_pos hND)] at h
+  · -- with at least `D` levels every integer is taken, so `s` is a translation
+    have hsurj : Function.Surjective s := by
+      intro p
+      have hp : p ∈ Set.range s := by
+        rw [hs.range_eq]
+        exact one_le_count_hits_unit D u r0 N (not_lt.mp hND) _
+      exact hp
+    apply HasPeriodLength_const_one
+    intro i
+    change s (i + 1) - s i = 1
+    rw [strictMono_surjective_int s hs.strictMono hsurj (i + 1),
+      strictMono_surjective_int s hs.strictMono hsurj i]
+    ring
+
+/-- A set enumeration of a window with at least one level exists. -/
+theorem exists_isWindowSetEnum (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (hN : 0 < N) :
+    ∃ s : ℤ → ℤ, IsWindowSetEnum D u r0 N s := by
+  by_cases hND : N < D
+  · exact ⟨windowSeq D u r0 N, (isWindowEnum_windowSeq D u r0 N hN).isWindowSetEnum hND⟩
+  · refine ⟨id, strictMono_id, ?_⟩
+    rw [Set.range_id]
+    ext p
+    simp only [Set.mem_univ, Set.mem_setOf_eq, true_iff]
+    exact one_le_count_hits_unit D u r0 N (not_lt.mp hND) _
+
+end WindowPeriod
 
 end CutAndProject
