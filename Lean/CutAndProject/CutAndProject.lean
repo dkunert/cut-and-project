@@ -3,3 +3,4 @@ import CutAndProject.Irrational
 import CutAndProject.Strip
 import CutAndProject.Periods
 import CutAndProject.Window
+import CutAndProject.Levels
