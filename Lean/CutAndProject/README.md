@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 8,669 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 8,676 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,9 +10,9 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (4,048 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (4,055 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
-* `Periods.lean` (167 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
+* `Periods.lean` (174 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
 * `Window.lean` (481 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
 * `Levels.lean` (234 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
 * `Shifted.lean` (182 lines) — Corollary 7.8 (shifted window).
@@ -78,7 +78,7 @@ Beyond the proposition itself, the file establishes the supporting infrastructur
 
 `Periods.lean` collects the general facts about periods of `ℤ`-indexed sequences that the files below use.
 
-* `hasPeriodLength_dvd_of_isPeriod` — Lemma 4.5: the minimal period of a sequence divides every period. `hasPeriodLength_unique`: a sequence has at most one period length.
+* `hasPeriodLengthOf_dvd_of_isPeriodOf` — Lemma 4.5: the minimal period of a sequence divides every period; the values of the sequence may lie in an arbitrary type. `hasPeriodLength_dvd_of_isPeriod` is the same for integer sequences. `hasPeriodLength_unique`: a sequence has at most one period length.
 * `IsPeriodOf`, `HasPeriodLengthOf` — periods and the period length of Definition 2.1 for sequences with values in an arbitrary type (the Euclidean gaps are real numbers). For integer sequences they are `IsPeriod` and `HasPeriodLength` of `Basic.lean` (`isPeriodOf_iff_isPeriod`, `hasPeriodLengthOf_iff_hasPeriodLength`). A shift of the index does not change the periods (`isPeriodOf_shift`), and neither does an injective map of the values (`isPeriodOf_comp_injective`, `hasPeriodLengthOf_comp_injective`).
 * `exists_shift_eq_ediv`, `hasPeriodLength_gap_ediv` — the sequence "each integer repeated `q` times" from the proof of Theorem 5.1: up to a shift of the index it is `i ↦ ⌊i / q⌋`, and its gap sequence has minimal period `q`.
 
@@ -230,7 +230,7 @@ Lean/CutAndProject/
 │   ├── Basic.lean               # rational case, residue model (2,862 lines)
 │   ├── Strip.lean               # rational case, strip level (863 lines)
 │   ├── Irrational.lean          # irrational case (896 lines)
-│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (167 lines)
+│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (174 lines)
 │   ├── Window.lean              # period theorems for arbitrary windows (481 lines)
 │   ├── Levels.lean              # period theorems for level intervals (234 lines)
 │   ├── Shifted.lean             # shifted window, Corollary 7.8 (182 lines)

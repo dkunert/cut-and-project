@@ -5,9 +5,10 @@ import CutAndProject.Strip
 
 General facts about periods of `ℤ`-indexed sequences that the later files use.
 
-* `hasPeriodLength_dvd_of_isPeriod` -- Lemma `lem:minperiod_divides_periods` of the
-  paper: the minimal period divides every period.  `hasPeriodLength_unique`: a
-  sequence has at most one period length.
+* `hasPeriodLengthOf_dvd_of_isPeriodOf` -- Lemma `lem:minperiod_divides_periods` of the
+  paper: the minimal period divides every period, for sequences with values in an
+  arbitrary type.  `hasPeriodLength_dvd_of_isPeriod` is the same for integer
+  sequences.  `hasPeriodLength_unique`: a sequence has at most one period length.
 * `IsPeriodOf`, `HasPeriodLengthOf` -- periods and the period length of
   Definition `def:period` for sequences with values in an arbitrary type (the
   Euclidean gaps are real numbers).  For integer sequences they are `IsPeriod`
@@ -22,40 +23,6 @@ General facts about periods of `ℤ`-indexed sequences that the later files use.
 -/
 
 namespace CutAndProject
-
-/-- A period can be applied any number of times: `f (i + k L) = f i`. -/
-private lemma isPeriod_add_mul {f : ℤ → ℤ} {L : ℕ} (hL : IsPeriod f L) (k : ℕ) (i : ℤ) :
-    f (i + (k : ℤ) * (L : ℤ)) = f i := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [← ih, ← hL.2 (i + (k : ℤ) * (L : ℤ))]
-    congr 1
-    push_cast
-    ring
-
-/-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
-divides every period. -/
-theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
-    (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M := by
-  -- write `M = (M / L) * L + r` with `r = M % L < L`; if `r > 0`, then `r` is a period
-  apply Nat.dvd_of_mod_eq_zero
-  by_contra hr
-  have hrpos : 0 < M % L := Nat.pos_of_ne_zero hr
-  have hper : IsPeriod f (M % L) := by
-    refine ⟨hrpos, fun i => ?_⟩
-    rw [← isPeriod_add_mul hL.1 (M / L) (i + ((M % L : ℕ) : ℤ)), ← hM.2 i]
-    congr 1
-    have hdiv : ((M % L : ℕ) : ℤ) + (L : ℤ) * ((M / L : ℕ) : ℤ) = (M : ℤ) := by
-      exact_mod_cast Nat.mod_add_div M L
-    rw [← hdiv]
-    ring
-  exact absurd (hL.2 _ hrpos hper) (not_le.mpr (Nat.mod_lt M hL.1.1))
-
-/-- A sequence has at most one period length. -/
-theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
-    (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' :=
-  le_antisymm (h.2 L' h'.1.1 h'.1) (h'.2 L h.1.1 h.1)
 
 /-- `IsPeriod` for sequences with values in an arbitrary type (used for real-valued gaps). -/
 def IsPeriodOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
@@ -72,6 +39,46 @@ lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ I
 /-- For an integer sequence, `HasPeriodLengthOf` is `HasPeriodLength` (Definition `def:period`). -/
 lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
     HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
+
+/-- A period can be applied any number of times: `f (i + k L) = f i`. -/
+private lemma isPeriodOf_add_mul {γ : Type*} {f : ℤ → γ} {L : ℕ} (hL : IsPeriodOf f L) (k : ℕ)
+    (i : ℤ) : f (i + (k : ℤ) * (L : ℤ)) = f i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← ih, ← hL.2 (i + (k : ℤ) * (L : ℤ))]
+    congr 1
+    push_cast
+    ring
+
+/-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
+divides every period.  The values of the sequence may lie in an arbitrary type. -/
+theorem hasPeriodLengthOf_dvd_of_isPeriodOf {γ : Type*} {f : ℤ → γ} {L M : ℕ}
+    (hL : HasPeriodLengthOf f L) (hM : IsPeriodOf f M) : L ∣ M := by
+  -- write `M = (M / L) * L + r` with `r = M % L < L`; if `r > 0`, then `r` is a period
+  apply Nat.dvd_of_mod_eq_zero
+  by_contra hr
+  have hrpos : 0 < M % L := Nat.pos_of_ne_zero hr
+  have hper : IsPeriodOf f (M % L) := by
+    refine ⟨hrpos, fun i => ?_⟩
+    rw [← isPeriodOf_add_mul hL.1 (M / L) (i + ((M % L : ℕ) : ℤ)), ← hM.2 i]
+    congr 1
+    have hdiv : ((M % L : ℕ) : ℤ) + (L : ℤ) * ((M / L : ℕ) : ℤ) = (M : ℤ) := by
+      exact_mod_cast Nat.mod_add_div M L
+    rw [← hdiv]
+    ring
+  exact absurd (hL.2 _ hrpos hper) (not_le.mpr (Nat.mod_lt M hL.1.1))
+
+/-- Lemma `lem:minperiod_divides_periods` for integer sequences, in the vocabulary of
+`Basic.lean`. -/
+theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
+    (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M :=
+  hasPeriodLengthOf_dvd_of_isPeriodOf hL hM
+
+/-- A sequence has at most one period length. -/
+theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
+    (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' :=
+  le_antisymm (h.2 L' h'.1.1 h'.1) (h'.2 L h.1.1 h.1)
 
 /-- Shifting the index does not change the periods (any value type). -/
 lemma isPeriodOf_shift {γ : Type*} (f : ℤ → γ) (k : ℤ) (L : ℕ) :

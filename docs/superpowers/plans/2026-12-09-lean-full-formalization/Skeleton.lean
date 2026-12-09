@@ -16,8 +16,8 @@ import CutAndProject.Irrational
 namespace CutAndProject
 
 -- @begin periods
-/-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
-divides every period. -/
+/-- Lemma `lem:minperiod_divides_periods` for integer sequences, in the vocabulary of
+`Basic.lean`. -/
 theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
     (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M := sorry
 
@@ -38,6 +38,11 @@ lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ I
 
 lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
     HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
+
+/-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
+divides every period.  The values of the sequence may lie in an arbitrary type. -/
+theorem hasPeriodLengthOf_dvd_of_isPeriodOf {γ : Type*} {f : ℤ → γ} {L M : ℕ}
+    (hL : HasPeriodLengthOf f L) (hM : IsPeriodOf f M) : L ∣ M := sorry
 
 /-- Shifting the index does not change the periods (any value type). -/
 lemma isPeriodOf_shift {γ : Type*} (f : ℤ → γ) (k : ℤ) (L : ℕ) :
