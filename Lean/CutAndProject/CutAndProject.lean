@@ -9,3 +9,4 @@ import CutAndProject.Corollaries
 import CutAndProject.Farey
 import CutAndProject.GapValues
 import CutAndProject.Remarks
+import CutAndProject.Euclidean
