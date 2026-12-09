@@ -176,7 +176,7 @@ theorem gap_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
     ptilde α β (e (i + 1)) - ptilde α β (e i) = ((α ^ 2 + β ^ 2 : ℕ) : ℤ) := by
   -- one level, so `p̃^{(i+1)} = p̃^{(i)} + D`
   have hN := ptilde_enumeration_add_N α β h 0 0 _ (mem_acceptedPoints_zero_iff α β hβ) e he i
-  rw [show (((0 : ℤ) + 1 - 0).toNat : ℤ) = 1 from rfl] at hN
+  rw [show (((0 : ℤ) + 1 - 0).toNat : ℤ) = 1 by norm_num] at hN
   rw [hN]
   ring
 
@@ -218,7 +218,7 @@ theorem boundary_gap (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : 
     ring
   -- every integer is listed `N / D = 1` times, so the enumeration is a translation
   obtain ⟨k, hk⟩ := ptilde_enumeration_eq_ediv α β h (-⌊ω * β⌋) ⌊ω * α⌋ _
-    (mem_acceptedPoints_iff_levels α β hβ ω) (by rw [hN]) e he
+    (mem_acceptedPoints_iff_levels α β hβ ω) (dvd_of_eq hN.symm) e he
   rw [hN, Nat.div_self (NeZero.pos _)] at hk
   rw [hk, hk, Nat.cast_one, Int.ediv_one, Int.ediv_one]
   ring
@@ -368,9 +368,8 @@ private lemma div_add_div_succ (α β c : ℕ) :
   rw [Nat.succ_div (a := c) (b := β), Nat.succ_div (a := c) (b := α)]
   split_ifs with h1 h2 h2
   · exact ⟨by omega, fun _ => ⟨h2, h1⟩⟩
-  · exact ⟨by omega, fun h => by omega⟩
-  · exact ⟨by omega, fun h => by omega⟩
-  · exact ⟨by omega, fun h => by omega⟩
+  -- if at most one floor jumps, the step is less than `2`
+  all_goals exact ⟨by omega, fun h => by omega⟩
 
 /-- Where both floors jump, the sum `⌊c / β⌋ + ⌊c / α⌋` is a multiple of `α + β`: by
 coprimality `c = kαβ`, and the sum is `k(α + β)`. -/
@@ -489,7 +488,7 @@ theorem exists_dvd_levelCount_slope_one :
       norm_num
     unfold levelCount
     rw [hfloor, hceil]
-    rfl
+    norm_num
   refine ⟨3 / 4, 1 / 2, by norm_num, ?_, ?_⟩
   · rw [hcount]
     norm_num

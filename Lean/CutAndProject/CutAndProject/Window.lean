@@ -119,7 +119,7 @@ private lemma residueList_count (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : �
   unfold residueList
   rw [← Multiset.coe_count, Multiset.sort_eq, Multiset.count_map, Finset.card_def,
     Finset.filter_val, Finset.range_val]
-  simp only [eq_comm]
+  exact congrArg _ (Multiset.filter_congr fun _ _ => eq_comm)
 
 /-- The values of one block lie below `D`. -/
 private lemma windowV_lt (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℕ) (hk : k < N) :
@@ -202,27 +202,25 @@ theorem isWindowEnum_windowSeq (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ
 lemma IsWindowEnum.N_pos {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowEnum D u r0 N s) : 0 < N := by
   -- for `N = 0` the fibre of `s 0` is empty, but it contains the index `0`
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · exfalso
-    have hcard := hs.fibre_ncard (s 0)
-    have hzero : count_hits_unit D u r0 0 ((s 0 : ℤ) : ZMod D) = 0 := by
-      simp [count_hits_unit]
-    rw [hzero, Set.ncard_eq_zero (hs.fibre_finite (s 0))] at hcard
-    have hmem : (0 : ℤ) ∈ {i : ℤ | s i = s 0} := rfl
-    rw [hcard] at hmem
-    exact hmem
-  · exact hN
+  apply Nat.pos_of_ne_zero
+  rintro rfl
+  have hcard := hs.fibre_ncard (s 0)
+  have hzero : count_hits_unit D u r0 0 ((s 0 : ℤ) : ZMod D) = 0 := by
+    simp [count_hits_unit]
+  rw [hzero, Set.ncard_eq_zero (hs.fibre_finite (s 0))] at hcard
+  have hmem : (0 : ℤ) ∈ {i : ℤ | s i = s 0} := rfl
+  rw [hcard] at hmem
+  exact hmem
 
 /-- A window that has a set enumeration has at least one level. -/
 lemma IsWindowSetEnum.N_pos {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowSetEnum D u r0 N s) : 0 < N := by
   -- for `N = 0` no residue is hit, but `s 0` lies in the range of `s`
-  rcases Nat.eq_zero_or_pos N with rfl | hN
-  · exfalso
-    have hmem : s 0 ∈ Set.range s := ⟨0, rfl⟩
-    rw [hs.range_eq] at hmem
-    simp [count_hits_unit] at hmem
-  · exact hN
+  apply Nat.pos_of_ne_zero
+  rintro rfl
+  have hmem : s 0 ∈ Set.range s := ⟨0, rfl⟩
+  rw [hs.range_eq] at hmem
+  simp [count_hits_unit] at hmem
 
 /-- `p̃_s^{(i+N)} = p̃_s^{(i)} + D` (proof of Proposition `prop:generic_period`). -/
 theorem IsWindowEnum.add_N {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
@@ -304,9 +302,8 @@ theorem IsWindowEnum.sigma_of_period {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N
     ∃ σ : ℕ, σ * N = L * D ∧
       ∀ x : ZMod D, count_hits_unit D u r0 N (x + (σ : ZMod D)) = count_hits_unit D u r0 N x := by
   -- `c = s L − s 0 ≥ 0`, and `i ↦ s (i + L) − s i` is constant because its increments vanish
-  have hc0 : 0 ≤ s L - s 0 := sub_nonneg.mpr (hs.mono (Int.natCast_nonneg L))
-  obtain ⟨c, hc⟩ : ∃ c : ℤ, c = s L - s 0 := ⟨_, rfl⟩
-  rw [← hc] at hc0
+  set c : ℤ := s L - s 0 with hc
+  have hc0 : 0 ≤ c := sub_nonneg.mpr (hs.mono (Int.natCast_nonneg L))
   have hgap : ∀ j : ℤ, s (j + L + 1) - s (j + L) = s (j + 1) - s j := hL.2
   have hstep : ∀ i : ℤ, s (i + L) = s i + c := by
     intro i
@@ -353,11 +350,16 @@ theorem IsWindowEnum.sigma_of_period {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N
     rw [hcast, ← hs.fibre_ncard, ← hs.fibre_ncard, himage,
       Set.ncard_image_of_injective _ (add_left_injective _)]
 
+/-- In the degenerate case `D ∣ N` the quotient `N / D` is positive. -/
+private lemma IsWindowEnum.div_pos {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowEnum D u r0 N s) (hdvd : D ∣ N) : 0 < N / D :=
+  Nat.div_pos (Nat.le_of_dvd hs.N_pos hdvd) (NeZero.pos D)
+
 /-- In the degenerate case the enumeration lists every integer `N / D` times. -/
 theorem IsWindowEnum.exists_shift_eq_ediv {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
     {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (hdvd : D ∣ N) :
     ∃ k : ℤ, ∀ i, s i = (i + k) / ((N / D : ℕ) : ℤ) := by
-  have hq : 0 < N / D := Nat.div_pos (Nat.le_of_dvd hs.N_pos hdvd) (NeZero.pos D)
+  have hq : 0 < N / D := hs.div_pos hdvd
   exact CutAndProject.exists_shift_eq_ediv hs.mono hq hs.fibre_finite fun p => by
     rw [hs.fibre_ncard, uniform_residue_distribution_unit D u r0 N hdvd]
 
@@ -372,7 +374,7 @@ theorem window_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {
   split_ifs with hdvd
   · -- degenerate case (Theorem `thm:degenerate`): the gaps are `0, …, 0, 1`, up to a shift
     obtain ⟨k, hk⟩ := hs.exists_shift_eq_ediv hdvd
-    have hq : 0 < N / D := Nat.div_pos (Nat.le_of_dvd hN hdvd) hD
+    have hq : 0 < N / D := hs.div_pos hdvd
     have hfun : (fun i => s (i + 1) - s i) = fun i =>
         (fun j : ℤ => (j + 1) / ((N / D : ℕ) : ℤ) - j / ((N / D : ℕ) : ℤ)) (i + k) := by
       funext i
@@ -439,9 +441,18 @@ lemma IsWindowEnum.isWindowSetEnum {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N :
       exact count_hits_unit_le_one D u r0 N hND _
     exact (Set.ncard_le_one (hs.fibre_finite (s i))).mp hcard i rfl j hij.symm
   · ext p
-    rw [Set.mem_setOf_eq, ← hs.fibre_ncard p, Nat.one_le_iff_ne_zero, Nat.pos_iff_ne_zero.symm,
+    rw [Set.mem_range, Set.mem_setOf_eq, ← hs.fibre_ncard p, Order.one_le_iff_pos,
       Set.ncard_pos (hs.fibre_finite p)]
-    rfl
+    -- `{i | s i = p}.Nonempty` unfolds to `∃ i, s i = p`
+    exact Iff.rfl
+
+/-- With at least `D` levels a set enumeration takes every integer: every residue class is
+hit. -/
+lemma IsWindowSetEnum.surjective_of_le {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowSetEnum D u r0 N s) (hDN : D ≤ N) : Function.Surjective s := by
+  intro p
+  rw [← Set.mem_range, hs.range_eq]
+  exact one_le_count_hits_unit D u r0 N hDN _
 
 /-- **Set period theorem for an arbitrary window of levels.** -/
 theorem window_set_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
@@ -452,12 +463,7 @@ theorem window_set_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : �
     have h := window_main_theorem (hs.isWindowEnum hND)
     rwa [if_neg (Nat.not_dvd_of_pos_of_lt hs.N_pos hND)] at h
   · -- with at least `D` levels every integer is taken, so `s` is a translation
-    have hsurj : Function.Surjective s := by
-      intro p
-      have hp : p ∈ Set.range s := by
-        rw [hs.range_eq]
-        exact one_le_count_hits_unit D u r0 N (not_lt.mp hND) _
-      exact hp
+    have hsurj : Function.Surjective s := hs.surjective_of_le (not_lt.mp hND)
     apply HasPeriodLength_const_one
     intro i
     change s (i + 1) - s i = 1

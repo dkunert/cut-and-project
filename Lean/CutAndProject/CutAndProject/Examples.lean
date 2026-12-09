@@ -114,8 +114,9 @@ theorem example_set_lt :
   · rw [isSetPeriodOf_iff 2 3 (by decide) three_pos 2 (by norm_num), setPeriod, hN]
     decide
 
-/-- `N = ⌊3⌋ + ⌊3/2⌋ + 1 = 5` for `(α, β, ω) = (2, 1, 3/2)`. -/
-private lemma levelNumber_offset :
+/-- `N = ⌊3⌋ + ⌊3/2⌋ + 1 = 5` for `(α, β, ω) = (2, 1, 3/2)`, the parameters of Examples
+`ex:set_eq` and `ex:offset`. -/
+private lemma levelNumber_set_eq :
     (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 5 :=
   levelNumber_eq (a := 3) (b := 1) (by rw [Int.floor_eq_iff]; norm_num)
     (by rw [Int.floor_eq_iff]; norm_num) rfl
@@ -126,10 +127,10 @@ theorem example_set_eq :
       IsSetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 := by
   constructor
   · rw [isMultisetPeriodOf_iff 2 1 (by decide) one_pos (3 / 2) (by norm_num), multisetPeriod,
-      levelNumber_offset]
+      levelNumber_set_eq]
     decide
   · rw [isSetPeriodOf_iff 2 1 (by decide) one_pos (3 / 2) (by norm_num), setPeriod,
-      levelNumber_offset]
+      levelNumber_set_eq]
     decide
 
 /-- `N = ⌊12⌋ + ⌊16⌋ + 1 = 29` for `(α, β, ω) = (3, 4, 4)`. -/
@@ -225,11 +226,15 @@ private lemma mem_offset_iff (z : ℤ × ℤ) :
 theorem example_offset_levelCount :
     levelCount 2 1 (3 / 2) 0 = 5 ∧ levelCount 2 1 (3 / 2) (-1 / 4) = 4 := by
   constructor
-  · have h := levelNumber_offset
+  · have h := levelNumber_set_eq
     rw [levelCount_zero]
     omega
   · rw [levelCount, floor_offset, ceil_offset]
-    rfl
+    norm_num
+
+/-- Example `ex:offset`: `N_{−1/4} = 4` as a natural number. -/
+private lemma levelCount_offset_toNat : (levelCount 2 1 (3 / 2) (-1 / 4)).toNat = 4 := by
+  rw [example_offset_levelCount.2]; decide
 
 /-- Example `ex:offset`: `m = 3`. -/
 theorem example_offset_m : mRep 2 1 (by decide) = 3 :=
@@ -264,8 +269,7 @@ theorem example_offset_values :
 theorem example_offset_periods :
     IsMultisetPeriodOf 2 1 (acceptedPointsShifted 2 1 (3 / 2) (-1 / 4)) 4 ∧
       IsSetPeriodOf 2 1 (acceptedPointsShifted 2 1 (3 / 2) (-1 / 4)) 4 := by
-  have hN : (levelCount 2 1 (3 / 2) (-1 / 4)).toNat = 4 := by
-    rw [example_offset_levelCount.2]; rfl
+  have hN := levelCount_offset_toNat
   constructor
   · intro e he
     have key := main_theorem_shifted 2 1 (by decide) (3 / 2) (-1 / 4) e he
@@ -280,8 +284,7 @@ theorem example_offset_periods :
 theorem example_offset_gaps (s : ℤ → ℤ) (hs : StrictMono s)
     (hrange : Set.range s = ptilde 2 1 '' acceptedPointsShifted 2 1 (3 / 2) (-1 / 4))
     (i : ℤ) : gapBlock s i 4 = {1, 1, 1, 2} := by
-  have hN : (levelCount 2 1 (3 / 2) (-1 / 4)).toNat = 4 := by
-    rw [example_offset_levelCount.2]; rfl
+  have hN := levelCount_offset_toNat
   -- the neighbours of `m / D = 3/5` in the Farey sequence of order `4` are `1/2` and `2/3`
   have hF : FareyConsecutive 4 (1 / 2) (2 / 3) :=
     fareyConsecutive_of_det ⟨by norm_num, by norm_num, by norm_num⟩

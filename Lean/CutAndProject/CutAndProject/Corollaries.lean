@@ -121,13 +121,7 @@ private lemma setFormula_dvd_le_eq_multisetFormula (N D : ℕ) (hN : 0 < N) (hD 
     rw [if_neg (not_lt.mpr hgt.le)]
     by_cases hd : D ∣ N
     · rw [if_pos hd]
-      have h2 : 2 ≤ N / D := by
-        obtain ⟨k, rfl⟩ := hd
-        rw [Nat.mul_div_cancel_left k hD]
-        by_contra hk
-        have hk1 : k ≤ 1 := by omega
-        have := Nat.mul_le_mul_left D hk1
-        omega
+      have h2 : 1 < N / D := (Nat.lt_div_iff_mul_lt_of_dvd hD.ne' hd).mpr (by omega)
       exact ⟨one_dvd _, by omega, iff_of_false (by omega) (by omega)⟩
     · rw [if_neg hd]
       exact ⟨one_dvd _, by omega, iff_of_false (by omega) (by omega)⟩
@@ -243,7 +237,7 @@ theorem cor_medium_omega_sharp :
       (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat := by
     rw [hN]; decide
   have key := thm_degenerate 2 1 (Nat.coprime_one_right 2) one_pos (3 / 2) (by norm_num) hdvd
-  rw [hN] at key
+  rw [hN, show 5 / (2 ^ 2 + 1 ^ 2) = 1 by norm_num] at key
   exact ⟨key, hdvd⟩
 
 /-- **Corollary `cor:large_omega`.**  If `ω ≥ 2` and `D ∤ N`, then `λ > Λ`. -/

@@ -70,7 +70,7 @@ lemma orthProjReal_div (α β : ℕ) (hβ : 0 < β) (v : ℝ × ℝ) :
   have hD : (0 : ℝ) < (α : ℝ) ^ 2 + (β : ℝ) ^ 2 := by positivity
   simp only [orthProjReal, orthProj]
   refine Prod.ext ?_ ?_ <;>
-  · simp only
+  · dsimp only
     field_simp
     ring
 
@@ -101,7 +101,7 @@ lemma tildeP_div (α β : ℕ) (hβ : 0 < β) (z : ℤ × ℤ) :
 /-- A positive rational slope is `α / β` with coprime positive integers. -/
 lemma exists_coprime_of_not_irrational {a : ℝ} (ha : ¬ Irrational a) (ha_pos : 0 < a) :
     ∃ α β : ℕ, Nat.Coprime α β ∧ 0 < α ∧ 0 < β ∧ a = (α : ℝ) / (β : ℝ) := by
-  obtain ⟨q, rfl⟩ : a ∈ Set.range ((↑) : ℚ → ℝ) := not_not.mp ha
+  obtain ⟨q, rfl⟩ := exists_rat_of_not_irrational ha
   have hq : 0 < q := by exact_mod_cast ha_pos
   have hnum : 0 < q.num := Rat.num_pos.mpr hq
   have htoNat : q.num.toNat = q.num.natAbs := by omega

@@ -54,12 +54,18 @@ lemma levelCount_eq (α β : ℕ) (ω t : ℝ) :
   unfold levelCount
   ring
 
+/-- An integer lies in the real interval `[lo, hi]` if and only if it lies in the interval
+`[⌈lo⌉, ⌊hi⌋]` of `ℤ`. -/
+private lemma mem_Icc_ceil_floor (lo hi : ℝ) (r : ℤ) :
+    r ∈ Finset.Icc ⌈lo⌉ ⌊hi⌋ ↔ lo ≤ (r : ℝ) ∧ (r : ℝ) ≤ hi := by
+  rw [Finset.mem_Icc, Int.ceil_le, Int.le_floor]
+
 /-- `C_t` is the set of lattice points with level in `[⌈t − ωβ⌉, ⌊t + ωα⌋]`: the invariant is
 an integer, so it lies in `I_t` if and only if it lies between these two integers. -/
 lemma mem_acceptedPointsShifted_iff_levels (α β : ℕ) (ω t : ℝ) (z : ℤ × ℤ) :
     z ∈ acceptedPointsShifted α β ω t ↔
       invariant α β z ∈ Finset.Icc ⌈t - ω * β⌉ ⌊t + ω * α⌋ := by
-  rw [Finset.mem_Icc, Int.ceil_le, Int.le_floor]
+  rw [mem_Icc_ceil_floor]
   rfl
 
 /-- `C_t` is the strip of Section 2 with both bounding lines shifted vertically by `−t/β`. -/
@@ -74,7 +80,7 @@ lemma mem_acceptedPointsShifted_iff_strip (α β : ℕ) (hβ : 0 < β) (ω t : �
   have e1 : (α : ℝ) / β * ((z.1 : ℝ) - ω) - t / β ≤ z.2 ↔
       ((invariant α β z : ℤ) : ℝ) ≤ t + ω * α := by
     rw [hinv, show (α : ℝ) / β * ((z.1 : ℝ) - ω) - t / β = ((α : ℝ) * ((z.1 : ℝ) - ω) - t) / β by
-      ring, div_le_iff₀ hβ']
+      field_simp, div_le_iff₀ hβ']
     constructor <;> intro hle <;> linarith
   -- the upper line, multiplied by `β`, is the lower bound `t − ωβ ≤ r`
   have e2 : (z.2 : ℝ) ≤ (α : ℝ) / β * (z.1 : ℝ) + ω - t / β ↔
@@ -108,6 +114,12 @@ lemma levelCount_nonneg (α β : ℕ) (ω t : ℝ) (hω : 0 ≤ ω) : 0 ≤ leve
   unfold levelCount
   omega
 
+/-- `N_t ≥ 1` says that the interval of levels is nonempty: `⌈t − ωβ⌉ ≤ ⌊t + ωα⌋`. -/
+private lemma ceil_le_floor_of_one_le_levelCount (α β : ℕ) (ω t : ℝ)
+    (hN : 1 ≤ levelCount α β ω t) : ⌈t - ω * β⌉ ≤ ⌊t + ω * α⌋ := by
+  unfold levelCount at hN
+  omega
+
 /-- Equation `eq:Nt`: `N_t` is the number of integers in `I_t`. -/
 theorem card_levels_shifted (α β : ℕ) (ω t : ℝ) :
     Nat.card {r : ℤ // t - ω * β ≤ (r : ℝ) ∧ (r : ℝ) ≤ t + ω * α} =
@@ -115,8 +127,7 @@ theorem card_levels_shifted (α β : ℕ) (ω t : ℝ) :
   -- the integers in `I_t` are the interval `[⌈t − ωβ⌉, ⌊t + ωα⌋]` of `ℤ`
   have hcongr : Nat.card {r : ℤ // t - ω * β ≤ (r : ℝ) ∧ (r : ℝ) ≤ t + ω * α} =
       Nat.card {r : ℤ // r ∈ Finset.Icc ⌈t - ω * β⌉ ⌊t + ω * α⌋} :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun r => by
-      rw [Finset.mem_Icc, Int.ceil_le, Int.le_floor])
+    Nat.card_congr (Equiv.subtypeEquivRight fun r => (mem_Icc_ceil_floor _ _ r).symm)
   rw [hcongr, Nat.card_eq_fintype_card, Fintype.card_coe, Int.card_Icc, levelCount_eq]
 
 /-- Corollary `cor:offset`, last sentence: if `N_t = 0`, then `C_t = ∅`. -/
@@ -160,10 +171,8 @@ theorem exists_shifted_enumeration (α β : ℕ) (h : Nat.Coprime α β) (ω t :
     (hN : 1 ≤ levelCount α β ω t) :
     ∃ e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t},
       Monotone (fun i => ptilde α β (e i)) := by
-  have hab : ⌈t - ω * β⌉ ≤ ⌊t + ω * α⌋ := by
-    unfold levelCount at hN
-    omega
-  exact exists_levels_enumeration α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hab
+  exact exists_levels_enumeration α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋
+    (ceil_le_floor_of_one_le_levelCount α β ω t hN)
     (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t)
 
 /-- An enumeration as in `set_main_theorem_shifted` exists if `N_t ≥ 1`. -/
@@ -171,10 +180,8 @@ theorem exists_shifted_set_enumeration (α β : ℕ) (h : Nat.Coprime α β) (ω
     (hN : 1 ≤ levelCount α β ω t) :
     ∃ s : ℤ → ℤ, StrictMono s ∧
       Set.range s = ptilde α β '' acceptedPointsShifted α β ω t := by
-  have hab : ⌈t - ω * β⌉ ≤ ⌊t + ω * α⌋ := by
-    unfold levelCount at hN
-    omega
-  exact exists_levels_set_enumeration α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hab
+  exact exists_levels_set_enumeration α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋
+    (ceil_le_floor_of_one_le_levelCount α β ω t hN)
     (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t)
 
 end Shifted

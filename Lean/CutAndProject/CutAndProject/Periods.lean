@@ -148,27 +148,26 @@ lemma hasPeriodLength_gap_ediv (q : ℕ) (hq : 0 < q) :
   have hq' : (0 : ℤ) < (q : ℤ) := by exact_mod_cast hq
   refine ⟨⟨hq, fun i => ?_⟩, fun L' hL' hper => ?_⟩
   · -- `q` is a period: both quotients grow by `1`
-    change (i + (q : ℤ) + 1) / (q : ℤ) - (i + (q : ℤ)) / (q : ℤ)
-      = (i + 1) / (q : ℤ) - i / (q : ℤ)
-    have h1 : i + (q : ℤ) + 1 = i + 1 + 1 * (q : ℤ) := by ring
-    have h2 : i + (q : ℤ) = i + 1 * (q : ℤ) := by ring
-    rw [h1, Int.add_mul_ediv_right _ _ hq'.ne', h2, Int.add_mul_ediv_right _ _ hq'.ne']
-    ring
+    have h1 : (i + (q : ℤ) + 1) / (q : ℤ) = (i + 1) / (q : ℤ) + 1 := by
+      rw [add_right_comm i (q : ℤ) 1, Int.add_ediv_of_dvd_right dvd_rfl, Int.ediv_self hq'.ne']
+    have h2 : (i + (q : ℤ)) / (q : ℤ) = i / (q : ℤ) + 1 := by
+      rw [Int.add_ediv_of_dvd_right dvd_rfl, Int.ediv_self hq'.ne']
+    simp only [h1, h2, add_sub_add_right_eq_sub]
   · -- a period `L' < q` would give the gap `1` at index `q − 1`
     -- and the gap `0` at index `q − 1 − L'`
     by_contra hlt
     have hL'q : (L' : ℤ) < (q : ℤ) := by exact_mod_cast not_le.mp hlt
     have hL'0 : (0 : ℤ) < (L' : ℤ) := by exact_mod_cast hL'
     have h := hper.2 ((q : ℤ) - 1 - (L' : ℤ))
-    change ((q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) + 1) / (q : ℤ)
-        - ((q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ)) / (q : ℤ)
-      = ((q : ℤ) - 1 - (L' : ℤ) + 1) / (q : ℤ) - ((q : ℤ) - 1 - (L' : ℤ)) / (q : ℤ) at h
-    have e1 : (q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) + 1 = (q : ℤ) := by ring
-    have e2 : (q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) = (q : ℤ) - 1 := by ring
-    rw [e1, e2, Int.ediv_self hq'.ne',
-      Int.ediv_eq_zero_of_lt (by linarith) (by linarith),
-      Int.ediv_eq_zero_of_lt (by linarith) (by linarith),
-      Int.ediv_eq_zero_of_lt (by linarith) (by linarith)] at h
+    have e1 : ((q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) + 1) / (q : ℤ) = 1 := by
+      rw [show (q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) + 1 = (q : ℤ) by ring, Int.ediv_self hq'.ne']
+    have e2 : ((q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ)) / (q : ℤ) = 0 :=
+      Int.ediv_eq_zero_of_lt (by linarith) (by linarith)
+    have e3 : ((q : ℤ) - 1 - (L' : ℤ) + 1) / (q : ℤ) = 0 :=
+      Int.ediv_eq_zero_of_lt (by linarith) (by linarith)
+    have e4 : ((q : ℤ) - 1 - (L' : ℤ)) / (q : ℤ) = 0 :=
+      Int.ediv_eq_zero_of_lt (by linarith) (by linarith)
+    simp only [e1, e2, e3, e4] at h
     exact absurd h (by norm_num)
 
 end CutAndProject

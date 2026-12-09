@@ -117,7 +117,10 @@ private lemma FareyConsecutive.exists_num_den {N : ℕ} {q q' : ℚ} (h : FareyC
   have heq : q' = r := by
     refine hle.antisymm (not_lt.1 fun hq'r => ?_)
     have hbig := den_add_den_le_of_lt_of_lt hlt hq'r
-    rw [hrn, hrd, mul_comm x, hdet] at hbig
+    have hone : r.num * (q.den : ℤ) - q.num * (r.den : ℤ) = 1 := by
+      rw [hrn, hrd]
+      linear_combination hdet
+    rw [hone] at hbig
     linarith
   exact ⟨x, y, hdet, hlo, hhi, heq ▸ hrn, heq ▸ hrd⟩
 
@@ -134,9 +137,7 @@ theorem FareyConsecutive.det_eq_one {N : ℕ} {q q' : ℚ} (h : FareyConsecutive
 theorem FareyConsecutive.lt_den_add_den {N : ℕ} {q q' : ℚ} (h : FareyConsecutive N q q') :
     N < q.den + q'.den := by
   obtain ⟨x, y, -, hlo, -, -, hy⟩ := h.exists_num_den
-  zify
-  rw [hy]
-  linarith
+  omega
 
 /-- The Farey sequence of order `N` is finite: its terms are the fractions `a/b` with
 `0 ≤ a ≤ N` and `1 ≤ b ≤ N`. -/

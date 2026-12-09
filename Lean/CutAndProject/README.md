@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 8,672 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 8,678 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,19 +10,19 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (4,051 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (4,057 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
-* `Periods.lean` (174 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
-* `Window.lean` (481 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
-* `Levels.lean` (234 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
-* `Shifted.lean` (182 lines) — Corollary 7.8 (shifted window).
-* `Corollaries.lean` (265 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them.
-* `Farey.lean` (186 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
-* `GapValues.lean` (922 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
-* `Remarks.lean` (501 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
-* `Euclidean.lean` (295 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
+* `Periods.lean` (173 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
+* `Window.lean` (487 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
+* `Levels.lean` (232 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
+* `Shifted.lean` (189 lines) — Corollary 7.8 (shifted window).
+* `Corollaries.lean` (259 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them.
+* `Farey.lean` (187 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
+* `GapValues.lean` (917 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
+* `Remarks.lean` (500 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
+* `Euclidean.lean` (299 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
 * `Dichotomy.lean` (401 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration, together with the existence of these enumerations.
-* `Examples.lean` (410 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
+* `Examples.lean` (413 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -87,7 +87,7 @@ Beyond the proposition itself, the file establishes the supporting infrastructur
 `Strip.lean` treats the window of the strip itself, the levels `r = −⌊ωβ⌋, …, ⌊ωα⌋`. `Window.lean` fixes an arbitrary window instead: a modulus `D`, a multiplier `u ∈ (ℤ/D)ˣ`, a first level `r0` and a number `N` of consecutive levels. In the projected multiset of such a window the integer `p` has multiplicity `count_hits_unit D u r0 N p`. `IsWindowEnum D u r0 N s` says that `s : ℤ → ℤ` enumerates this multiset in nondecreasing order, and `IsWindowSetEnum D u r0 N s` that `s` enumerates the underlying set in increasing order. The headline theorems are:
 
 * `window_main_theorem` — for every `s` with `IsWindowEnum D u r0 N s`, the gap sequence `s (i + 1) − s i` has minimal period `N / D` if `D ∣ N`, and `N` otherwise.
-* `window_set_main_theorem` — for every `s` with `IsWindowSetEnum D u r0 N s`, the gap sequence has minimal period `N` if `N < D`, and `1` otherwise.
+* `window_set_main_theorem` — for every `s` with `IsWindowSetEnum D u r0 N s`, the gap sequence has minimal period `N` if `N < D`, and `1` otherwise. `IsWindowSetEnum.surjective_of_le`: with `D ≤ N` such an `s` takes every integer.
 
 A window with at least one level has such enumerations: `isWindowEnum_windowSeq` for the model sequence `p̃_s^{(kN + j)} = kD + v_j` from the proof of Proposition 4.7, and `exists_isWindowSetEnum`. A window without levels has none (`IsWindowEnum.N_pos`, `IsWindowSetEnum.N_pos`).
 
@@ -230,17 +230,17 @@ Lean/CutAndProject/
 │   ├── Basic.lean               # rational case, residue model (2,862 lines)
 │   ├── Strip.lean               # rational case, strip level (863 lines)
 │   ├── Irrational.lean          # irrational case (896 lines)
-│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (174 lines)
-│   ├── Window.lean              # period theorems for arbitrary windows (481 lines)
-│   ├── Levels.lean              # period theorems for level intervals (234 lines)
-│   ├── Shifted.lean             # shifted window, Corollary 7.8 (182 lines)
-│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (265 lines)
-│   ├── Farey.lean               # consecutive Farey fractions (186 lines)
-│   ├── GapValues.lean           # gap values, Corollary 7.11 (922 lines)
-│   ├── Remarks.lean             # remarks of the paper (501 lines)
-│   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (295 lines)
+│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (173 lines)
+│   ├── Window.lean              # period theorems for arbitrary windows (487 lines)
+│   ├── Levels.lean              # period theorems for level intervals (232 lines)
+│   ├── Shifted.lean             # shifted window, Corollary 7.8 (189 lines)
+│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (259 lines)
+│   ├── Farey.lean               # consecutive Farey fractions (187 lines)
+│   ├── GapValues.lean           # gap values, Corollary 7.11 (917 lines)
+│   ├── Remarks.lean             # remarks of the paper (500 lines)
+│   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (299 lines)
 │   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (401 lines)
-│   └── Examples.lean            # worked examples (410 lines)
+│   └── Examples.lean            # worked examples (413 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version

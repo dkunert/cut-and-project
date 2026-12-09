@@ -240,7 +240,9 @@ theorem set_main_theorem_euclidean (α β : ℕ) (h : Nat.Coprime α β) (hβ : 
     · rintro ⟨i, rfl⟩
       exact ⟨z i, hz i, rfl⟩
     · rintro ⟨w, hw, rfl⟩
-      obtain ⟨i, hi⟩ : orthProj α β (toPlane w) ∈ Set.range g := hrange ▸ ⟨w, hw, rfl⟩
+      obtain ⟨i, hi⟩ : orthProj α β (toPlane w) ∈ Set.range g := by
+        rw [hrange]
+        exact ⟨w, hw, rfl⟩
       refine ⟨i, ?_⟩
       rw [← hgz i] at hi
       exact (orthProj_toPlane_eq_iff α β hβ _ _).mp hi
@@ -285,7 +287,9 @@ theorem exists_euclidean_set_enumeration (α β : ℕ) (h : Nat.Coprime α β) (
     · rintro ⟨i, rfl⟩
       exact ⟨z i, hz i, rfl⟩
     · rintro ⟨w, hw, rfl⟩
-      obtain ⟨i, hi⟩ : ptilde α β w ∈ Set.range s := hrange ▸ ⟨w, hw, rfl⟩
+      obtain ⟨i, hi⟩ : ptilde α β w ∈ Set.range s := by
+        rw [hrange]
+        exact ⟨w, hw, rfl⟩
       refine ⟨i, ?_⟩
       change orthProj α β (toPlane (z i)) = orthProj α β (toPlane w)
       rw [orthProj_toPlane_eq_iff α β hβ, hsz, hi]

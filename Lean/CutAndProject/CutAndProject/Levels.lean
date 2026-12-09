@@ -89,13 +89,39 @@ lemma image_ptilde_levels (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 
       {p : ℤ | 1 ≤ count_hits_unit (α ^ 2 + β ^ 2) (multiplier α β h)
         (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat (p : ZMod (α ^ 2 + β ^ 2))} := by
   ext p
-  rw [Set.mem_setOf_eq, ← levels_fibre_ncard α β h a b S hS p, Nat.one_le_iff_ne_zero,
-    Nat.pos_iff_ne_zero.symm, Set.ncard_pos (levels_fibre_finite α β h a b S hS p)]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z, hz, rfl⟩
-  · rintro ⟨z, hz, hp⟩
-    exact ⟨z, hz, hp⟩
+  rw [Set.mem_image, Set.mem_setOf_eq, ← levels_fibre_ncard α β h a b S hS p,
+    Order.one_le_iff_pos, Set.ncard_pos (levels_fibre_finite α β h a b S hS p)]
+  -- `{z | z ∈ S ∧ p̃ z = p}.Nonempty` unfolds to `∃ z, z ∈ S ∧ p̃ z = p`
+  exact Iff.rfl
+
+/-- The fibre of the projection on the subtype of `S` is the preimage of the fibre in `S`. -/
+private lemma levels_subtype_fibre_eq (α β : ℕ) (S : Set (ℤ × ℤ)) (p : ℤ) :
+    {x : {z : ℤ × ℤ // z ∈ S} | ptilde α β x.1 = p} =
+      Subtype.val ⁻¹' {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p} := by
+  ext x
+  simp only [Set.mem_setOf_eq, Set.mem_preimage, x.2, true_and]
+
+/-- `levels_fibre_finite` on the subtype of `S`. -/
+private lemma levels_subtype_fibre_finite (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b) (p : ℤ) :
+    {x : {z : ℤ × ℤ // z ∈ S} | ptilde α β x.1 = p}.Finite := by
+  rw [levels_subtype_fibre_eq]
+  exact (levels_fibre_finite α β h a b S hS p).preimage Subtype.val_injective.injOn
+
+/-- `levels_fibre_ncard` on the subtype of `S`. -/
+private lemma levels_subtype_fibre_ncard (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b) (p : ℤ) :
+    {x : {z : ℤ × ℤ // z ∈ S} | ptilde α β x.1 = p}.ncard =
+      count_hits_unit (α ^ 2 + β ^ 2) (multiplier α β h)
+        (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat (p : ZMod (α ^ 2 + β ^ 2)) := by
+  have hsub : {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p} ⊆
+      Set.range (Subtype.val : {z : ℤ × ℤ // z ∈ S} → ℤ × ℤ) := by
+    rintro z ⟨hz, _⟩
+    exact ⟨⟨z, hz⟩, rfl⟩
+  rw [levels_subtype_fibre_eq,
+    Set.ncard_preimage_of_injective_subset_range Subtype.val_injective hsub,
+    levels_fibre_ncard α β h a b S hS p]
 
 /-- A nondecreasing enumeration of the lattice points with level in `[a, b]` is an
 enumeration of the window with first level `a` and `b + 1 − a` levels. -/
@@ -104,27 +130,14 @@ theorem isWindowEnum_of_enumeration (α β : ℕ) (h : Nat.Coprime α β) [NeZer
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
     IsWindowEnum (α ^ 2 + β ^ 2) (multiplier α β h) (a : ZMod (α ^ 2 + β ^ 2)).val
       (b + 1 - a).toNat (fun i => ptilde α β (e i)) := by
-  -- `i ↦ e i` is injective, and its range is `S`: the fibre of the sequence over `p` is the
-  -- preimage of the fibre of the projection over `p`
-  have hinj : Function.Injective (fun i : ℤ => ((e i : {z : ℤ × ℤ // z ∈ S}) : ℤ × ℤ)) :=
-    Subtype.val_injective.comp e.injective
-  have hfib : ∀ p : ℤ, {i : ℤ | ptilde α β (e i) = p} =
-      (fun i : ℤ => ((e i : {z : ℤ × ℤ // z ∈ S}) : ℤ × ℤ)) ⁻¹'
-        {z | z ∈ S ∧ ptilde α β z = p} := by
-    intro p
-    ext i
-    simp only [Set.mem_setOf_eq, Set.mem_preimage, (e i).2, true_and]
-  have hsub : ∀ p : ℤ, {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p} ⊆
-      Set.range (fun i : ℤ => ((e i : {z : ℤ × ℤ // z ∈ S}) : ℤ × ℤ)) := by
-    rintro p z ⟨hz, _⟩
-    exact ⟨e.symm ⟨z, hz⟩, by simp⟩
+  -- `e` is a bijection: the fibre of the sequence over `p` is the preimage under `e` of the
+  -- fibre of the projection on the subtype of `S`
   refine ⟨he, fun p => ?_, fun p => ?_⟩
-  · change {i : ℤ | ptilde α β (e i) = p}.Finite
-    rw [hfib p]
-    exact (levels_fibre_finite α β h a b S hS p).preimage hinj.injOn
-  · change {i : ℤ | ptilde α β (e i) = p}.ncard = _
-    rw [hfib p, Set.ncard_preimage_of_injective_subset_range hinj (hsub p),
-      levels_fibre_ncard α β h a b S hS p]
+  · change (e ⁻¹' {x : {z : ℤ × ℤ // z ∈ S} | ptilde α β x.1 = p}).Finite
+    exact (levels_subtype_fibre_finite α β h a b S hS p).preimage e.injective.injOn
+  · change (e ⁻¹' {x : {z : ℤ × ℤ // z ∈ S} | ptilde α β x.1 = p}).ncard = _
+    rw [Set.ncard_preimage_of_injective_subset_range e.injective fun x _ => e.surjective x,
+      levels_subtype_fibre_ncard α β h a b S hS p]
 
 /-- An increasing enumeration of the projected values is a set enumeration of the window. -/
 theorem isWindowSetEnum_of_range (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
@@ -168,26 +181,11 @@ theorem exists_levels_enumeration (α β : ℕ) (h : Nat.Coprime α β) (a b : �
   have hN : 0 < (b + 1 - a).toNat := by omega
   have hmodel := isWindowEnum_windowSeq (α ^ 2 + β ^ 2) (multiplier α β h)
     (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat hN
-  -- the fibre of the projection on the subtype is the fibre in `S`
-  have hfib : ∀ p : ℤ, {x : {z : ℤ × ℤ // z ∈ S} | ptilde α β x.1 = p} =
-      Subtype.val ⁻¹' {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p} := by
-    intro p
-    ext x
-    simp only [Set.mem_setOf_eq, Set.mem_preimage, x.2, true_and]
-  have hsub : ∀ p : ℤ, {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p} ⊆
-      Set.range (Subtype.val : {z : ℤ × ℤ // z ∈ S} → ℤ × ℤ) := by
-    rintro p z ⟨hz, _⟩
-    exact ⟨⟨z, hz⟩, rfl⟩
-  -- enumerate `S` along the model sequence of the window
+  -- enumerate `S` along the model sequence of the window: the fibres have the same sizes
   obtain ⟨e, he⟩ := exists_equiv_of_fibre_ncard
     (fun x : {z : ℤ × ℤ // z ∈ S} => ptilde α β x.1) _
-    (fun p => by
-      rw [hfib p]
-      exact (levels_fibre_finite α β h a b S hS p).preimage Subtype.val_injective.injOn)
-    hmodel.fibre_finite
-    (fun p => by
-      rw [hfib p, Set.ncard_preimage_of_injective_subset_range Subtype.val_injective (hsub p),
-        levels_fibre_ncard α β h a b S hS p, hmodel.fibre_ncard p])
+    (levels_subtype_fibre_finite α β h a b S hS) hmodel.fibre_finite
+    (fun p => (levels_subtype_fibre_ncard α β h a b S hS p).trans (hmodel.fibre_ncard p).symm)
   refine ⟨e, ?_⟩
   rw [show (fun i => ptilde α β (e i)) = windowSeq (α ^ 2 + β ^ 2) (multiplier α β h)
     (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat from funext he]

@@ -162,6 +162,11 @@ lemma IsWindowSetEnum.isWindowEnum {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N :
 lemma IsWindowEnum.isWindowSetEnum {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowEnum D u r0 N s) (hND : N < D) : IsWindowSetEnum D u r0 N s := sorry
 
+/-- With at least `D` levels a set enumeration takes every integer: every residue class is
+hit. -/
+lemma IsWindowSetEnum.surjective_of_le {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowSetEnum D u r0 N s) (hDN : D ≤ N) : Function.Surjective s := sorry
+
 /-- **Set period theorem for an arbitrary window of levels.** -/
 theorem window_set_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowSetEnum D u r0 N s) :
