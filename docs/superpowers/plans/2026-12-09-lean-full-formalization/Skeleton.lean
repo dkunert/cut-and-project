@@ -1041,10 +1041,6 @@ theorem exists_euclidean_enumeration_of_irrational (a ω : ℝ) (ha : Irrational
 -- @begin examples
 namespace Examples
 
-instance : NeZero (2 ^ 2 + 1 ^ 2) := ⟨by norm_num⟩
-instance : NeZero (2 ^ 2 + 3 ^ 2) := ⟨by norm_num⟩
-instance : NeZero (3 ^ 2 + 4 ^ 2) := ⟨by norm_num⟩
-
 /-- **Example `ex:degenerate`.**  `(α, β, ω) = (2, 1, 3)`: `N = 10`, `D = 5`, `λ = 2`. -/
 theorem example_degenerate : IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 3) 2 := sorry
 

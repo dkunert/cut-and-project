@@ -34,10 +34,6 @@ namespace CutAndProject
 
 namespace Examples
 
-instance : NeZero (2 ^ 2 + 1 ^ 2) := ⟨by norm_num⟩
-instance : NeZero (2 ^ 2 + 3 ^ 2) := ⟨by norm_num⟩
-instance : NeZero (3 ^ 2 + 4 ^ 2) := ⟨by norm_num⟩
-
 /-- Equation `eq:residue` with the representative `m` of Section 4.4:
 `c_r ≡ m r (mod D)`. -/
 private lemma c_r_eq_mRep_mul (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] (r : ℤ) :

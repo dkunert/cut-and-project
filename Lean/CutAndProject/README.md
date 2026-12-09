@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 8,676 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 8,672 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,7 +10,7 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (4,055 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (4,051 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
 * `Periods.lean` (174 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
 * `Window.lean` (481 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
@@ -22,7 +22,7 @@ Eleven files (4,055 lines) build on them and cover the corollaries, remarks and 
 * `Remarks.lean` (501 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
 * `Euclidean.lean` (295 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
 * `Dichotomy.lean` (401 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration, together with the existence of these enumerations.
-* `Examples.lean` (414 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
+* `Examples.lean` (410 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -240,7 +240,7 @@ Lean/CutAndProject/
 │   ├── Remarks.lean             # remarks of the paper (501 lines)
 │   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (295 lines)
 │   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (401 lines)
-│   └── Examples.lean            # worked examples (414 lines)
+│   └── Examples.lean            # worked examples (410 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version
