@@ -25,7 +25,7 @@ fraction `a/b` with `a = q.num` and `b = q.den`.
   block of gaps that Corollary `cor:gapvalues` (a) predicts: `N − b` gaps `γ`,
   `N − b'` gaps `γ'` and `b + b' − N` gaps `γ + γ'`.
 * `fareyGamma_pos`, `fareyGamma'_pos` -- `γ` and `γ'` are positive.
-* `farey_gamma_sum`, `farey_gamma_m` -- equation `eq:gammasum`,
+* `fareyGamma_sum`, `fareyGamma_m` -- equation `eq:gammasum`,
   `b'γ + bγ' = D`, and `m = a'γ + aγ'` (Remark `rem:gapvalues`); both follow
   from `a'b − ab' = 1` (equation `eq:farey`).
 * `card_gapBlockLt` -- the three counts of `gapBlockLt` add up to `N`.
@@ -145,13 +145,13 @@ lemma fareyGamma'_pos {m D : ℕ} (hD : 0 < D) {q' : ℚ} (hq' : (m : ℚ) / D <
   linarith
 
 /-- Equation `eq:gammasum`: `b'γ + bγ' = D`. -/
-theorem farey_gamma_sum {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
+theorem fareyGamma_sum {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
     (q'.den : ℤ) * fareyGamma m D q + (q.den : ℤ) * fareyGamma' m D q' = D := by
   unfold fareyGamma fareyGamma'
   linear_combination (D : ℤ) * hF.det_eq_one
 
 /-- Remark `rem:gapvalues`: `m = a'γ + aγ'`. -/
-theorem farey_gamma_m {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
+theorem fareyGamma_m {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
     q'.num * fareyGamma m D q + q.num * fareyGamma' m D q' = m := by
   unfold fareyGamma fareyGamma'
   linear_combination (m : ℤ) * hF.det_eq_one
@@ -178,8 +178,8 @@ theorem fareyGamma_eq_one_of_eq {N m D : ℕ} (hmD : Nat.Coprime m D) {q q' : �
       exact absurd hq (not_lt.2 hF.1.1)
     · exact hD
   -- the common value divides `m = a'γ + aγ'` and `D = b'γ + bγ'`, hence `gcd(m, D) = 1`
-  have hm := farey_gamma_m (m := m) (D := D) hF
-  have hsum := farey_gamma_sum (m := m) (D := D) hF
+  have hm := fareyGamma_m (m := m) (D := D) hF
+  have hsum := fareyGamma_sum (m := m) (D := D) hF
   rw [← heq] at hm hsum
   have hdvdm : fareyGamma m D q ∣ (m : ℤ) := ⟨q'.num + q.num, by linear_combination -hm⟩
   have hdvdD : fareyGamma m D q ∣ (D : ℤ) := ⟨q'.den + q.den, by linear_combination -hsum⟩
@@ -195,7 +195,7 @@ theorem fareyGamma_eq_one_of_eq {N m D : ℕ} (hmD : Nat.Coprime m D) {q q' : �
 theorem fareyGamma_eq_iff {N m D : ℕ} (hmD : Nat.Coprime m D) {q q' : ℚ}
     (hF : FareyConsecutive N q q') (hq : q < (m : ℚ) / D) (hq' : (m : ℚ) / D < q') :
     fareyGamma m D q = fareyGamma' m D q' ↔ D = q.den + q'.den := by
-  have hsum := farey_gamma_sum (m := m) (D := D) hF
+  have hsum := fareyGamma_sum (m := m) (D := D) hF
   constructor
   · -- `γ = γ' = 1` turns `b'γ + bγ' = D` into `b' + b = D`
     intro heq
@@ -410,7 +410,7 @@ private lemma sum_gapBlockLt {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N
   have hb : q.den ≤ N := hF.1.2.2
   have hb' : q'.den ≤ N := hF.2.1.2.2
   have hlt := hF.lt_den_add_den
-  have hsum := farey_gamma_sum (m := m) (D := D) hF
+  have hsum := fareyGamma_sum (m := m) (D := D) hF
   unfold gapBlockLt
   rw [Multiset.sum_add, Multiset.sum_add, Multiset.sum_replicate, Multiset.sum_replicate,
     Multiset.sum_replicate, nsmul_eq_mul, nsmul_eq_mul, nsmul_eq_mul, Nat.cast_sub hb,

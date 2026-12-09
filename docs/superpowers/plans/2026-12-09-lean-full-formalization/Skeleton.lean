@@ -478,11 +478,11 @@ lemma fareyGamma'_pos {m D : ℕ} (hD : 0 < D) {q' : ℚ} (hq' : (m : ℚ) / D <
     0 < fareyGamma' m D q' := sorry
 
 /-- Equation `eq:gammasum`: `b'γ + bγ' = D`. -/
-theorem farey_gamma_sum {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
+theorem fareyGamma_sum {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
     (q'.den : ℤ) * fareyGamma m D q + (q.den : ℤ) * fareyGamma' m D q' = D := sorry
 
 /-- Remark `rem:gapvalues`: `m = a'γ + aγ'`. -/
-theorem farey_gamma_m {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
+theorem fareyGamma_m {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
     q'.num * fareyGamma m D q + q.num * fareyGamma' m D q' = m := sorry
 
 /-- The three multiplicities of `gapBlockLt` add up to `N`. -/
