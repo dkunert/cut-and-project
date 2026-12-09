@@ -6,3 +6,4 @@ import CutAndProject.Window
 import CutAndProject.Levels
 import CutAndProject.Shifted
 import CutAndProject.Corollaries
+import CutAndProject.Farey
