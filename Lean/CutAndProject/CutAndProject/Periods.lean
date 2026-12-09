@@ -1,0 +1,165 @@
+import CutAndProject.Strip
+
+/-!
+# Periods of sequences
+
+General facts about periods of `ℤ`-indexed sequences that the later files use.
+
+* `hasPeriodLength_dvd_of_isPeriod` -- Lemma `lem:minperiod_divides_periods` of the
+  paper: the minimal period divides every period.  `hasPeriodLength_unique`: a
+  sequence has at most one period length.
+* `IsPeriodOf`, `HasPeriodLengthOf` -- periods and the period length of
+  Definition `def:period` for sequences with values in an arbitrary type (the
+  Euclidean gaps are real numbers).  For integer sequences they are `IsPeriod`
+  and `HasPeriodLength` of `Basic.lean` (`isPeriodOf_iff_isPeriod`,
+  `hasPeriodLengthOf_iff_hasPeriodLength`).  A shift of the index and an injective
+  map of the values do not change them (`isPeriodOf_shift`,
+  `isPeriodOf_comp_injective`, `hasPeriodLengthOf_comp_injective`).
+* `exists_shift_eq_ediv`, `hasPeriodLength_gap_ediv` -- the sequence "each
+  integer repeated `q` times" of the proof of Theorem `thm:degenerate`: up to a
+  shift of the index it is `i ↦ ⌊i / q⌋`, and its gap sequence `0, …, 0, 1` has
+  minimal period `q`.
+-/
+
+namespace CutAndProject
+
+/-- A period can be applied any number of times: `f (i + k L) = f i`. -/
+private lemma isPeriod_add_mul {f : ℤ → ℤ} {L : ℕ} (hL : IsPeriod f L) (k : ℕ) (i : ℤ) :
+    f (i + (k : ℤ) * (L : ℤ)) = f i := by
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [← ih, ← hL.2 (i + (k : ℤ) * (L : ℤ))]
+    congr 1
+    push_cast
+    ring
+
+/-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
+divides every period. -/
+theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
+    (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M := by
+  -- write `M = (M / L) * L + r` with `r = M % L < L`; if `r > 0`, then `r` is a period
+  apply Nat.dvd_of_mod_eq_zero
+  by_contra hr
+  have hrpos : 0 < M % L := Nat.pos_of_ne_zero hr
+  have hper : IsPeriod f (M % L) := by
+    refine ⟨hrpos, fun i => ?_⟩
+    rw [← isPeriod_add_mul hL.1 (M / L) (i + ((M % L : ℕ) : ℤ)), ← hM.2 i]
+    congr 1
+    have hdiv : ((M % L : ℕ) : ℤ) + (L : ℤ) * ((M / L : ℕ) : ℤ) = (M : ℤ) := by
+      exact_mod_cast Nat.mod_add_div M L
+    rw [← hdiv]
+    ring
+  exact absurd (hL.2 _ hrpos hper) (not_le.mpr (Nat.mod_lt M hL.1.1))
+
+/-- A sequence has at most one period length. -/
+theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
+    (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' :=
+  le_antisymm (h.2 L' h'.1.1 h'.1) (h'.2 L h.1.1 h.1)
+
+/-- `IsPeriod` for sequences with values in an arbitrary type (used for real-valued gaps). -/
+def IsPeriodOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
+  0 < L ∧ ∀ i : ℤ, f (i + (L : ℤ)) = f i
+
+/-- `HasPeriodLength` (Definition `def:period` of the paper) for sequences with values in an
+arbitrary type. -/
+def HasPeriodLengthOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
+  IsPeriodOf f L ∧ ∀ L' > 0, IsPeriodOf f L' → L ≤ L'
+
+lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ IsPeriod f L := Iff.rfl
+
+lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
+    HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
+
+/-- Shifting the index does not change the periods (any value type). -/
+lemma isPeriodOf_shift {γ : Type*} (f : ℤ → γ) (k : ℤ) (L : ℕ) :
+    IsPeriodOf (fun i => f (i + k)) L ↔ IsPeriodOf f L := by
+  unfold IsPeriodOf
+  constructor
+  · rintro ⟨hL, h⟩
+    refine ⟨hL, fun i => ?_⟩
+    have := h (i - k)
+    simp only [sub_add_cancel] at this
+    rw [← this]
+    congr 1
+    ring
+  · rintro ⟨hL, h⟩
+    refine ⟨hL, fun i => ?_⟩
+    change f (i + L + k) = f (i + k)
+    rw [← h (i + k)]
+    congr 1
+    ring
+
+/-- Applying an injective map to the values does not change the periods. -/
+lemma isPeriodOf_comp_injective {γ δ : Type*} {g : γ → δ} (hg : Function.Injective g)
+    (f : ℤ → γ) (L : ℕ) : IsPeriodOf (fun i => g (f i)) L ↔ IsPeriodOf f L := by
+  unfold IsPeriodOf
+  exact and_congr_right fun _ => forall_congr' fun _ => hg.eq_iff
+
+/-- Applying an injective map to the values does not change the period length. -/
+lemma hasPeriodLengthOf_comp_injective {γ δ : Type*} {g : γ → δ} (hg : Function.Injective g)
+    (f : ℤ → γ) (L : ℕ) : HasPeriodLengthOf (fun i => g (f i)) L ↔ HasPeriodLengthOf f L := by
+  simp only [HasPeriodLengthOf, isPeriodOf_comp_injective hg]
+
+/-- The indices at which `i ↦ ⌊i / q⌋` takes the value `p` are `pq, …, pq + q − 1`. -/
+private lemma ediv_fibre_eq_Ico {q : ℕ} (hq : 0 < q) (p : ℤ) :
+    {i : ℤ | i / (q : ℤ) = p} =
+      ↑(Finset.Ico (p * (q : ℤ)) (p * (q : ℤ) + (q : ℤ))) := by
+  have hq' : (0 : ℤ) < (q : ℤ) := by exact_mod_cast hq
+  ext i
+  simp only [Set.mem_setOf_eq, Finset.coe_Ico, Set.mem_Ico]
+  constructor
+  · rintro rfl
+    exact ⟨Int.ediv_mul_le i hq'.ne', Int.lt_ediv_add_one_mul_self i hq' |>.trans_eq (by ring)⟩
+  · rintro ⟨h1, h2⟩
+    apply le_antisymm
+    · have : i / (q : ℤ) < p + 1 := (Int.ediv_lt_iff_lt_mul hq').mpr (by linarith)
+      linarith
+    · exact (Int.le_ediv_iff_mul_le hq').mpr h1
+
+/-- A nondecreasing sequence that takes every integer exactly `q` times is `i ↦ ⌊(i + k) / q⌋`
+(proof of Theorem `thm:degenerate`: "each integer repeated `N / D` times"). -/
+lemma exists_shift_eq_ediv {s : ℤ → ℤ} (hs : Monotone s) {q : ℕ} (hq : 0 < q)
+    (hfin : ∀ p, {i | s i = p}.Finite) (hcard : ∀ p, {i | s i = p}.ncard = q) :
+    ∃ k : ℤ, ∀ i, s i = (i + k) / (q : ℤ) := by
+  have hq' : (0 : ℤ) < (q : ℤ) := by exact_mod_cast hq
+  -- compare `s` with `t i = ⌊i / q⌋`, which also takes every integer exactly `q` times
+  have ht : Monotone (fun i : ℤ => i / (q : ℤ)) := fun a b hab => Int.ediv_le_ediv hq' hab
+  have htfin : ∀ p, {i : ℤ | i / (q : ℤ) = p}.Finite := fun p => by
+    rw [ediv_fibre_eq_Ico hq p]
+    exact Finset.finite_toSet _
+  have htcard : ∀ p, {i : ℤ | i / (q : ℤ) = p}.ncard = q := fun p => by
+    rw [ediv_fibre_eq_Ico hq p, Set.ncard_coe_finset, Int.card_Ico]
+    simp
+  exact exists_shift_of_monotone hs ht hfin htfin fun p => (hcard p).trans (htcard p).symm
+
+/-- The gap sequence `0, …, 0, 1` (with `q − 1` zeros) has minimal period `q`. -/
+lemma hasPeriodLength_gap_ediv (q : ℕ) (hq : 0 < q) :
+    HasPeriodLength (fun i : ℤ => (i + 1) / (q : ℤ) - i / (q : ℤ)) q := by
+  have hq' : (0 : ℤ) < (q : ℤ) := by exact_mod_cast hq
+  refine ⟨⟨hq, fun i => ?_⟩, fun L' hL' hper => ?_⟩
+  · -- `q` is a period: both quotients grow by `1`
+    change (i + (q : ℤ) + 1) / (q : ℤ) - (i + (q : ℤ)) / (q : ℤ)
+      = (i + 1) / (q : ℤ) - i / (q : ℤ)
+    have h1 : i + (q : ℤ) + 1 = i + 1 + 1 * (q : ℤ) := by ring
+    have h2 : i + (q : ℤ) = i + 1 * (q : ℤ) := by ring
+    rw [h1, Int.add_mul_ediv_right _ _ hq'.ne', h2, Int.add_mul_ediv_right _ _ hq'.ne']
+    ring
+  · -- a period `L' < q` would give the gap `1` at index `q − 1`
+    -- and the gap `0` at index `q − 1 − L'`
+    by_contra hlt
+    have hL'q : (L' : ℤ) < (q : ℤ) := by exact_mod_cast not_le.mp hlt
+    have hL'0 : (0 : ℤ) < (L' : ℤ) := by exact_mod_cast hL'
+    have h := hper.2 ((q : ℤ) - 1 - (L' : ℤ))
+    change ((q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) + 1) / (q : ℤ)
+        - ((q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ)) / (q : ℤ)
+      = ((q : ℤ) - 1 - (L' : ℤ) + 1) / (q : ℤ) - ((q : ℤ) - 1 - (L' : ℤ)) / (q : ℤ) at h
+    have e1 : (q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) + 1 = (q : ℤ) := by ring
+    have e2 : (q : ℤ) - 1 - (L' : ℤ) + (L' : ℤ) = (q : ℤ) - 1 := by ring
+    rw [e1, e2, Int.ediv_self hq'.ne',
+      Int.ediv_eq_zero_of_lt (by linarith) (by linarith),
+      Int.ediv_eq_zero_of_lt (by linarith) (by linarith),
+      Int.ediv_eq_zero_of_lt (by linarith) (by linarith)] at h
+    exact absurd h (by norm_num)
+
+end CutAndProject
