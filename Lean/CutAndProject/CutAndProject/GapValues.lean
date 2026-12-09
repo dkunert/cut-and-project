@@ -40,6 +40,28 @@ fraction `a/b` with `a = q.num` and `b = q.den`.
   `cor:gapvalues` (b) for an arbitrary window: for `N ≥ D` every block of `N`
   consecutive multiset gaps consists of `D` ones and `N − D` zeros, and every
   set-valued gap equals `1`.
+
+## Part (a)
+
+* `window_gap_values_lt` -- Corollary `cor:gapvalues` (a) for an arbitrary
+  window: for `N < D` every block of `N` consecutive gaps is `gapBlockLt`, that
+  is, it consists of `N − b` gaps `γ`, `N − b'` gaps `γ'` and `b + b' − N` gaps
+  `γ + γ'`.  Below `D` levels the two conventions coincide
+  (`IsWindowSetEnum.isWindowEnum`, `IsWindowEnum.isWindowSetEnum`), so the
+  theorem is stated for a set enumeration.
+
+The proof is the one of the paper.  Every value `s k` lies on a level
+`r0 + J k` of the window (`exists_level_index`).  Behind the level `r0 + j` the
+paper predicts the gap `h_j` (`predictedGap`): `γ` for `j < N − b`, `γ'` for
+`b' ≤ j` and `γ + γ'` between.  Since `γ ≡ bm` and `γ' ≡ −b'm` modulo `D`
+(equation `eq:gammasum`), the step `h_j` leads from the level `r0 + j` to a
+level of the window (`exists_level_add_predictedGap`); hence the gap behind
+`s k` is at most `h_{J k}` (`gap_le_predictedGap`).  The `N` values of a block
+lie on pairwise different levels (`map_level_index_range`), so their predicted
+gaps are those of all `N` levels (`map_predictedGap_range`), and these sum to
+`b'γ + bγ' = D` (`sum_gapBlockLt`).  The gaps of the block sum to `D` as well
+(`sum_gapBlock`).  Termwise `≤` with equal sums is termwise equality, so every
+gap is the predicted one.
 -/
 
 namespace CutAndProject
@@ -223,6 +245,17 @@ private lemma exists_eq_replicate_one_add_replicate_zero (M : Multiset ℤ)
       · rw [Multiset.card_cons, Nat.add_sub_add_right, Multiset.replicate_succ,
           Multiset.cons_add, ← hM]
 
+/-- The `N` gaps of a block sum to `s (i + N) − s i = D` ("the `N` cyclic gaps sum to `D`"
+in the proof of Corollary `cor:gapvalues`). -/
+private lemma sum_gapBlock {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowEnum D u r0 N s) (i : ℤ) : (gapBlock s i N).sum = D := by
+  have htel := Finset.sum_range_sub (fun k : ℕ => s (i + k)) N
+  simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, ← add_assoc] at htel
+  have hblock : (gapBlock s i N).sum =
+      ∑ k ∈ Finset.range N, (s (i + k + 1) - s (i + k)) := rfl
+  rw [hblock, htel, hs.add_N]
+  ring
+
 /-- **Corollary `cor:gapvalues` (b), multiset convention, for an arbitrary window.**  If
 `N ≥ D`, every block of `N` consecutive gaps consists of `D` ones and `N − D` zeros. -/
 theorem window_gap_values_ge {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
@@ -245,14 +278,8 @@ theorem window_gap_values_ge {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} 
       omega
     have h1 : s (j + 1) ≤ s k := hs.mono (by omega)
     omega
-  -- the `N` gaps of a block sum to `s (i + N) − s i = D`
-  have hsumD : (gapBlock s i N).sum = D := by
-    have htel := Finset.sum_range_sub (fun k : ℕ => s (i + k)) N
-    simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, ← add_assoc] at htel
-    have hblock : (gapBlock s i N).sum =
-        ∑ k ∈ Finset.range N, (s (i + k + 1) - s (i + k)) := rfl
-    rw [hblock, htel, hs.add_N]
-    ring
+  -- the `N` gaps of a block sum to `D`
+  have hsumD := sum_gapBlock hs i
   have hcard : Multiset.card (gapBlock s i N) = N := by
     unfold gapBlock
     rw [Multiset.card_map, Multiset.card_range]
@@ -281,5 +308,247 @@ theorem window_set_gap_eq_one {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
   ring
 
 end GapDefs
+
+section GapCore
+
+/-! ### Part (a): the gap values of a window with fewer than `D` levels -/
+
+/-- The gap that the proof of Corollary `cor:gapvalues` (a) predicts behind the level
+`r0 + j` (the number `h_j` of the paper): `γ` for `j < N − b`, `γ'` for `b' ≤ j`, and
+`γ + γ'` for the indices between. -/
+private def predictedGap (N m D : ℕ) (q q' : ℚ) (j : ℕ) : ℤ :=
+  if j + q.den < N then fareyGamma m D q
+  else if q'.den ≤ j then fareyGamma' m D q'
+  else fareyGamma m D q + fareyGamma' m D q'
+
+/-- The three ranges `[0, N − b)`, `[N − b, b')` and `[b', N)` partition `{0, …, N − 1}`,
+so the predicted gaps of the `N` levels are `N − b` times `γ`, `N − b'` times `γ'` and
+`b + b' − N` times `γ + γ'`. -/
+private lemma map_predictedGap_range {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
+    (Multiset.range N).map (predictedGap N m D q q') = gapBlockLt N m D q q' := by
+  have hb : q.den ≤ N := hF.1.2.2
+  have hb' : q'.den ≤ N := hF.2.1.2.2
+  have hlt := hF.lt_den_add_den
+  -- `range N = [0, N − b) + [N − b, b') + [b', N)`
+  have hsplit : Multiset.range N = Multiset.range (N - q.den) +
+      (Multiset.range (q.den + q'.den - N)).map (fun j => N - q.den + j) +
+      (Multiset.range (N - q'.den)).map (fun j => q'.den + j) := by
+    rw [← Multiset.range_add, (by omega : N - q.den + (q.den + q'.den - N) = q'.den),
+      ← Multiset.range_add, Nat.add_sub_of_le hb']
+  -- the predicted gap is constant on each of the three ranges
+  have hγ : ∀ j ∈ Multiset.range (N - q.den),
+      predictedGap N m D q q' j = fareyGamma m D q := by
+    intro j hj
+    rw [Multiset.mem_range] at hj
+    unfold predictedGap
+    rw [if_pos (by omega)]
+  have hmid : ∀ j ∈ Multiset.range (q.den + q'.den - N),
+      (predictedGap N m D q q' ∘ fun j => N - q.den + j) j =
+        fareyGamma m D q + fareyGamma' m D q' := by
+    intro j hj
+    rw [Multiset.mem_range] at hj
+    unfold predictedGap
+    rw [Function.comp_apply, if_neg (by omega), if_neg (by omega)]
+  have hγ' : ∀ j ∈ Multiset.range (N - q'.den),
+      (predictedGap N m D q q' ∘ fun j => q'.den + j) j = fareyGamma' m D q' := by
+    intro j _
+    unfold predictedGap
+    rw [Function.comp_apply, if_neg (by omega), if_pos (by omega)]
+  unfold gapBlockLt
+  rw [hsplit, Multiset.map_add, Multiset.map_add, Multiset.map_map, Multiset.map_map,
+    Multiset.map_congr rfl hγ, Multiset.map_congr rfl hmid, Multiset.map_congr rfl hγ',
+    Multiset.map_const', Multiset.map_const', Multiset.map_const', Multiset.card_range,
+    Multiset.card_range, Multiset.card_range, add_right_comm]
+
+/-- The predicted gaps are positive. -/
+private lemma predictedGap_pos {N m D : ℕ} (hD : 0 < D) {q q' : ℚ} (hq : q < (m : ℚ) / D)
+    (hq' : (m : ℚ) / D < q') (j : ℕ) : 0 < predictedGap N m D q q' j := by
+  have hγ := fareyGamma_pos hD hq
+  have hγ' := fareyGamma'_pos hD hq'
+  unfold predictedGap
+  split_ifs <;> omega
+
+/-- The predicted gaps of a block sum to `b'γ + bγ' = D` (equation `eq:gammasum`). -/
+private lemma sum_gapBlockLt {N m D : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') :
+    (gapBlockLt N m D q q').sum = D := by
+  have hb : q.den ≤ N := hF.1.2.2
+  have hb' : q'.den ≤ N := hF.2.1.2.2
+  have hlt := hF.lt_den_add_den
+  have hsum := farey_gamma_sum (m := m) (D := D) hF
+  unfold gapBlockLt
+  rw [Multiset.sum_add, Multiset.sum_add, Multiset.sum_replicate, Multiset.sum_replicate,
+    Multiset.sum_replicate, nsmul_eq_mul, nsmul_eq_mul, nsmul_eq_mul, Nat.cast_sub hb,
+    Nat.cast_sub hb', Nat.cast_sub hlt.le, Nat.cast_add]
+  linear_combination hsum
+
+/-- Equation `eq:gammasum`: `γ ≡ bm` modulo `D`. -/
+private lemma fareyGamma_cast {D : ℕ} [NeZero D] (x : ZMod D) (q : ℚ) :
+    ((fareyGamma x.val D q : ℤ) : ZMod D) = x * (q.den : ZMod D) := by
+  unfold fareyGamma
+  rw [Int.cast_sub, Int.cast_mul, Int.cast_mul, Int.cast_natCast, Int.cast_natCast,
+    Int.cast_natCast, ZMod.natCast_zmod_val, ZMod.natCast_self, mul_zero, sub_zero, mul_comm]
+
+/-- Equation `eq:gammasum`: `γ' ≡ −b'm` modulo `D`. -/
+private lemma fareyGamma'_cast {D : ℕ} [NeZero D] (x : ZMod D) (q' : ℚ) :
+    ((fareyGamma' x.val D q' : ℤ) : ZMod D) = -(x * (q'.den : ZMod D)) := by
+  unfold fareyGamma'
+  rw [Int.cast_sub, Int.cast_mul, Int.cast_mul, Int.cast_natCast, Int.cast_natCast,
+    Int.cast_natCast, ZMod.natCast_zmod_val, ZMod.natCast_self, mul_zero, zero_sub, mul_comm]
+
+/-- The predicted gap leads from the level `r0 + j` to a level of the window: the residue
+`x_j + h_j` is `x_{j+b}`, `x_{j−b'}` or `x_{j+b−b'}`, and this index lies below `N`. -/
+private lemma exists_level_add_predictedGap {D : ℕ} [NeZero D] (x : ZMod D) (r0 : ℕ)
+    {N : ℕ} {q q' : ℚ} (hF : FareyConsecutive N q q') {j : ℕ} (hj : j < N) :
+    ∃ j' < N, x * ((r0 : ZMod D) + (j' : ZMod D)) =
+      x * ((r0 : ZMod D) + (j : ZMod D)) + ((predictedGap N x.val D q q' j : ℤ) : ZMod D) := by
+  have hb : q.den ≤ N := hF.1.2.2
+  have hb' : q'.den ≤ N := hF.2.1.2.2
+  unfold predictedGap
+  split_ifs with h1 h2
+  · refine ⟨j + q.den, h1, ?_⟩
+    rw [fareyGamma_cast, Nat.cast_add]
+    ring
+  · refine ⟨j - q'.den, by omega, ?_⟩
+    rw [fareyGamma'_cast, Nat.cast_sub h2]
+    ring
+  · refine ⟨j + q.den - q'.den, by omega, ?_⟩
+    rw [Int.cast_add, fareyGamma_cast, fareyGamma'_cast, Nat.cast_sub (by omega), Nat.cast_add]
+    ring
+
+/-- A residue is hit by the window exactly when it is the residue `u (r0 + j)` of one of
+the levels `r0 + j`, `j < N`. -/
+private lemma one_le_count_hits_unit_iff {D : ℕ} [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ)
+    (x : ZMod D) :
+    1 ≤ count_hits_unit D u r0 N x ↔
+      ∃ j < N, (u : ZMod D) * ((r0 : ZMod D) + (j : ZMod D)) = x := by
+  unfold count_hits_unit
+  rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, Finset.card_pos]
+  constructor
+  · rintro ⟨j, hj⟩
+    rw [Finset.mem_filter, Finset.mem_range] at hj
+    exact ⟨j, hj.1, hj.2⟩
+  · rintro ⟨j, hj, hx⟩
+    exact ⟨j, Finset.mem_filter.2 ⟨Finset.mem_range.2 hj, hx⟩⟩
+
+/-- Every value of a set enumeration lies on a level of the window: there is an index map
+`J` with `J k < N` and `s k ≡ u (r0 + J k)` modulo `D`. -/
+private lemma exists_level_index {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowSetEnum D u r0 N s) :
+    ∃ J : ℤ → ℕ, (∀ k, J k < N) ∧
+      ∀ k, (s k : ZMod D) = (u : ZMod D) * ((r0 : ZMod D) + (J k : ZMod D)) := by
+  have hex : ∀ k : ℤ, ∃ j, j < N ∧
+      (s k : ZMod D) = (u : ZMod D) * ((r0 : ZMod D) + (j : ZMod D)) := by
+    intro k
+    have hk : s k ∈ Set.range s := ⟨k, rfl⟩
+    rw [hs.range_eq, Set.mem_setOf_eq, one_le_count_hits_unit_iff] at hk
+    obtain ⟨j, hj, hjk⟩ := hk
+    exact ⟨j, hj, hjk.symm⟩
+  choose J hJN hJ using hex
+  exact ⟨J, hJN, hJ⟩
+
+/-- Upper bound for a gap: if `s i` lies on the level `r0 + j`, then `s i + h_j` is a
+projected value above `s i`, so the gap behind `s i` is at most the predicted gap `h_j`. -/
+private lemma gap_le_predictedGap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowSetEnum D u r0 N s) {q q' : ℚ} (hF : FareyConsecutive N q q')
+    (hq : q < ((u : ZMod D).val : ℚ) / D) (hq' : ((u : ZMod D).val : ℚ) / D < q')
+    {i : ℤ} {j : ℕ} (hj : j < N)
+    (hij : (s i : ZMod D) = (u : ZMod D) * ((r0 : ZMod D) + (j : ZMod D))) :
+    s (i + 1) - s i ≤ predictedGap N (u : ZMod D).val D q q' j := by
+  obtain ⟨j', hj', hres⟩ := exists_level_add_predictedGap (u : ZMod D) r0 hF hj
+  -- `s i + h_j` has the residue of the level `r0 + j'`, so it is a value `s i'`
+  have hmem : s i + predictedGap N (u : ZMod D).val D q q' j ∈ Set.range s := by
+    rw [hs.range_eq, Set.mem_setOf_eq, one_le_count_hits_unit_iff]
+    exact ⟨j', hj', by rw [hres, Int.cast_add, hij]⟩
+  obtain ⟨i', hi'⟩ := hmem
+  -- `s i < s i'`, hence `i + 1 ≤ i'` and `s (i + 1) ≤ s i'`
+  have hpos := predictedGap_pos (N := N) (NeZero.pos D) hq hq' j
+  have hlt : i < i' := hs.strictMono.lt_iff_lt.1 (by rw [hi']; linarith)
+  have hle : s (i + 1) ≤ s i' := hs.strictMono.monotone (by omega)
+  linarith
+
+/-- Two different values with the same residue are at least `N` indices apart: they differ
+by at least `D`, and `s (i + N) = s i + D`. -/
+private lemma add_N_le_of_intCast_eq {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowSetEnum D u r0 N s) (hND : N < D) {i i' : ℤ} (hlt : i < i')
+    (hres : (s i : ZMod D) = (s i' : ZMod D)) : i + N ≤ i' := by
+  have hdvd : (D : ℤ) ∣ s i' - s i := (ZMod.intCast_eq_intCast_iff_dvd_sub _ _ D).1 hres
+  have hD := Int.le_of_dvd (sub_pos.2 (hs.strictMono hlt)) hdvd
+  have hadd := (hs.isWindowEnum hND).add_N i
+  by_contra hcon
+  have hlt' := hs.strictMono (not_le.1 hcon)
+  linarith
+
+/-- A map of `{0, …, N − 1}` into itself that takes no value twice permutes the multiset
+`range N`. -/
+private lemma map_range_eq_range {N : ℕ} {f : ℕ → ℕ} (hf : ∀ k < N, f k < N)
+    (hinj : ∀ k < N, ∀ k' < N, k < k' → f k ≠ f k') :
+    (Multiset.range N).map f = Multiset.range N := by
+  have hinjOn : Set.InjOn f (Finset.range N : Set ℕ) := by
+    intro k hk k' hk' hkk'
+    rw [Finset.mem_coe, Finset.mem_range] at hk hk'
+    by_contra hne
+    rcases Nat.lt_or_gt_of_ne hne with h | h
+    · exact hinj k hk k' hk' h hkk'
+    · exact hinj k' hk' k hk h hkk'.symm
+  have himg : (Finset.range N).image f = Finset.range N :=
+    Finset.eq_of_subset_of_card_le
+      (Finset.image_subset_iff.2 fun k hk => Finset.mem_range.2 (hf k (Finset.mem_range.1 hk)))
+      (by rw [Finset.card_image_of_injOn hinjOn])
+  have hval := Finset.image_val_of_injOn hinjOn
+  rw [himg] at hval
+  exact hval.symm
+
+/-- The levels of the `N` values of a block are pairwise different, so they are the `N`
+levels of the window, each of them once (the block consists of the `N` cyclic gaps). -/
+private lemma map_level_index_range {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowSetEnum D u r0 N s) (hND : N < D) {J : ℤ → ℕ}
+    (hJN : ∀ k, J k < N)
+    (hJ : ∀ k, (s k : ZMod D) = (u : ZMod D) * ((r0 : ZMod D) + (J k : ZMod D))) (i : ℤ) :
+    (Multiset.range N).map (fun k : ℕ => J (i + k)) = Multiset.range N := by
+  refine map_range_eq_range (fun k _ => hJN _) fun k _ k' hk' hkk' heq => ?_
+  -- equal levels mean equal residues, and then the two indices are `N` apart
+  have heq' : J (i + k) = J (i + k') := heq
+  have hres : (s (i + k) : ZMod D) = (s (i + k') : ZMod D) := by rw [hJ, hJ, heq']
+  have hfar := add_N_le_of_intCast_eq hs hND (by omega : i + (k : ℤ) < i + k') hres
+  omega
+
+/-- Termwise `≤` with equal sums is termwise equality. -/
+private lemma map_range_eq_of_le_of_sum_eq {N : ℕ} {g f : ℕ → ℤ} (hle : ∀ k < N, g k ≤ f k)
+    (hsum : ((Multiset.range N).map g).sum = ((Multiset.range N).map f).sum) :
+    (Multiset.range N).map g = (Multiset.range N).map f := by
+  have hle' : ∀ k ∈ Finset.range N, g k ≤ f k := fun k hk => hle k (Finset.mem_range.1 hk)
+  have heq := (Finset.sum_eq_sum_iff_of_le hle').1 hsum
+  exact Multiset.map_congr rfl fun k hk => heq k (Finset.mem_range.2 (Multiset.mem_range.1 hk))
+
+/-- **Corollary `cor:gapvalues` (a) for an arbitrary window.**  Let `N < D`, and let
+`a/b < m/D < a'/b'` be the neighbours of `m/D` in the Farey sequence of order `N`, where
+`m` represents the unit `u`.  Then every block of `N` consecutive gaps consists of `N − b`
+gaps `γ`, `N − b'` gaps `γ'` and `b + b' − N` gaps `γ + γ'`. -/
+theorem window_gap_values_lt {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hND : N < D) {q q' : ℚ} (hF : FareyConsecutive N q q')
+    (hq : q < ((u : ZMod D).val : ℚ) / D) (hq' : ((u : ZMod D).val : ℚ) / D < q')
+    (hs : IsWindowSetEnum D u r0 N s) (i : ℤ) :
+    gapBlock s i N = gapBlockLt N (u : ZMod D).val D q q' := by
+  -- the value `s k` lies on the level `r0 + J k`
+  obtain ⟨J, hJN, hJ⟩ := exists_level_index hs
+  -- no gap exceeds the predicted gap of its level
+  have hle : ∀ k < N, s (i + k + 1) - s (i + k) ≤
+      predictedGap N (u : ZMod D).val D q q' (J (i + k)) :=
+    fun k _ => gap_le_predictedGap hs hF hq hq' (hJN _) (hJ _)
+  -- the levels of a block are the levels of the window, so the predicted gaps of a block
+  -- are `N − b` times `γ`, `N − b'` times `γ'` and `b + b' − N` times `γ + γ'`
+  have hpred : (Multiset.range N).map
+      (fun k : ℕ => predictedGap N (u : ZMod D).val D q q' (J (i + k))) =
+      gapBlockLt N (u : ZMod D).val D q q' := by
+    have h := congrArg (Multiset.map (predictedGap N (u : ZMod D).val D q q'))
+      (map_level_index_range hs hND hJN hJ i)
+    rw [Multiset.map_map, map_predictedGap_range hF] at h
+    exact h
+  -- the gaps and the predicted gaps of a block both sum to `D`, so they agree termwise
+  refine (map_range_eq_of_le_of_sum_eq hle ?_).trans hpred
+  rw [hpred, sum_gapBlockLt hF]
+  exact sum_gapBlock (hs.isWindowEnum hND) i
+
+end GapCore
 
 end CutAndProject
