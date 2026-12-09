@@ -260,6 +260,11 @@ def acceptedPointsShifted (α β : ℕ) (ω t : ℝ) : Set (ℤ × ℤ) :=
 (equation `eq:Nt`). -/
 noncomputable def levelCount (α β : ℕ) (ω t : ℝ) : ℤ := ⌊t + ω * α⌋ - ⌈t - ω * β⌉ + 1
 
+/-- Equation `eq:Nt` in the form `N_t = b + 1 − a`, for the first level `a = ⌈t − ωβ⌉` and the
+last level `b = ⌊t + ωα⌋`: the form in which `Levels.lean` states the number of levels. -/
+lemma levelCount_eq (α β : ℕ) (ω t : ℝ) :
+    levelCount α β ω t = ⌊t + ω * α⌋ + 1 - ⌈t - ω * β⌉ := sorry
+
 lemma mem_acceptedPointsShifted_iff_levels (α β : ℕ) (ω t : ℝ) (z : ℤ × ℤ) :
     z ∈ acceptedPointsShifted α β ω t ↔
       invariant α β z ∈ Finset.Icc ⌈t - ω * β⌉ ⌊t + ω * α⌋ := sorry
@@ -865,6 +870,12 @@ theorem euclidDist_orthProj (α β : ℕ) (hβ : 0 < β) (z w : ℤ × ℤ) :
     euclidDist (orthProj α β (toPlane z)) (orthProj α β (toPlane w)) =
       |(ptilde α β z : ℝ) - (ptilde α β w : ℝ)| / Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := sorry
 
+/-- Dividing by a nonzero constant is injective on the integers, so it does not change
+periods (`hasPeriodLengthOf_comp_injective`).  The constant is `√D` in this file and `β` in
+`Dichotomy.lean`. -/
+lemma intCast_div_injective {c : ℝ} (hc : c ≠ 0) :
+    Function.Injective (fun n : ℤ => (n : ℝ) / c) := sorry
+
 /-- Section 2.2: the order of the projected points along the line is the order of `p̃`. -/
 lemma monotone_orthProj_fst_iff (α β : ℕ) (hβ : 0 < β) (f : ℤ → ℤ × ℤ) :
     Monotone (fun i => (orthProj α β (toPlane (f i))).1) ↔
@@ -907,6 +918,16 @@ theorem exists_euclidean_set_enumeration (α β : ℕ) (h : Nat.Coprime α β) (
 /-- The orthogonal projection onto the line `y = a x`, for a real slope `a`. -/
 noncomputable def orthProjReal (a : ℝ) (v : ℝ × ℝ) : ℝ × ℝ :=
   ((v.1 + a * v.2) / (1 + a ^ 2), a * (v.1 + a * v.2) / (1 + a ^ 2))
+
+/-- The projected point lies on the line `y = a x` of Proposition `prop:irrational`, for
+every real slope `a`. -/
+lemma orthProjReal_on_line (a : ℝ) (v : ℝ × ℝ) :
+    (orthProjReal a v).2 = a * (orthProjReal a v).1 := sorry
+
+/-- The residual `v − orthProjReal a v` is orthogonal to the direction `(1, a)` of the line
+`y = a x` of Proposition `prop:irrational`, for every real slope `a`. -/
+lemma orthProjReal_residual_orthogonal (a : ℝ) (v : ℝ × ℝ) :
+    (v.1 - (orthProjReal a v).1) * 1 + (v.2 - (orthProjReal a v).2) * a = 0 := sorry
 
 /-- For a rational slope, `orthProjReal` is the matrix formula of Section 2.2. -/
 lemma orthProjReal_div (α β : ℕ) (hβ : 0 < β) (v : ℝ × ℝ) :
@@ -1001,6 +1022,15 @@ theorem no_period_euclidean_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_p
     (hrange : Set.range g =
       (fun z : ℤ × ℤ => orthProjReal a (toPlane z)) '' Irrational.acceptedSet a ω) :
     ¬ ∃ L : ℕ, IsPeriodOf (fun i => euclidDist (g (i + 1)) (g i)) L := sorry
+
+/-- An enumeration as in `no_period_euclidean_of_irrational` exists: for irrational slope
+the orthogonal projections of the accepted lattice points of Proposition `prop:irrational`
+have an enumeration by `ℤ` in increasing order along the line `y = a x`. -/
+theorem exists_euclidean_enumeration_of_irrational (a ω : ℝ) (ha : Irrational a)
+    (ha_pos : 0 < a) (hω : 0 < ω) :
+    ∃ g : ℤ → ℝ × ℝ, StrictMono (fun i => (g i).1) ∧
+      Set.range g =
+        (fun z : ℤ × ℤ => orthProjReal a (toPlane z)) '' Irrational.acceptedSet a ω := sorry
 -- @end dichotomy
 
 -- @begin examples
@@ -1037,6 +1067,15 @@ theorem example_set_eq :
 theorem example_set_gt :
     IsMultisetPeriodOf 3 4 (acceptedPoints 3 4 4) 29 ∧
       IsSetPeriodOf 3 4 (acceptedPoints 3 4 4) 1 := sorry
+
+/-- Example `ex:set_gt`, set side: every residue class is hit, so the set of projected
+values is all of `ℤ`. -/
+theorem example_set_gt_values : ptilde 3 4 '' acceptedPoints 3 4 4 = Set.univ := sorry
+
+/-- Example `ex:set_gt`, set side: the set-valued gap sequence is constant `1, 1, 1, …`. -/
+theorem example_set_gt_set_gaps (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde 3 4 '' acceptedPoints 3 4 4) (i : ℤ) :
+    s (i + 1) - s i = 1 := sorry
 
 /-- Example `ex:set_gt`: `m = 18`. -/
 theorem example_set_gt_m : mRep 3 4 (by decide) = 18 := sorry
