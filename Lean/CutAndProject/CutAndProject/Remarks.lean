@@ -27,6 +27,28 @@ file states them for the strip itself, in the notation of the paper: levels
 * `boundary_existsUnique`, `boundary_gap` -- Remark `rem:boundary` (the case
   `N = D`): every integer is a projected value with multiplicity `1`, and all
   gaps equal `1`.
+
+## Remark 7.9
+
+Remark `rem:offset` says how the offset `t` of the shifted window of Section 7.2
+enters, and which numbers of levels occur.
+
+* `count_hits_unit_shift` -- another first level `r0 + k` translates the
+  multiplicity function by `u · k`, so the offset matters only through the
+  count `N_t`.
+* `levelCount_eq_or`, `exists_levelCount_eq_floor`,
+  `exists_levelCount_eq_floor_add_one`, `exists_levelCount_eq_zero_iff` -- with
+  `w = ω(α + β)`, the shifted window contains `⌊w⌋` or `⌊w⌋ + 1` levels, both
+  numbers occur as `t` varies, and the window is empty for some `t` exactly
+  when `w < 1`.
+* `levelNumber_range` -- the count `N` of the unshifted window takes every
+  positive integer value except the multiples of `α + β`.
+* `gcd_add_sq`, `add_dvd_add_sq_iff`, `exists_levelNumber_eq_D` --
+  `gcd(α + β, D) = gcd(α + β, 2)`, so `α + β` divides `D` only for
+  `α = β = 1`, and for every other slope the unshifted window attains `N = D`.
+* `not_dvd_levelNumber_slope_one`, `exists_dvd_levelCount_slope_one` -- the
+  slope `1`: `N` is odd and `D = 2`, so the degenerate case `D ∣ N_t` occurs
+  only for shifted windows.
 -/
 
 namespace CutAndProject
@@ -200,5 +222,278 @@ theorem boundary_gap (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : 
   ring
 
 end Remarks
+
+section RemarkOffset
+
+/-! ### Remark `rem:offset`: the offset enters only through the count `N_t` -/
+
+/-- **Remark `rem:offset`, first sentence.**  Replacing the first level `r0` by `r0 + k`
+translates the multiplicity function by `u · k`. -/
+lemma count_hits_unit_shift (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 k N : ℕ) (x : ZMod D) :
+    count_hits_unit D u (r0 + k) N (x + (u : ZMod D) * (k : ZMod D)) =
+      count_hits_unit D u r0 N x := by
+  unfold count_hits_unit
+  congr 1
+  ext i
+  simp only [Finset.mem_filter, Finset.mem_range, and_congr_right_iff]
+  intro _
+  rw [Nat.cast_add, add_right_comm, mul_add, add_left_inj]
+
+/-! ### Remark `rem:offset`: the counts `N_t` of the shifted windows -/
+
+/-- Remark `rem:offset`: a closed interval of length `w = ω(α + β)` contains `⌊w⌋` or
+`⌊w⌋ + 1` integers. -/
+theorem levelCount_eq_or (α β : ℕ) (ω t : ℝ) :
+    levelCount α β ω t = ⌊ω * ((α : ℝ) + β)⌋ ∨ levelCount α β ω t = ⌊ω * ((α : ℝ) + β)⌋ + 1 := by
+  -- with `x = t − ωβ` and `w = ω(α + β)`: `⌊w⌋ + ⌈x⌉ − 1 ≤ ⌊x + w⌋ ≤ ⌊w⌋ + ⌈x⌉`
+  have hsum : t + ω * α = t - ω * β + ω * ((α : ℝ) + β) := by ring
+  have hlow : ⌊ω * ((α : ℝ) + β)⌋ + ⌈t - ω * β⌉ - 1 ≤ ⌊t + ω * α⌋ := by
+    rw [Int.le_floor, hsum]
+    push_cast
+    have hw := Int.floor_le (ω * ((α : ℝ) + β))
+    have hx := Int.ceil_lt_add_one (t - ω * β)
+    linarith
+  have hupp : ⌊t + ω * α⌋ ≤ ⌊ω * ((α : ℝ) + β)⌋ + ⌈t - ω * β⌉ := by
+    rw [← Int.lt_add_one_iff, Int.floor_lt, hsum]
+    push_cast
+    have hw := Int.lt_floor_add_one (ω * ((α : ℝ) + β))
+    have hx := Int.le_ceil (t - ω * β)
+    linarith
+  unfold levelCount
+  omega
+
+/-- Remark `rem:offset`: the count `⌊w⌋` occurs for some offset. -/
+theorem exists_levelCount_eq_floor (α β : ℕ) (ω : ℝ) :
+    ∃ t : ℝ, levelCount α β ω t = ⌊ω * ((α : ℝ) + β)⌋ := by
+  -- the window starts at `x = (1 − {w}) / 2 ∈ (0, 1/2]` and ends at `x + w < ⌊w⌋ + 1`
+  have hw : ω * ((α : ℝ) + β) = ω * α + ω * β := by ring
+  have hfr := Int.floor_add_fract (ω * ((α : ℝ) + β))
+  have hf0 := Int.fract_nonneg (ω * ((α : ℝ) + β))
+  have hf1 := Int.fract_lt_one (ω * ((α : ℝ) + β))
+  refine ⟨ω * β + (1 - Int.fract (ω * ((α : ℝ) + β))) / 2, ?_⟩
+  have hceil : ⌈ω * β + (1 - Int.fract (ω * ((α : ℝ) + β))) / 2 - ω * β⌉ = 1 := by
+    rw [Int.ceil_eq_iff, Int.cast_one]
+    constructor <;> linarith
+  have hfloor : ⌊ω * β + (1 - Int.fract (ω * ((α : ℝ) + β))) / 2 + ω * α⌋ =
+      ⌊ω * ((α : ℝ) + β)⌋ := by
+    rw [Int.floor_eq_iff]
+    constructor <;> linarith
+  unfold levelCount
+  rw [hceil, hfloor]
+  ring
+
+/-- Remark `rem:offset`: the count `⌊w⌋ + 1` occurs for some offset. -/
+theorem exists_levelCount_eq_floor_add_one (α β : ℕ) (ω : ℝ) :
+    ∃ t : ℝ, levelCount α β ω t = ⌊ω * ((α : ℝ) + β)⌋ + 1 := by
+  -- the window starts at the integer `0`
+  refine ⟨ω * β, ?_⟩
+  unfold levelCount
+  rw [sub_self, Int.ceil_zero, sub_zero, show ω * β + ω * α = ω * ((α : ℝ) + β) by ring]
+
+/-- Remark `rem:offset`: the window contains no integer for some `t` exactly when `w < 1`. -/
+theorem exists_levelCount_eq_zero_iff (α β : ℕ) (ω : ℝ) (hω : 0 ≤ ω) :
+    (∃ t : ℝ, levelCount α β ω t = 0) ↔ ω * ((α : ℝ) + β) < 1 := by
+  have hw : (0 : ℝ) ≤ ω * ((α : ℝ) + β) := mul_nonneg hω (by positivity)
+  have hfl : 0 ≤ ⌊ω * ((α : ℝ) + β)⌋ := Int.floor_nonneg.mpr hw
+  constructor
+  · rintro ⟨t, ht⟩
+    have h0 : ⌊ω * ((α : ℝ) + β)⌋ = 0 := by
+      rcases levelCount_eq_or α β ω t with h | h <;> omega
+    exact (Int.floor_eq_zero_iff.mp h0).2
+  · intro h1
+    obtain ⟨t, ht⟩ := exists_levelCount_eq_floor α β ω
+    exact ⟨t, ht.trans (Int.floor_eq_zero_iff.mpr ⟨hw, h1⟩)⟩
+
+/-! ### Remark `rem:offset`: the counts `N` of the unshifted window
+
+The paper lets `ω` grow and watches the two floors of `eq:ND` jump.  Here `ω` runs through
+the multiples `c / (αβ)`, at which `N − 1 = ⌊c / β⌋ + ⌊c / α⌋`. -/
+
+/-- The unshifted window never has a multiple of `α + β` as its count: for `ω ≥ j` it
+contains more than `j(α + β)` levels, for `ω < j` fewer. -/
+private lemma not_add_dvd_levelNumber (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
+    (hω : 0 ≤ ω) : ¬ (α + β) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat := by
+  rintro ⟨j, hj⟩
+  have hA : 0 ≤ ⌊ω * α⌋ := Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg α))
+  have hB : 0 ≤ ⌊ω * β⌋ := Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg β))
+  have hN : ⌊ω * α⌋ + ⌊ω * β⌋ + 1 = ((α : ℤ) + β) * j := by
+    rw [← Int.toNat_of_nonneg (by omega : 0 ≤ ⌊ω * α⌋ + ⌊ω * β⌋ + 1), hj]
+    push_cast
+    ring
+  rcases le_or_gt (j : ℝ) ω with hle | hlt
+  · -- `ω ≥ j`: both floors are at least `jα` and `jβ`
+    have h1 : (j : ℤ) * α ≤ ⌊ω * α⌋ := by
+      rw [Int.le_floor]
+      push_cast
+      exact mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg α)
+    have h2 : (j : ℤ) * β ≤ ⌊ω * β⌋ := by
+      rw [Int.le_floor]
+      push_cast
+      exact mul_le_mul_of_nonneg_right hle (Nat.cast_nonneg β)
+    linarith
+  · -- `ω < j`: both floors are less than `jα` and `jβ`
+    have h1 : ⌊ω * α⌋ < (j : ℤ) * α := by
+      rw [Int.floor_lt]
+      push_cast
+      exact mul_lt_mul_of_pos_right hlt (Nat.cast_pos.mpr hα)
+    have h2 : ⌊ω * β⌋ < (j : ℤ) * β := by
+      rw [Int.floor_lt]
+      push_cast
+      exact mul_lt_mul_of_pos_right hlt (Nat.cast_pos.mpr hβ)
+    linarith
+
+/-- For `ω = c / (αβ)` the first floor of `eq:ND` is `⌊c / β⌋`. -/
+private lemma floor_div_mul_left (α β c : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+    ⌊(c : ℝ) / ((α : ℝ) * β) * α⌋ = ((c / β : ℕ) : ℤ) := by
+  have hα' : (α : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hα.ne'
+  have hβ' : (β : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hβ.ne'
+  rw [show (c : ℝ) / ((α : ℝ) * β) * α = (c : ℝ) / β by field_simp, Int.floor_div_natCast,
+    Int.floor_natCast, Int.natCast_ediv]
+
+/-- For `ω = c / (αβ)` the second floor of `eq:ND` is `⌊c / α⌋`. -/
+private lemma floor_div_mul_right (α β c : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+    ⌊(c : ℝ) / ((α : ℝ) * β) * β⌋ = ((c / α : ℕ) : ℤ) := by
+  have hα' : (α : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hα.ne'
+  have hβ' : (β : ℝ) ≠ 0 := Nat.cast_ne_zero.mpr hβ.ne'
+  rw [show (c : ℝ) / ((α : ℝ) * β) * β = (c : ℝ) / α by field_simp, Int.floor_div_natCast,
+    Int.floor_natCast, Int.natCast_ediv]
+
+/-- One step `c → c + 1` raises `⌊c / β⌋ + ⌊c / α⌋` by at most `2`, and by `2` only if both
+floors jump, that is, if `α` and `β` divide `c + 1`. -/
+private lemma div_add_div_succ (α β c : ℕ) :
+    (c + 1) / β + (c + 1) / α ≤ c / β + c / α + 2 ∧
+      ((c + 1) / β + (c + 1) / α = c / β + c / α + 2 → α ∣ c + 1 ∧ β ∣ c + 1) := by
+  rw [Nat.succ_div (a := c) (b := β), Nat.succ_div (a := c) (b := α)]
+  split_ifs with h1 h2 h2
+  · exact ⟨by omega, fun _ => ⟨h2, h1⟩⟩
+  · exact ⟨by omega, fun h => by omega⟩
+  · exact ⟨by omega, fun h => by omega⟩
+  · exact ⟨by omega, fun h => by omega⟩
+
+/-- Where both floors jump, the sum `⌊c / β⌋ + ⌊c / α⌋` is a multiple of `α + β`: by
+coprimality `c = kαβ`, and the sum is `k(α + β)`. -/
+private lemma add_dvd_div_add_div (α β c : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β)
+    (h1 : α ∣ c) (h2 : β ∣ c) : (α + β) ∣ c / β + c / α := by
+  obtain ⟨k, rfl⟩ := h.mul_dvd_of_dvd_of_dvd h1 h2
+  refine ⟨k, ?_⟩
+  rw [show α * β * k = α * k * β by ring, Nat.mul_div_cancel _ hβ,
+    show α * k * β = β * k * α by ring, Nat.mul_div_cancel _ hα]
+  ring
+
+/-- Every `n` with `(α + β) ∤ n + 1` is a value of `c ↦ ⌊c / β⌋ + ⌊c / α⌋`: at the least
+`c` whose value is at least `n`, the value is `n`, because a step that skips `n` is a jump
+by `2` onto a multiple of `α + β`. -/
+private lemma exists_div_add_div_eq (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β)
+    (n : ℕ) (hn : ¬ (α + β) ∣ n + 1) : ∃ c : ℕ, c / β + c / α = n := by
+  have hex : ∃ c : ℕ, n ≤ c / β + c / α :=
+    ⟨n * β, by rw [Nat.mul_div_cancel _ hβ]; exact Nat.le_add_right _ _⟩
+  have hle := Nat.find_spec hex
+  refine ⟨Nat.find hex, ?_⟩
+  rcases Nat.eq_zero_or_pos (Nat.find hex) with h0 | hpos
+  · -- the value at `c = 0` is `0`
+    rw [h0, Nat.zero_div, Nat.zero_div] at hle ⊢
+    omega
+  · obtain ⟨c, hc⟩ := Nat.exists_eq_add_one_of_ne_zero hpos.ne'
+    have hlt : c / β + c / α < n := not_le.mp (Nat.find_min hex (by omega))
+    rw [hc] at hle ⊢
+    obtain ⟨hstep, hjump⟩ := div_add_div_succ α β c
+    by_contra hne
+    -- the step `c → c + 1` skips `n`: it is a jump by `2`, from `n − 1` to `n + 1`
+    obtain ⟨h1, h2⟩ := hjump (by omega)
+    have hdvd := add_dvd_div_add_div α β (c + 1) h hα hβ h1 h2
+    rw [show (c + 1) / β + (c + 1) / α = n + 1 by omega] at hdvd
+    exact hn hdvd
+
+/-- **Remark `rem:offset`.**  The count `N` of the unshifted window takes every positive
+integer value except the multiples of `α + β`. -/
+theorem levelNumber_range (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (n : ℕ) :
+    (∃ ω : ℝ, 0 ≤ ω ∧ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat = n) ↔ 0 < n ∧ ¬ (α + β) ∣ n := by
+  constructor
+  · rintro ⟨ω, hω, rfl⟩
+    refine ⟨?_, not_add_dvd_levelNumber α β hα hβ ω hω⟩
+    have hA : 0 ≤ ⌊ω * α⌋ := Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg α))
+    have hB : 0 ≤ ⌊ω * β⌋ := Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg β))
+    omega
+  · rintro ⟨hn, hdvd⟩
+    obtain ⟨c, hc⟩ :=
+      exists_div_add_div_eq α β h hα hβ (n - 1) (by rwa [Nat.sub_add_cancel hn])
+    refine ⟨(c : ℝ) / ((α : ℝ) * β), by positivity, ?_⟩
+    rw [floor_div_mul_left α β c hα hβ, floor_div_mul_right α β c hα hβ]
+    omega
+
+/-! ### Remark `rem:offset`: `gcd(α + β, D)` and the slope `1` -/
+
+/-- `gcd(s, a) = gcd(s, b)` if `s` divides `a + b`. -/
+private lemma gcd_eq_gcd_of_dvd_add (s a b : ℕ) (h : s ∣ a + b) : Nat.gcd s a = Nat.gcd s b :=
+  Nat.dvd_antisymm
+    (Nat.dvd_gcd (Nat.gcd_dvd_left s a)
+      ((Nat.dvd_add_right (Nat.gcd_dvd_right s a)).mp ((Nat.gcd_dvd_left s a).trans h)))
+    (Nat.dvd_gcd (Nat.gcd_dvd_left s b)
+      ((Nat.dvd_add_left (Nat.gcd_dvd_right s b)).mp ((Nat.gcd_dvd_left s b).trans h)))
+
+/-- Remark `rem:offset`: `gcd(α + β, D) = gcd(α + β, 2)`. -/
+theorem gcd_add_sq (α β : ℕ) (h : Nat.Coprime α β) :
+    Nat.gcd (α + β) (α ^ 2 + β ^ 2) = Nat.gcd (α + β) 2 := by
+  -- `gcd(α + β, αβ) = 1`
+  have hcop : Nat.Coprime (α * β) (α + β) :=
+    Nat.Coprime.mul_left (Nat.coprime_self_add_right.mpr h)
+      (Nat.coprime_add_self_right.mpr h.symm)
+  -- `D = (α + β)² − 2αβ`
+  rw [gcd_eq_gcd_of_dvd_add (α + β) (α ^ 2 + β ^ 2) (2 * (α * β)) ⟨α + β, by ring⟩,
+    Nat.Coprime.gcd_mul_right_cancel_right 2 hcop]
+
+/-- Remark `rem:offset`: `α + β` divides `D` only for `α = β = 1`. -/
+theorem add_dvd_add_sq_iff (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) :
+    (α + β) ∣ (α ^ 2 + β ^ 2) ↔ α = 1 ∧ β = 1 := by
+  constructor
+  · intro hdvd
+    -- `α + β = gcd(α + β, D) = gcd(α + β, 2)` divides `2`
+    have h2 : α + β ∣ 2 := by
+      rw [← Nat.gcd_eq_left hdvd, gcd_add_sq α β h]
+      exact Nat.gcd_dvd_right _ _
+    have hle := Nat.le_of_dvd two_pos h2
+    omega
+  · rintro ⟨rfl, rfl⟩
+    exact dvd_rfl
+
+/-- Remark `rem:offset`: for every slope other than `1`, the unshifted window attains
+`N = D`. -/
+theorem exists_levelNumber_eq_D (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β)
+    (hne : ¬ (α = 1 ∧ β = 1)) :
+    ∃ ω : ℝ, 0 ≤ ω ∧ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat = α ^ 2 + β ^ 2 :=
+  (levelNumber_range α β h hα hβ _).mpr
+    ⟨by positivity, fun hdvd => hne ((add_dvd_add_sq_iff α β h hα hβ).mp hdvd)⟩
+
+/-- Remark `rem:offset`: for the slope `1` the unshifted window is never degenerate. -/
+theorem not_dvd_levelNumber_slope_one (ω : ℝ) (hω : 0 ≤ ω) :
+    ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊ω * ((1 : ℕ) : ℝ)⌋ + ⌊ω * ((1 : ℕ) : ℝ)⌋ + 1).toNat := by
+  -- `N = 2⌊ω⌋ + 1` is odd and `D = 2`
+  have hfl : 0 ≤ ⌊ω * ((1 : ℕ) : ℝ)⌋ :=
+    Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg 1))
+  rw [show (1 ^ 2 + 1 ^ 2 : ℕ) = 2 from rfl]
+  omega
+
+/-- Remark `rem:offset`: for the slope `1` a shifted window can be degenerate. -/
+theorem exists_dvd_levelCount_slope_one :
+    ∃ ω t : ℝ, 0 ≤ ω ∧ 1 ≤ levelCount 1 1 ω t ∧
+      (1 ^ 2 + 1 ^ 2) ∣ (levelCount 1 1 ω t).toNat := by
+  -- `ω = 3/4`, `t = 1/2`: the window `[−1/4, 5/4]` contains the two levels `0` and `1`
+  have hcount : levelCount 1 1 (3 / 4) (1 / 2) = 2 := by
+    have hfloor : ⌊(1 / 2 : ℝ) + 3 / 4 * ((1 : ℕ) : ℝ)⌋ = 1 := by
+      rw [Int.floor_eq_iff]
+      norm_num
+    have hceil : ⌈(1 / 2 : ℝ) - 3 / 4 * ((1 : ℕ) : ℝ)⌉ = 0 := by
+      rw [Int.ceil_eq_iff]
+      norm_num
+    unfold levelCount
+    rw [hfloor, hceil]
+    rfl
+  refine ⟨3 / 4, 1 / 2, by norm_num, ?_, ?_⟩
+  · rw [hcount]
+    norm_num
+  · rw [hcount]
+    decide
+
+end RemarkOffset
 
 end CutAndProject
