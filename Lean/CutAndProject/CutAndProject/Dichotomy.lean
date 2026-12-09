@@ -146,7 +146,9 @@ theorem set_main_theorem_slope (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < 
     · rintro ⟨i, rfl⟩
       exact hs₀mem i
     · intro hp
-      obtain ⟨i, hi⟩ : (p : ℝ) / (β : ℝ) ∈ Set.range s := hrange ▸ ⟨p, hp, rfl⟩
+      obtain ⟨i, hi⟩ : (p : ℝ) / (β : ℝ) ∈ Set.range s := by
+        rw [hrange]
+        exact ⟨p, hp, rfl⟩
       exact ⟨i, hinj ((hs₀ i).trans hi)⟩
   -- the gap of `s` is the integer gap of `s₀`, divided by `β`
   have hgap : (fun i => s (i + 1) - s i) =
@@ -351,7 +353,9 @@ theorem no_period_euclidean_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_p
     · rintro ⟨i, rfl⟩
       exact ⟨z i, hz i, rfl⟩
     · rintro ⟨w, hw, rfl⟩
-      obtain ⟨i, hi⟩ : orthProjReal a (toPlane w) ∈ Set.range g := hrange ▸ ⟨w, hw, rfl⟩
+      obtain ⟨i, hi⟩ : orthProjReal a (toPlane w) ∈ Set.range g := by
+        rw [hrange]
+        exact ⟨w, hw, rfl⟩
       rw [← hgz i] at hi
       exact ⟨i, congrArg (Irrational.tildeP a) (orthProjReal_injective a ha hi)⟩
   -- the Euclidean gap is the gap of `s`, divided by `√(1 + a²)`
@@ -390,7 +394,9 @@ theorem exists_euclidean_enumeration_of_irrational (a ω : ℝ) (ha : Irrational
     · rintro ⟨i, rfl⟩
       exact ⟨z i, hz i, rfl⟩
     · rintro ⟨w, hw, rfl⟩
-      obtain ⟨i, hi⟩ : Irrational.tildeP a w ∈ Set.range s := hrange ▸ ⟨w, hw, rfl⟩
+      obtain ⟨i, hi⟩ : Irrational.tildeP a w ∈ Set.range s := by
+        rw [hrange]
+        exact ⟨w, hw, rfl⟩
       refine ⟨i, ?_⟩
       -- `p̃` is injective for irrational slope, so `z i = w`
       change orthProjReal a (toPlane (z i)) = orthProjReal a (toPlane w)

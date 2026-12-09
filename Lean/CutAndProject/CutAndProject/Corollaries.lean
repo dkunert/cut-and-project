@@ -31,6 +31,19 @@ the two formulas.  Throughout, `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² +
   `cor:large_omega`, which compare `λ_multiset` with `Λ = α + β + 1`.
 * `cor_medium_omega_sharp` -- the remark after Corollary `cor:medium_omega`:
   the example `(α, β, ω) = (2, 1, 3/2)` with `D ∣ N` and `λ = 1 < Λ`.
+
+The preamble of Section 7.1 says what these corollaries mean for `λ_set`.
+
+* `isSetPeriodOf_iff_isMultisetPeriodOf`, `cor_omega1_set`,
+  `cor_small_omega_set`, `cor_medium_omega_set`, `cor_large_omega_set` -- for
+  `N < D` the two period lengths are the same number, so the corollaries hold
+  verbatim for `λ_set` (for Corollary `cor:finite` this is `cor_finite_set`).
+* `set_period_eq_one_of_ge` -- for `N ≥ D` the set period length is `1 < Λ`,
+  so none of the conclusions `λ = Λ`, `λ ≥ Λ`, `λ > Λ` holds for `λ_set`.
+* `cor_omega1_set_fails`, `cor_medium_omega_set_fails`,
+  `cor_large_omega_set_fails` -- parameters with `N ≥ D` that satisfy the
+  hypotheses of Corollaries `cor:omega1`, `cor:medium_omega` and
+  `cor:large_omega`: there the three corollaries fail for `λ_set`.
 -/
 
 namespace CutAndProject
@@ -184,15 +197,30 @@ private lemma not_sq_add_sq_dvd_add_add_one (α β : ℕ) (hα : 0 < α) (hβ : 
       have : 2 * β ≤ β ^ 2 := by rw [sq]; exact Nat.mul_le_mul_right β h2'
       omega
 
+/-- For `ω = 1` the number of levels is `N = α + β + 1` (proof of Corollary `cor:omega1`). -/
+private lemma levelNumber_one (α β : ℕ) :
+    (⌊(1 : ℝ) * α⌋ + ⌊(1 : ℝ) * β⌋ + 1).toNat = α + β + 1 := by
+  rw [one_mul, one_mul, Int.floor_natCast, Int.floor_natCast]
+  omega
+
 /-- **Corollary `cor:omega1`.**  For `ω = 1`, `λ = Λ = α + β + 1`. -/
 theorem cor_omega1 (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) :
     IsMultisetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := by
-  have hN : (⌊(1 : ℝ) * α⌋ + ⌊(1 : ℝ) * β⌋ + 1).toNat = α + β + 1 := by
-    rw [one_mul, one_mul, Int.floor_natCast, Int.floor_natCast]
-    omega
+  have hN := levelNumber_one α β
   have key := prop_generic_period α β h hβ 1 zero_le_one
     (by rw [hN]; exact not_sq_add_sq_dvd_add_add_one α β hα hβ)
   rwa [hN] at key
+
+/-- For `ω < 1` the number of levels is `N ≤ α + β − 1` (proof of Corollary
+`cor:small_omega`). -/
+private lemma levelNumber_lt_add (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ) (h1 : ω < 1) :
+    (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α + β := by
+  -- `⌊ωα⌋ ≤ α − 1` and `⌊ωβ⌋ ≤ β − 1`
+  have ha : ⌊ω * α⌋ < (α : ℤ) :=
+    Int.floor_lt.mpr (by push_cast; exact mul_lt_of_lt_one_left (Nat.cast_pos.mpr hα) h1)
+  have hb : ⌊ω * β⌋ < (β : ℤ) :=
+    Int.floor_lt.mpr (by push_cast; exact mul_lt_of_lt_one_left (Nat.cast_pos.mpr hβ) h1)
+  omega
 
 /-- **Corollary `cor:small_omega`.**  If `0 < ω < 1`, then `λ < Λ`. -/
 theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
@@ -201,11 +229,7 @@ theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (h�
   rw [isMultisetPeriodOf_iff α β h hβ ω h0.le] at hL
   subst hL
   have hle := multisetPeriod_le α β ω
-  -- `⌊ωα⌋ ≤ α − 1` and `⌊ωβ⌋ ≤ β − 1`
-  have ha : ⌊ω * α⌋ < (α : ℤ) :=
-    Int.floor_lt.mpr (by push_cast; exact mul_lt_of_lt_one_left (Nat.cast_pos.mpr hα) h1)
-  have hb : ⌊ω * β⌋ < (β : ℤ) :=
-    Int.floor_lt.mpr (by push_cast; exact mul_lt_of_lt_one_left (Nat.cast_pos.mpr hβ) h1)
+  have hN := levelNumber_lt_add α β hα hβ ω h1
   omega
 
 /-- **Corollary `cor:medium_omega`.**  If `1 ≤ ω` and `D ∤ N`, then `λ ≥ Λ`.  (The paper
@@ -232,7 +256,7 @@ theorem cor_medium_omega_sharp :
   have h3 : ⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ = 3 := by rw [Int.floor_eq_iff]; norm_num
   have h1 : ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ = 1 := by rw [Int.floor_eq_iff]; norm_num
   have hN : (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat = 5 := by
-    rw [h3, h1]; rfl
+    rw [h3, h1]; decide
   have hdvd : (2 ^ 2 + 1 ^ 2) ∣
       (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat := by
     rw [hN]; decide
@@ -253,6 +277,130 @@ theorem cor_large_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω
   have hb : (2 * β : ℤ) ≤ ⌊ω * β⌋ :=
     Int.le_floor.mpr (by push_cast; exact mul_le_mul_of_nonneg_right h2 (Nat.cast_nonneg β))
   omega
+
+/-! ### Section 7.1, preamble: the corollaries for the set convention
+
+"Set-valued versions can be read off from Theorem `thm:setperiod`: for `N < D` one has
+`λ_set = λ_multiset`, so the statements below hold verbatim for `λ_set`; for `N ≥ D` the
+set-valued period collapses to `1`, so apart from the finiteness statement the statements
+below do not transfer to `λ_set`." -/
+
+/-- **Section 7.1, preamble, case `N < D`** ("one has `λ_set = λ_multiset`, so the statements
+below hold verbatim for `λ_set`"), in general form: for `N < D` a number is the set period
+length if and only if it is the multiset period length.  Hence a statement about
+`λ_multiset` at such parameters is the same statement about `λ_set`.  Both predicates are
+not vacuous (`exists_strip_enumeration`, `exists_strip_set_enumeration`). -/
+theorem isSetPeriodOf_iff_isMultisetPeriodOf (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
+    (ω : ℝ) (h_ω : 0 ≤ ω) (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ) :
+    IsSetPeriodOf α β (acceptedPoints α β ω) L ↔
+      IsMultisetPeriodOf α β (acceptedPoints α β ω) L := by
+  -- `N < D` implies `D ∤ N`, and both formulas give `N`
+  rw [isSetPeriodOf_iff α β h hβ ω h_ω, isMultisetPeriodOf_iff α β h hβ ω h_ω, setPeriod,
+    multisetPeriod, if_pos hND, if_neg (Nat.not_dvd_of_pos_of_lt (N_pos_concrete α β ω h_ω) hND)]
+
+/-- **Corollary `cor:omega1` for the set convention** (Section 7.1, preamble, case `N < D`).
+For `ω = 1` and `N < D`, `λ_set = Λ = α + β + 1`.  At `ω = 1` one has `N = α + β + 1`, and
+`N < D` excludes only the slope `α = β = 1`, where the statement fails
+(`cor_omega1_set_fails`). -/
+theorem cor_omega1_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
+    (hND : (⌊(1 : ℝ) * α⌋ + ⌊(1 : ℝ) * β⌋ + 1).toNat < α ^ 2 + β ^ 2) :
+    IsSetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := by
+  rw [isSetPeriodOf_iff α β h hβ 1 zero_le_one, setPeriod, if_pos hND, levelNumber_one]
+
+/-- **Corollary `cor:small_omega` for the set convention** (Section 7.1, preamble, case
+`N < D`).  If `0 < ω < 1`, then `λ_set < Λ`.  The condition `N < D` is not a hypothesis: it
+holds for all `0 < ω < 1` (proof of Corollary `cor:small_omega`). -/
+theorem cor_small_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
+    (h0 : 0 < ω) (h1 : ω < 1) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := by
+  rw [isSetPeriodOf_iff α β h hβ ω h0.le] at hL
+  subst hL
+  have hle := setPeriod_le α β ω h0.le
+  have hN := levelNumber_lt_add α β hα hβ ω h1
+  omega
+
+/-- **Corollary `cor:medium_omega` for the set convention** (Section 7.1, preamble, case
+`N < D`).  If `1 ≤ ω` and `N < D`, then `λ_set ≥ Λ`.  The hypothesis `D ∤ N` of the corollary
+follows from `N < D`. -/
+theorem cor_medium_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h1 : 1 ≤ ω)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 ≤ L := by
+  have h_ω : 0 ≤ ω := zero_le_one.trans h1
+  exact cor_medium_omega α β h hβ ω h1
+    (Nat.not_dvd_of_pos_of_lt (N_pos_concrete α β ω h_ω) hND) L
+    ((isSetPeriodOf_iff_isMultisetPeriodOf α β h hβ ω h_ω hND L).mp hL)
+
+/-- **Corollary `cor:large_omega` for the set convention** (Section 7.1, preamble, case
+`N < D`).  If `ω ≥ 2` and `N < D`, then `λ_set > Λ`.  The hypothesis `D ∤ N` of the corollary
+follows from `N < D`. -/
+theorem cor_large_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h2 : 2 ≤ ω)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 < L := by
+  have h_ω : 0 ≤ ω := zero_le_two.trans h2
+  exact cor_large_omega α β h hβ ω h2
+    (Nat.not_dvd_of_pos_of_lt (N_pos_concrete α β ω h_ω) hND) L
+    ((isSetPeriodOf_iff_isMultisetPeriodOf α β h hβ ω h_ω hND L).mp hL)
+
+/-- **Section 7.1, preamble, case `N ≥ D`** ("the set-valued period collapses to `1`, so
+apart from the finiteness statement the statements below do not transfer to `λ_set`").  If
+`N ≥ D`, then `λ_set = 1 < Λ`.  Hence, wherever `N ≥ D`, none of the conclusions `λ = Λ`
+(Corollary `cor:omega1`), `λ ≥ Λ` (Corollary `cor:medium_omega`) and `λ > Λ` (Corollary
+`cor:large_omega`) holds for `λ_set`; `cor_omega1_set_fails`, `cor_medium_omega_set_fails`
+and `cor_large_omega_set_fails` give parameters with `N ≥ D` for each of the three.  The
+finiteness statement holds in both conventions (`cor_finite_set`). -/
+theorem set_period_eq_one_of_ge (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (h_ω : 0 ≤ ω) (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L = 1 ∧ L < α + β + 1 := by
+  rw [isSetPeriodOf_iff α β h hβ ω h_ω, setPeriod, if_neg (not_lt.mpr hDN)] at hL
+  omega
+
+/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:omega1` fails for `λ_set`.**
+For `α = β = 1` and `ω = 1` one has `N = 3 ≥ D = 2`, so `λ_set = 1`, and `λ_set` is not
+`Λ = 3` (whereas `λ_multiset = 3` by `cor_omega1`). -/
+theorem cor_omega1_set_fails :
+    IsSetPeriodOf 1 1 (acceptedPoints 1 1 1) 1 ∧
+      ¬ IsSetPeriodOf 1 1 (acceptedPoints 1 1 1) (1 + 1 + 1) := by
+  -- `N = 1 + 1 + 1 = 3`
+  have hiff := isSetPeriodOf_iff 1 1 (Nat.coprime_one_right 1) one_pos 1 zero_le_one
+  have hset : setPeriod 1 1 1 = 1 := by
+    rw [setPeriod, levelNumber_one]
+    decide
+  rw [hiff, hiff, hset]
+  decide
+
+/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:medium_omega` fails for
+`λ_set`.**  For `α = β = 1` and `ω = 3/2` one has `1 < ω < 2`, `N = 3` and `D = 2`, so
+`D ∤ N`; but `N ≥ D` and `λ_set = 1 < 3 = Λ` (whereas `λ_multiset = 3 ≥ Λ` by
+`cor_medium_omega`). -/
+theorem cor_medium_omega_set_fails :
+    ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat ∧
+      IsSetPeriodOf 1 1 (acceptedPoints 1 1 (3 / 2)) 1 := by
+  -- `N = ⌊3/2⌋ + ⌊3/2⌋ + 1 = 3`
+  have h1 : ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ = 1 := by rw [Int.floor_eq_iff]; norm_num
+  have hN : (⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat = 3 := by
+    rw [h1]; decide
+  constructor
+  · rw [hN]; decide
+  · rw [isSetPeriodOf_iff 1 1 (Nat.coprime_one_right 1) one_pos (3 / 2) (by norm_num),
+      setPeriod, hN]
+    decide
+
+/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:large_omega` fails for
+`λ_set`.**  For `(α, β, ω) = (3, 4, 4)`, the parameters of Example `ex:set_gt`, one has
+`ω ≥ 2`, `N = 29` and `D = 25`, so `D ∤ N`; but `N ≥ D` and `λ_set = 1 < 8 = Λ` (whereas
+`λ_multiset = 29 > Λ` by `cor_large_omega`). -/
+theorem cor_large_omega_set_fails :
+    ¬ (3 ^ 2 + 4 ^ 2) ∣ (⌊(4 : ℝ) * (3 : ℕ)⌋ + ⌊(4 : ℝ) * (4 : ℕ)⌋ + 1).toNat ∧
+      IsSetPeriodOf 3 4 (acceptedPoints 3 4 4) 1 := by
+  -- `N = ⌊12⌋ + ⌊16⌋ + 1 = 29`
+  have h12 : ⌊(4 : ℝ) * (3 : ℕ)⌋ = 12 := by rw [Int.floor_eq_iff]; norm_num
+  have h16 : ⌊(4 : ℝ) * (4 : ℕ)⌋ = 16 := by rw [Int.floor_eq_iff]; norm_num
+  have hN : (⌊(4 : ℝ) * (3 : ℕ)⌋ + ⌊(4 : ℝ) * (4 : ℕ)⌋ + 1).toNat = 29 := by
+    rw [h12, h16]; decide
+  constructor
+  · rw [hN]; decide
+  · rw [isSetPeriodOf_iff 3 4 (by decide) (by norm_num) 4 (by norm_num), setPeriod, hN]
+    decide
 
 end Corollaries
 

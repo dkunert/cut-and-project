@@ -122,7 +122,8 @@ private lemma FareyConsecutive.exists_num_den {N : ℕ} {q q' : ℚ} (h : FareyC
       linear_combination hdet
     rw [hone] at hbig
     linarith
-  exact ⟨x, y, hdet, hlo, hhi, heq ▸ hrn, heq ▸ hrd⟩
+  rw [heq]
+  exact ⟨x, y, hdet, hlo, hhi, hrn, hrd⟩
 
 /-- Hardy–Wright, Theorem 28: consecutive Farey fractions `a/b < a'/b'` satisfy
 `a'b − ab' = 1` (first half of equation `eq:farey`). -/

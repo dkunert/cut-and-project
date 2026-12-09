@@ -73,10 +73,11 @@ gap is the predicted one.
   window: at most three distinct gap values occur.
 * `window_gap_range_ncard_eq_three_iff` -- Remark `rem:gapvalues`: three
   distinct values occur exactly when `b < N`, `b' < N` and `γ ≠ γ'`.
-* `mRep`, `mRep_mul_beta`, `mRep_eq_of_mul_beta` -- for the lattice of the
-  paper, `D = α² + β²` and `m` is the representative in `{0, …, D − 1}` of the
-  `multiplier` `−αβ⁻¹` (Section 4.4).  It is the only number below `D` with
-  `mβ ≡ −α` modulo `D`, which is the way to evaluate `mRep`.
+* `mRep`, `c_r_eq_mRep_mul`, `mRep_mul_beta`, `mRep_eq_of_mul_beta` -- for the
+  lattice of the paper, `D = α² + β²` and `m` is the representative in
+  `{0, …, D − 1}` of the `multiplier` `−αβ⁻¹` (Section 4.4), so that
+  `c_r ≡ m r` modulo `D` (equation `eq:residue`).  It is the only number below
+  `D` with `mβ ≡ −α` modulo `D`, which is the way to evaluate `mRep`.
 * `cor_gapvalues_exists_farey` -- Corollary `cor:gapvalues` (a), first
   sentence: for `0 < N < D` the two Farey neighbours of `m / D` exist, so the
   wrappers for `N < D` are not vacuous.
@@ -173,10 +174,10 @@ theorem fareyGamma_eq_one_of_eq {N m D : ℕ} (hmD : Nat.Coprime m D) {q q' : �
     (heq : fareyGamma m D q = fareyGamma' m D q') : fareyGamma m D q = 1 := by
   -- `D > 0`, since the Farey fraction `q ≥ 0` lies strictly below `m / D`
   have hD : 0 < D := by
-    rcases Nat.eq_zero_or_pos D with rfl | hD
-    · rw [Nat.cast_zero, div_zero] at hq
-      exact absurd hq (not_lt.2 hF.1.1)
-    · exact hD
+    apply Nat.pos_of_ne_zero
+    rintro rfl
+    rw [Nat.cast_zero, div_zero] at hq
+    exact absurd hq (not_lt.2 hF.1.1)
   -- the common value divides `m = a'γ + aγ'` and `D = b'γ + bγ'`, hence `gcd(m, D) = 1`
   have hm := fareyGamma_m (m := m) (D := D) hF
   have hsum := fareyGamma_sum (m := m) (D := D) hF
@@ -243,10 +244,10 @@ theorem exists_farey_of_unit {D : ℕ} [NeZero D] (u : (ZMod D)ˣ) {N : ℕ} (hN
   have hcop : Nat.Coprime (u : ZMod D).val D := ZMod.val_coe_unit_coprime u
   have hlt : (u : ZMod D).val < D := ZMod.val_lt _
   have hpos : 0 < (u : ZMod D).val := by
-    rcases Nat.eq_zero_or_pos (u : ZMod D).val with h0 | h
-    · rw [h0, Nat.coprime_zero_left] at hcop
-      omega
-    · exact h
+    apply Nat.pos_of_ne_zero
+    intro h0
+    rw [h0, Nat.coprime_zero_left] at hcop
+    omega
   have hD : (0 : ℚ) < D := by exact_mod_cast hN.trans hND
   have hden : (((u : ZMod D).val : ℚ) / D).den = D := by
     have h := Rat.den_div_eq_of_coprime (a := ((u : ZMod D).val : ℤ)) (b := (D : ℤ))
@@ -350,7 +351,7 @@ private lemma one_le_count_hits_unit_iff {D : ℕ} [NeZero D] (u : (ZMod D)ˣ) (
     1 ≤ count_hits_unit D u r0 N x ↔
       ∃ j < N, (u : ZMod D) * ((r0 : ZMod D) + (j : ZMod D)) = x := by
   unfold count_hits_unit
-  rw [Nat.one_le_iff_ne_zero, ← Nat.pos_iff_ne_zero, Finset.card_pos]
+  rw [Order.one_le_iff_pos, Finset.card_pos]
   constructor
   · rintro ⟨j, hj⟩
     rw [Finset.mem_filter, Finset.mem_range] at hj
@@ -715,6 +716,13 @@ theorem window_gap_range_ncard_eq_three_iff {D : ℕ} [NeZero D] {u : (ZMod D)ˣ
 /-- The representative `m ∈ {0, …, D − 1}` of `−αβ⁻¹` modulo `D` (Section 4.4). -/
 def mRep (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] : ℕ :=
   ((multiplier α β h : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)).val
+
+/-- **Equation `eq:residue`** with the representative `m` of Section 4.4: `c_r ≡ m r (mod D)`,
+that is, the residue map `r ↦ c_r = −αβ⁻¹ r` is the multiplication by `m`. -/
+lemma c_r_eq_mRep_mul (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] (r : ℤ) :
+    c_r α β h r = ((mRep α β h : ℕ) : ZMod (α ^ 2 + β ^ 2)) * (r : ZMod (α ^ 2 + β ^ 2)) := by
+  unfold c_r mRep
+  rw [ZMod.natCast_zmod_val]
 
 /-- `m β ≡ −α (mod D)`. -/
 theorem mRep_mul_beta (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] :

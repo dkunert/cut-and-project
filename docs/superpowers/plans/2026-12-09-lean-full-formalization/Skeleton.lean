@@ -419,6 +419,79 @@ theorem cor_medium_omega_sharp :
 theorem cor_large_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h2 : 2 ≤ ω)
     (hdvd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
     (hL : IsMultisetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 < L := sorry
+
+/-- **Section 7.1, preamble, case `N < D`** ("one has `λ_set = λ_multiset`, so the statements
+below hold verbatim for `λ_set`"), in general form: for `N < D` a number is the set period
+length if and only if it is the multiset period length.  Hence a statement about
+`λ_multiset` at such parameters is the same statement about `λ_set`.  Both predicates are
+not vacuous (`exists_strip_enumeration`, `exists_strip_set_enumeration`). -/
+theorem isSetPeriodOf_iff_isMultisetPeriodOf (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
+    (ω : ℝ) (h_ω : 0 ≤ ω) (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ) :
+    IsSetPeriodOf α β (acceptedPoints α β ω) L ↔
+      IsMultisetPeriodOf α β (acceptedPoints α β ω) L := sorry
+
+/-- **Corollary `cor:omega1` for the set convention** (Section 7.1, preamble, case `N < D`).
+For `ω = 1` and `N < D`, `λ_set = Λ = α + β + 1`.  At `ω = 1` one has `N = α + β + 1`, and
+`N < D` excludes only the slope `α = β = 1`, where the statement fails
+(`cor_omega1_set_fails`). -/
+theorem cor_omega1_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
+    (hND : (⌊(1 : ℝ) * α⌋ + ⌊(1 : ℝ) * β⌋ + 1).toNat < α ^ 2 + β ^ 2) :
+    IsSetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := sorry
+
+/-- **Corollary `cor:small_omega` for the set convention** (Section 7.1, preamble, case
+`N < D`).  If `0 < ω < 1`, then `λ_set < Λ`.  The condition `N < D` is not a hypothesis: it
+holds for all `0 < ω < 1` (proof of Corollary `cor:small_omega`). -/
+theorem cor_small_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
+    (h0 : 0 < ω) (h1 : ω < 1) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := sorry
+
+/-- **Corollary `cor:medium_omega` for the set convention** (Section 7.1, preamble, case
+`N < D`).  If `1 ≤ ω` and `N < D`, then `λ_set ≥ Λ`.  The hypothesis `D ∤ N` of the corollary
+follows from `N < D`. -/
+theorem cor_medium_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h1 : 1 ≤ ω)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 ≤ L := sorry
+
+/-- **Corollary `cor:large_omega` for the set convention** (Section 7.1, preamble, case
+`N < D`).  If `ω ≥ 2` and `N < D`, then `λ_set > Λ`.  The hypothesis `D ∤ N` of the corollary
+follows from `N < D`. -/
+theorem cor_large_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h2 : 2 ≤ ω)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 < L := sorry
+
+/-- **Section 7.1, preamble, case `N ≥ D`** ("the set-valued period collapses to `1`, so
+apart from the finiteness statement the statements below do not transfer to `λ_set`").  If
+`N ≥ D`, then `λ_set = 1 < Λ`.  Hence, wherever `N ≥ D`, none of the conclusions `λ = Λ`
+(Corollary `cor:omega1`), `λ ≥ Λ` (Corollary `cor:medium_omega`) and `λ > Λ` (Corollary
+`cor:large_omega`) holds for `λ_set`; `cor_omega1_set_fails`, `cor_medium_omega_set_fails`
+and `cor_large_omega_set_fails` give parameters with `N ≥ D` for each of the three.  The
+finiteness statement holds in both conventions (`cor_finite_set`). -/
+theorem set_period_eq_one_of_ge (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (h_ω : 0 ≤ ω) (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L = 1 ∧ L < α + β + 1 := sorry
+
+/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:omega1` fails for `λ_set`.**
+For `α = β = 1` and `ω = 1` one has `N = 3 ≥ D = 2`, so `λ_set = 1`, and `λ_set` is not
+`Λ = 3` (whereas `λ_multiset = 3` by `cor_omega1`). -/
+theorem cor_omega1_set_fails :
+    IsSetPeriodOf 1 1 (acceptedPoints 1 1 1) 1 ∧
+      ¬ IsSetPeriodOf 1 1 (acceptedPoints 1 1 1) (1 + 1 + 1) := sorry
+
+/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:medium_omega` fails for
+`λ_set`.**  For `α = β = 1` and `ω = 3/2` one has `1 < ω < 2`, `N = 3` and `D = 2`, so
+`D ∤ N`; but `N ≥ D` and `λ_set = 1 < 3 = Λ` (whereas `λ_multiset = 3 ≥ Λ` by
+`cor_medium_omega`). -/
+theorem cor_medium_omega_set_fails :
+    ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat ∧
+      IsSetPeriodOf 1 1 (acceptedPoints 1 1 (3 / 2)) 1 := sorry
+
+/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:large_omega` fails for
+`λ_set`.**  For `(α, β, ω) = (3, 4, 4)`, the parameters of Example `ex:set_gt`, one has
+`ω ≥ 2`, `N = 29` and `D = 25`, so `D ∤ N`; but `N ≥ D` and `λ_set = 1 < 8 = Λ` (whereas
+`λ_multiset = 29 > Λ` by `cor_large_omega`). -/
+theorem cor_large_omega_set_fails :
+    ¬ (3 ^ 2 + 4 ^ 2) ∣ (⌊(4 : ℝ) * (3 : ℕ)⌋ + ⌊(4 : ℝ) * (4 : ℕ)⌋ + 1).toNat ∧
+      IsSetPeriodOf 3 4 (acceptedPoints 3 4 4) 1 := sorry
 -- @end corollaries
 
 -- @begin farey
@@ -706,6 +779,11 @@ theorem cor_gapvalues_ge_multiset_shifted (α β : ℕ) (h : Nat.Coprime α β) 
     gapBlock (fun j => ptilde α β (e j)) i (levelCount α β ω t).toNat =
       Multiset.replicate (α ^ 2 + β ^ 2) 1 +
         Multiset.replicate ((levelCount α β ω t).toNat - (α ^ 2 + β ^ 2)) 0 := sorry
+
+/-- **Equation `eq:residue`** with the representative `m` of Section 4.4: `c_r ≡ m r (mod D)`,
+that is, the residue map `r ↦ c_r = −αβ⁻¹ r` is the multiplication by `m`. -/
+lemma c_r_eq_mRep_mul (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] (r : ℤ) :
+    c_r α β h r = ((mRep α β h : ℕ) : ZMod (α ^ 2 + β ^ 2)) * (r : ZMod (α ^ 2 + β ^ 2)) := sorry
 -- @end gap_strip
 
 -- @begin remarks_a
@@ -827,6 +905,94 @@ theorem not_dvd_levelNumber_slope_one (ω : ℝ) (hω : 0 ≤ ω) :
 theorem exists_dvd_levelCount_slope_one :
     ∃ ω t : ℝ, 0 ≤ ω ∧ 1 ≤ levelCount 1 1 ω t ∧
       (1 ^ 2 + 1 ^ 2) ∣ (levelCount 1 1 ω t).toNat := sorry
+
+/-- **Remark `rem:offset`, first sentence, multiset convention** ("replacing the first level
+`r_0` by `r_0 + h` translates the projected multiset by an integer congruent to `m h` modulo
+`D`, which merely shifts the index of the gap sequence").  Two windows with the same number
+`N` of levels and the first levels `r0` and `r0'` have the same enumeration up to a
+translation of the values by an integer `c ≡ u (r0' − r0)` and a shift `j` of the index.
+In particular the gaps satisfy `s' (i + 1) − s' i = s (i + j + 1) − s (i + j)`.  The
+enumerations exist for `N ≥ 1` (`isWindowEnum_windowSeq`). -/
+theorem IsWindowEnum.exists_shift_of_first_level {D : ℕ} [NeZero D] {u : (ZMod D)ˣ}
+    {r0 r0' N : ℕ} {s s' : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s)
+    (hs' : IsWindowEnum D u r0' N s') :
+    ∃ j c : ℤ, (c : ZMod D) = (u : ZMod D) * ((r0' : ZMod D) - (r0 : ZMod D)) ∧
+      ∀ i : ℤ, s' i = s (i + j) + c := sorry
+
+/-- **Remark `rem:offset`, first sentence, set convention.**  The statement of
+`IsWindowEnum.exists_shift_of_first_level` for the increasing enumerations of the projected
+sets.  The enumerations exist for `N ≥ 1` (`exists_isWindowSetEnum`). -/
+theorem IsWindowSetEnum.exists_shift_of_first_level {D : ℕ} [NeZero D] {u : (ZMod D)ˣ}
+    {r0 r0' N : ℕ} {s s' : ℤ → ℤ} (hs : IsWindowSetEnum D u r0 N s)
+    (hs' : IsWindowSetEnum D u r0' N s') :
+    ∃ j c : ℤ, (c : ZMod D) = (u : ZMod D) * ((r0' : ZMod D) - (r0 : ZMod D)) ∧
+      ∀ i : ℤ, s' i = s (i + j) + c := sorry
+
+/-- **Remark `rem:offset`, first sentence, for the shifted windows of Section 7.2, multiset
+convention** ("The offset matters only through the count `N_t`").  If two offsets `t` and
+`t'` give the same number of levels, the gap sequences of `C_t` and `C_{t'}` differ only by
+a shift of the index.  The enumerations exist for `N_t ≥ 1` (`exists_shifted_enumeration`). -/
+theorem gap_shifted_eq_of_levelCount_eq (α β : ℕ) (h : Nat.Coprime α β) (ω t t' : ℝ)
+    (hN : levelCount α β ω t = levelCount α β ω t')
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t})
+    (he : Monotone (fun i => ptilde α β (e i)))
+    (e' : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t'})
+    (he' : Monotone (fun i => ptilde α β (e' i))) :
+    ∃ j : ℤ, ∀ i : ℤ, ptilde α β (e' (i + 1)) - ptilde α β (e' i) =
+      ptilde α β (e (i + j + 1)) - ptilde α β (e (i + j)) := sorry
+
+/-- **Remark `rem:offset`, first sentence, for the shifted windows of Section 7.2, set
+convention.**  If two offsets `t` and `t'` give the same number of levels, the set-valued
+gap sequences of `C_t` and `C_{t'}` differ only by a shift of the index.  The enumerations
+exist for `N_t ≥ 1` (`exists_shifted_set_enumeration`). -/
+theorem set_gap_shifted_eq_of_levelCount_eq (α β : ℕ) (h : Nat.Coprime α β) (ω t t' : ℝ)
+    (hN : levelCount α β ω t = levelCount α β ω t')
+    (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde α β '' acceptedPointsShifted α β ω t)
+    (s' : ℤ → ℤ) (hs' : StrictMono s')
+    (hrange' : Set.range s' = ptilde α β '' acceptedPointsShifted α β ω t') :
+    ∃ j : ℤ, ∀ i : ℤ, s' (i + 1) - s' i = s (i + j + 1) - s (i + j) := sorry
+
+/-- **Remark `rem:offset`: "The shifted windows also realize counts that the unshifted
+window never attains."**  These counts are the positive multiples of `α + β`: each of them
+is the number `N_t` of levels of a shifted window, and none of them is the number `N` of
+levels of an unshifted window (`levelNumber_range`). -/
+theorem exists_levelCount_eq_of_add_dvd (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (n : ℕ)
+    (hn : 0 < n) (hdvd : (α + β) ∣ n) :
+    (∃ ω t : ℝ, 0 ≤ ω ∧ 1 ≤ levelCount α β ω t ∧ (levelCount α β ω t).toNat = n) ∧
+      ¬ ∃ ω : ℝ, 0 ≤ ω ∧ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat = n := sorry
+
+/-- **Remark `rem:offset`: "Since `gcd(α, β) = 1`, the two floors in `eq:ND` jump
+simultaneously exactly at the positive integers `ω = k`."**  Here a floor jumps at `ω` if
+its value at `ω` exceeds its value at every `ω' < ω`. -/
+theorem floors_jump_iff (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
+    (hω : 0 < ω) :
+    ((∀ ω' : ℝ, ω' < ω → ⌊ω' * α⌋ < ⌊ω * α⌋) ∧ (∀ ω' : ℝ, ω' < ω → ⌊ω' * β⌋ < ⌊ω * β⌋)) ↔
+      ∃ k : ℕ, 0 < k ∧ ω = k := sorry
+
+/-- **Remark `rem:offset`: "… at the positive integers `ω = k`, where `N` jumps from
+`k(α + β) − 1` to `k(α + β) + 1`".**  At `ω = k` the number `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` is
+`k(α + β) + 1`, and immediately to the left of `k` it is `k(α + β) − 1`.  (For `k = 0` the
+second part is about `ω < 0`, outside the range `ω ≥ 0` of the paper.) -/
+theorem levelNumber_jump_at_nat (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (k : ℕ) :
+    ⌊(k : ℝ) * α⌋ + ⌊(k : ℝ) * β⌋ + 1 = (k : ℤ) * ((α : ℤ) + β) + 1 ∧
+      ∃ δ : ℝ, 0 < δ ∧ ∀ ω : ℝ, (k : ℝ) - δ < ω → ω < k →
+        ⌊ω * α⌋ + ⌊ω * β⌋ + 1 = (k : ℤ) * ((α : ℤ) + β) - 1 := sorry
+
+/-- **Remark `rem:offset`: "all other jumps have size `1`".**  If `ω > 0` is not a positive
+integer, the number `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` at `ω` is its value immediately to the left of
+`ω` (no jump) or exceeds it by `1` (a jump of size `1`). -/
+theorem levelNumber_jump_le_one (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β)
+    (ω : ℝ) (hω : 0 < ω) (hne : ¬ ∃ k : ℕ, 0 < k ∧ ω = k) :
+    ∃ δ : ℝ, 0 < δ ∧ ∀ ω' : ℝ, ω - δ < ω' → ω' < ω →
+      (⌊ω * α⌋ + ⌊ω * β⌋ + 1 = ⌊ω' * α⌋ + ⌊ω' * β⌋ + 1 ∨
+        ⌊ω * α⌋ + ⌊ω * β⌋ + 1 = ⌊ω' * α⌋ + ⌊ω' * β⌋ + 1 + 1) := sorry
+
+/-- Remark `rem:offset`: `D = (α + β)² − 2αβ`. -/
+theorem sq_add_sq_eq_add_sq_sub (α β : ℕ) : α ^ 2 + β ^ 2 = (α + β) ^ 2 - 2 * (α * β) := sorry
+
+/-- Remark `rem:offset`: `gcd(α + β, αβ) = 1`. -/
+theorem gcd_add_mul (α β : ℕ) (h : Nat.Coprime α β) : Nat.gcd (α + β) (α * β) = 1 := sorry
 -- @end remarks_b
 
 -- @begin euclidean

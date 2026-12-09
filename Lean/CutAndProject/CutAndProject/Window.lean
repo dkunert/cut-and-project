@@ -395,10 +395,10 @@ theorem window_main_theorem {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {
         have h : D * (t * N) = D * L' := by rw [← mul_assoc, hσ, mul_comm]
         exact (Nat.eq_of_mul_eq_mul_left hD h).symm
       have ht : 0 < t := by
-        rcases Nat.eq_zero_or_pos t with rfl | ht
-        · rw [zero_mul] at hL'eq
-          omega
-        · exact ht
+        apply Nat.pos_of_ne_zero
+        rintro rfl
+        rw [zero_mul] at hL'eq
+        omega
       rw [hL'eq]
       exact Nat.le_mul_of_pos_left N ht
 

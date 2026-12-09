@@ -27,19 +27,12 @@ the Lean definition is the object of the paper.
 The periods come from the theorems of `Corollaries.lean` and `Shifted.lean`,
 the gap blocks from Corollary `cor:gapvalues` (`GapValues.lean`).  The finite
 facts about residues are decided in `ZMod D`, after `c_r` is written as the
-multiplication by the number `m` (`c_r_eq_mRep_mul`).
+multiplication by the number `m` (`c_r_eq_mRep_mul` of `GapValues.lean`).
 -/
 
 namespace CutAndProject
 
 namespace Examples
-
-/-- Equation `eq:residue` with the representative `m` of Section 4.4:
-`c_r ≡ m r (mod D)`. -/
-private lemma c_r_eq_mRep_mul (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)] (r : ℤ) :
-    c_r α β h r = ((mRep α β h : ℕ) : ZMod (α ^ 2 + β ^ 2)) * (r : ZMod (α ^ 2 + β ^ 2)) := by
-  unfold c_r mRep
-  rw [ZMod.natCast_zmod_val]
 
 /-- The strip is the set of lattice points with level in `[−a, b]`, once the two floors
 `a = ⌊ωβ⌋` and `b = ⌊ωα⌋` are known. -/
@@ -72,7 +65,7 @@ private lemma succ_eq_add_of_mem_range {s : ℤ → ℤ} (hs : StrictMono s) {i 
 theorem example_degenerate : IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 3) 2 := by
   -- `N = ⌊6⌋ + ⌊3⌋ + 1 = 10`
   have hN : (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 :=
-    levelNumber_eq (a := 6) (b := 3) (by norm_num) (by norm_num) rfl
+    levelNumber_eq (a := 6) (b := 3) (by norm_num) (by norm_num) (by decide)
   rw [isMultisetPeriodOf_iff 2 1 (by decide) one_pos 3 (by norm_num), multisetPeriod, hN]
   decide
 
@@ -95,7 +88,7 @@ theorem example_degenerate_gaps (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPo
 theorem example_degenerate2 : IsMultisetPeriodOf 3 2 (acceptedPoints 3 2 5) 2 := by
   -- `N = ⌊15⌋ + ⌊10⌋ + 1 = 26`
   have hN : (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 :=
-    levelNumber_eq (a := 15) (b := 10) (by norm_num) (by norm_num) rfl
+    levelNumber_eq (a := 15) (b := 10) (by norm_num) (by norm_num) (by decide)
   rw [isMultisetPeriodOf_iff 3 2 (by decide) two_pos 5 (by norm_num), multisetPeriod, hN]
   decide
 
@@ -107,7 +100,7 @@ theorem example_set_lt :
       IsSetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 := by
   -- `N = 4 + 6 + 1 = 11`
   have hN : (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 :=
-    levelNumber_eq (a := 4) (b := 6) (by norm_num) (by norm_num) rfl
+    levelNumber_eq (a := 4) (b := 6) (by norm_num) (by norm_num) (by decide)
   constructor
   · rw [isMultisetPeriodOf_iff 2 3 (by decide) three_pos 2 (by norm_num), multisetPeriod, hN]
     decide
@@ -119,7 +112,7 @@ theorem example_set_lt :
 private lemma levelNumber_set_eq :
     (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 5 :=
   levelNumber_eq (a := 3) (b := 1) (by rw [Int.floor_eq_iff]; norm_num)
-    (by rw [Int.floor_eq_iff]; norm_num) rfl
+    (by rw [Int.floor_eq_iff]; norm_num) (by decide)
 
 /-- **Example `ex:set_eq`.**  `(2, 1, 3/2)`: `N = 5 = D`, both periods are `1`. -/
 theorem example_set_eq :
@@ -136,7 +129,7 @@ theorem example_set_eq :
 /-- `N = ⌊12⌋ + ⌊16⌋ + 1 = 29` for `(α, β, ω) = (3, 4, 4)`. -/
 private lemma levelNumber_set_gt :
     (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 :=
-  levelNumber_eq (a := 12) (b := 16) (by norm_num) (by norm_num) rfl
+  levelNumber_eq (a := 12) (b := 16) (by norm_num) (by norm_num) (by decide)
 
 /-- **Example `ex:set_gt`.**  `(3, 4, 4)`: `N = 29`, `D = 25`, `λ_multiset = 29`,
 `λ_set = 1`. -/
@@ -324,7 +317,7 @@ theorem example_gapvalues_gammas :
 /-- `N = ⌊2⌋ + ⌊3⌋ + 1 = 6` for `(α, β, ω) = (2, 3, 1)`. -/
 private lemma levelNumber_gapvalues :
     (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 6 :=
-  levelNumber_eq (a := 2) (b := 3) (by norm_num) (by norm_num) rfl
+  levelNumber_eq (a := 2) (b := 3) (by norm_num) (by norm_num) (by decide)
 
 /-- Example `ex:gapvalues`: one gap `1`, three gaps `2`, two gaps `3`. -/
 theorem example_gapvalues_block (s : ℤ → ℤ) (hs : StrictMono s)
@@ -369,7 +362,7 @@ private lemma gapvalues_mem_range_iff {s : ℤ → ℤ}
   have hS : ∀ z, z ∈ acceptedPoints 2 3 1 ↔ invariant 2 3 z ∈ Finset.Icc (-3) 2 :=
     mem_acceptedPoints_iff_Icc three_pos (by norm_num) (by norm_num)
   have hv : (((p : ZMod (2 ^ 2 + 3 ^ 2)).val : ℕ) : ℤ) = p % 13 := by
-    rw [ZMod.val_intCast]; rfl
+    rw [ZMod.val_intCast]; norm_num
   rw [hrange, image_ptilde_levels 2 3 (by decide) (-3) 2 _ hS, Set.mem_setOf_eq,
     ← card_filter_Icc_c_r, gapvalues_hit_iff]
   omega
