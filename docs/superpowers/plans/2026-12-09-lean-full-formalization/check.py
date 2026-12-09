@@ -120,13 +120,13 @@ def check_axioms(sections, names):
     run = subprocess.run(["lake", "env", "lean", f.name], cwd=LEAN, capture_output=True, text=True)
     out = run.stdout + run.stderr
     seen, bad = set(), 0
-    for name, axioms in re.findall(r"'([^']+)' depends on axioms: \[([^\]]*)\]", out, re.DOTALL):
+    for name, axioms in re.findall(r"'(\S+)' depends on axioms: \[([^\]]*)\]", out, re.DOTALL):
         seen.add(name)
         extra = {a.strip() for a in axioms.split(",")} - ALLOWED_AXIOMS
         if extra:
             print(f"FORBIDDEN AXIOMS  {name}: {sorted(extra)}")
             bad += 1
-    seen.update(re.findall(r"'([^']+)' does not depend on any axioms", out))
+    seen.update(re.findall(r"'(\S+)' does not depend on any axioms", out))
     for q in decls:
         if q not in seen:
             print(f"NOT FOUND  {q}")
