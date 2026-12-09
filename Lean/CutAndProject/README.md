@@ -1,12 +1,28 @@
 # CutAndProject — Lean 4 Formalisation
 
-This directory contains a Lean 4 formalisation of the two rational minimal-period theorems and the irrational aperiodicity result for one-dimensional cut-and-project gap sequences proved in `../../LaTeX/rational_cut_and_project_gap_periods.tex`.
+This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises approximately 4,620 lines of verified code split across three files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`.
+The formalisation comprises 8,590 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
-* `Basic.lean` (~2,860 lines) — rational case: both period theorems (multiset and set conventions) for the residue model.
-* `Strip.lean` (~860 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
-* `Irrational.lean` (~900 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
+Three files (4,621 lines) prove the theorems:
+
+* `Basic.lean` (2,862 lines) — rational case: both period theorems (multiset and set conventions) for the residue model.
+* `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
+* `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
+
+Eleven files (3,969 lines) build on them and cover the corollaries, remarks and examples of the paper:
+
+* `Periods.lean` (165 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
+* `Window.lean` (481 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
+* `Levels.lean` (234 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
+* `Shifted.lean` (181 lines) — Corollary 7.8 (shifted window).
+* `Corollaries.lean` (255 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them.
+* `Farey.lean` (186 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
+* `GapValues.lean` (925 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
+* `Remarks.lean` (499 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
+* `Euclidean.lean` (289 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
+* `Dichotomy.lean` (358 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration.
+* `Examples.lean` (396 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -48,11 +64,9 @@ Here `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² + β²`. Neither statement 
 4. **The sequences of `Basic.lean` enumerate the projected points** (`sorted_multiset_unit_monotone`, `sorted_multiset_unit_fibre_ncard`, `set_sorted_unit_strictMono`, `range_set_sorted_unit`).
 5. **The theorems for the strip**, obtained from parts 1 to 4 and the two geometric theorems of `Basic.lean`.
 
-`main_theorem_strip_of_fibres` is a variant for an arbitrary nondecreasing sequence with the multiplicities of the projected multiset. `card_fibre_of_level_interval` gives the fibre count for an arbitrary interval of levels (a shifted window); the period theorems themselves are stated for the unshifted window only.
+`main_theorem_strip_of_fibres` is a variant for an arbitrary nondecreasing sequence with the multiplicities of the projected multiset. `card_fibre_of_level_interval` gives the fibre count for an arbitrary interval of levels (a shifted window); the period theorems of this file are stated for the unshifted window only, those for an arbitrary interval of levels are in `Levels.lean` and `Shifted.lean`.
 
 Part 4 rests on four lemmas of `Basic.lean` about the quantile function `V_unit`: `V_unit_lt_D`, `V_unit_eq_iff`, `cumulative_hits_unit_mono` and `V_unit_fiber_card`.
-
-Not formalised: the rescaling between the orthogonal projection and the coordinate `β x + α y`, and the corollaries of the paper (Corollary 6.2 and Section 7).
 
 ## Scope: irrational case (`Irrational.lean`)
 
@@ -60,9 +74,135 @@ For positive irrational slope `a` and window parameter `ω > 0`, `Irrational.lea
 
 Beyond the proposition itself, the file establishes the supporting infrastructure used implicitly in the paper proof: local finiteness of `tildeP(A)`, bi-infinite unboundedness, and the resulting `ℤ`-indexed enumeration of accepted projected points (assembled via Mathlib's `orderIsoIntOfLinearSuccPredArch`). Kronecker density of `ℤ + a·ℤ ⊂ ℝ` is reduced to Mathlib's `dense_addSubgroupClosure_pair_iff`.
 
+## Scope: periods of sequences (`Periods.lean`)
+
+`Periods.lean` collects the general facts about periods of `ℤ`-indexed sequences that the files below use.
+
+* `hasPeriodLength_dvd_of_isPeriod` — Lemma 4.5: the minimal period of a sequence divides every period. `hasPeriodLength_unique`: a sequence has at most one period length.
+* `IsPeriodOf`, `HasPeriodLengthOf` — periods and the period length of Definition 2.1 for sequences with values in an arbitrary type (the Euclidean gaps are real numbers). For integer sequences they are `IsPeriod` and `HasPeriodLength` of `Basic.lean` (`isPeriodOf_iff_isPeriod`, `hasPeriodLengthOf_iff_hasPeriodLength`). A shift of the index does not change the periods (`isPeriodOf_shift`), and neither does an injective map of the values (`isPeriodOf_comp_injective`, `hasPeriodLengthOf_comp_injective`).
+* `exists_shift_eq_ediv`, `hasPeriodLength_gap_ediv` — the sequence "each integer repeated `q` times" from the proof of Theorem 5.1: up to a shift of the index it is `i ↦ ⌊i / q⌋`, and its gap sequence has minimal period `q`.
+
+## Scope: arbitrary windows of levels (`Window.lean`)
+
+`Strip.lean` treats the window of the strip itself, the levels `r = −⌊ωβ⌋, …, ⌊ωα⌋`. `Window.lean` fixes an arbitrary window instead: a modulus `D`, a multiplier `u ∈ (ℤ/D)ˣ`, a first level `r0` and a number `N` of consecutive levels. In the projected multiset of such a window the integer `p` has multiplicity `count_hits_unit D u r0 N p`. `IsWindowEnum D u r0 N s` says that `s : ℤ → ℤ` enumerates this multiset in nondecreasing order, and `IsWindowSetEnum D u r0 N s` that `s` enumerates the underlying set in increasing order. The headline theorems are:
+
+* `window_main_theorem` — for every `s` with `IsWindowEnum D u r0 N s`, the gap sequence `s (i + 1) − s i` has minimal period `N / D` if `D ∣ N`, and `N` otherwise.
+* `window_set_main_theorem` — for every `s` with `IsWindowSetEnum D u r0 N s`, the gap sequence has minimal period `N` if `N < D`, and `1` otherwise.
+
+A window with at least one level has such enumerations: `isWindowEnum_windowSeq` for the model sequence `p̃_s^{(kN + j)} = kD + v_j` from the proof of Proposition 4.7, and `exists_isWindowSetEnum`. A window without levels has none (`IsWindowEnum.N_pos`, `IsWindowSetEnum.N_pos`).
+
+The steps of the paper's proofs are stated on their own: every enumeration satisfies `s (i + N) = s i + D` (`IsWindowEnum.add_N`); a period `L` of the gap sequence translates the multiset by some `σ` with `σ N = L D` (`IsWindowEnum.sigma_of_period`); for `D ∤ N` the multiplicity function is invariant under no nonzero translation (`eq_zero_of_count_hits_unit_invariant`, by Lemma 4.6); for `D ∣ N` the enumeration lists every integer `N / D` times (`IsWindowEnum.exists_shift_eq_ediv`); and below `D` levels the set enumerations are the multiset enumerations (`IsWindowSetEnum.isWindowEnum`, `IsWindowEnum.isWindowSetEnum`). `exists_equiv_of_fibre_ncard` enumerates a type along a sequence whose fibres have the same finite sizes (Section 2.4).
+
+## Scope: level intervals (`Levels.lean`)
+
+`Levels.lean` lifts the theorems of `Window.lean` to lattice points. For coprime `α`, `β` and integers `a`, `b`, let `S` be the set of lattice points whose invariant `r = αx − βy` lies in `[a, b]`. Every statement takes `S` together with the hypothesis `∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b`, so the strip of Section 2 (`mem_acceptedPoints_iff_levels`) and a shifted strip can be plugged in as they are. With `N = b + 1 − a` and `D = α² + β²`, the headline theorems are:
+
+* `main_theorem_levels` — for every bijection `e` from `ℤ` onto `S` for which `i ↦ ptilde (e i)` is nondecreasing, the gap sequence has minimal period `N / D` if `D ∣ N`, and `N` otherwise.
+* `set_main_theorem_levels` — for every strictly increasing `s : ℤ → ℤ` whose range is the set of projected values of `S`, the gap sequence has minimal period `N` if `N < D`, and `1` otherwise.
+
+`exists_levels_enumeration` and `exists_levels_set_enumeration` show that such enumerations exist if `a ≤ b`. `levels_fibre_finite`, `levels_fibre_ncard` and `image_ptilde_levels` are Steps 1 and 2 of the paper for `S`: the number of points of `S` with projection `p` is the hit counter at the residue of `p`. `isWindowEnum_of_enumeration` and `isWindowSetEnum_of_range` turn the enumerations of `S` into enumerations of a window in the sense of `Window.lean`. `ptilde_enumeration_add_N` and `ptilde_enumeration_eq_ediv` state the two facts behind the periods for the lattice points: `p̃_s^{(i+N)} = p̃_s^{(i)} + D`, and for `D ∣ N` every integer is listed `N / D` times.
+
+## Scope: shifted window (`Shifted.lean`)
+
+Section 7.2 of the paper moves the window of levels. For an offset `t : ℝ`, `acceptedPointsShifted α β ω t` is the set `C_t` of lattice points whose invariant lies in `I_t = [t − ωβ, t + ωα]`, and `levelCount α β ω t = ⌊t + ωα⌋ − ⌈t − ωβ⌉ + 1` is the number `N_t` of integers in `I_t` (`card_levels_shifted`). The headline theorems are the two halves of Corollary 7.8:
+
+* `main_theorem_shifted` — multiset convention: for every nondecreasing enumeration of `C_t`, the gap sequence has minimal period `N_t / D` if `D ∣ N_t`, and `N_t` otherwise.
+* `set_main_theorem_shifted` — set convention: for every increasing enumeration of the projected values of `C_t`, the gap sequence has minimal period `N_t` if `N_t < D`, and `1` otherwise.
+
+`exists_shifted_enumeration` and `exists_shifted_set_enumeration` show that the enumerations exist if `N_t ≥ 1`. If `N_t ≤ 0`, then `C_t = ∅` (`acceptedPointsShifted_eq_empty`), and `N_t ≥ 0` for `ω ≥ 0` (`levelCount_nonneg`). `mem_acceptedPointsShifted_iff_strip`, `acceptedPointsShifted_zero` and `levelCount_zero` identify `C_t` with the strip of Section 2 whose bounding lines are shifted by `−t/β`, with `C_0 = C` and `N_0 = N`. Both theorems are instances of the theorems of `Levels.lean` for `a = ⌈t − ωβ⌉` and `b = ⌊t + ωα⌋` (`mem_acceptedPointsShifted_iff_levels`).
+
+## Scope: period lengths and the corollaries that compare them (`Corollaries.lean`)
+
+`Strip.lean` proves the two period theorems for every enumeration of the strip. `Corollaries.lean` turns them into statements about the period lengths themselves. `IsMultisetPeriodOf α β S L` says that the gap sequence of every nondecreasing enumeration of the set `S` of lattice points has minimal period `L`; `IsSetPeriodOf α β S L` says the same for every increasing enumeration of the projected values of `S`. `multisetPeriod α β ω` and `setPeriod α β ω` are the right-hand sides of the two period formulas. With `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1`, `D = α² + β²` and `Λ = α + β + 1`:
+
+* `isMultisetPeriodOf_iff`, `isSetPeriodOf_iff` — Theorems 3.1 and 6.1 in this language: for the strip, `L` is the period length if and only if it is the value of the formula.
+* `prop_generic_period`, `thm_degenerate` — Proposition 4.7 (`D ∤ N`) and Theorem 5.1 (`D ∣ N`).
+* `cor_setlemultiset` — Corollary 6.2: `λ_set ∣ λ_multiset` and `λ_set ≤ λ_multiset`, with equality if and only if `N ≤ D`.
+* `cor_finite`, `cor_finite_set` — Corollary 7.1 in both conventions, together with the bound `λ ≤ N` from its proof.
+* `cor_omega1`, `cor_small_omega`, `cor_medium_omega`, `cor_large_omega` — Corollaries 7.2, 7.3, 7.4 and 7.6, which compare `λ_multiset` with `Λ`. `cor_medium_omega` assumes `1 ≤ ω` where the paper has `1 < ω < 2`.
+* `cor_medium_omega_sharp` — Remark 7.5: for `(α, β, ω) = (2, 1, 3/2)` one has `D ∣ N` and `λ_multiset = 1`.
+
+## Scope: consecutive Farey fractions (`Farey.lean`)
+
+The proof of Corollary 7.11 places `m / D` strictly between two consecutive terms `a/b < a'/b'` of the Farey sequence of order `N` and uses two classical facts that the paper cites from Hardy–Wright. `Farey.lean` proves them; it depends on Mathlib only. A rational `q` is read as the fraction `a/b` with `a = q.num` and `b = q.den`.
+
+* `fareySet`, `FareyConsecutive` — the Farey sequence of order `N` as a set, and "`q < q'` are consecutive terms of it"; `fareyConsecutive_iff` shows that the definition says "no term of the Farey sequence lies strictly between".
+* `FareyConsecutive.det_eq_one` — Hardy–Wright, Theorem 28: `a'b − ab' = 1`.
+* `FareyConsecutive.lt_den_add_den` — Hardy–Wright, Theorem 30: `b + b' > N`.
+* `exists_fareyConsecutive` — for `N ≥ 1`, a rational in `(0, 1)` whose denominator exceeds `N` lies strictly between two consecutive terms.
+* `fareyConsecutive_of_det` — the converse: two terms with `a'b − ab' = 1` and `b + b' > N` are consecutive.
+
+## Scope: gap values and their frequencies (`GapValues.lean`)
+
+`GapValues.lean` proves Corollary 7.11 and the mathematical claims of Remark 7.12. As in `Window.lean`, the core statements are for an arbitrary window `(D, u, r0, N)`; the number `m` of the paper is the representative `(u : ZMod D).val` of the multiplier. `gapBlock s i N` is the multiset of the `N` consecutive gaps of `s` that start at the index `i`. For Farey neighbours `q = a/b` and `q' = a'/b'` of `m / D`, `fareyGamma` and `fareyGamma'` are `γ = bm − aD` and `γ' = a'D − b'm`, and `gapBlockLt` is the predicted block: `N − b` gaps `γ`, `N − b'` gaps `γ'` and `b + b' − N` gaps `γ + γ'`.
+
+* `window_gap_values_lt` — Corollary 7.11 (a) for an arbitrary window: for `N < D` every block of `N` consecutive gaps is `gapBlockLt`. It is stated for a set enumeration; below `D` levels the two conventions coincide. `exists_farey_of_unit` shows that the two Farey neighbours exist for `0 < N < D`, and `gapBlockLt_of_gamma_eq` is the last sentence of (a): if `γ = γ'`, there are `2N − b − b'` gaps `γ` and `b + b' − N` gaps `2γ`.
+* `window_gap_values_ge`, `window_set_gap_eq_one` — Corollary 7.11 (b) for an arbitrary window: for `N ≥ D` every block of `N` consecutive multiset gaps consists of `D` ones and `N − D` zeros, and every set-valued gap equals `1`.
+* `cor_gapvalues_lt_set`, `cor_gapvalues_lt_multiset`, `cor_gapvalues_ge_set`, `cor_gapvalues_ge_multiset` — Corollary 7.11 of the paper, parts (a) and (b) in both conventions, for the strip of Section 2. Here `m` is `mRep α β h`, the representative in `{0, …, D − 1}` of `−αβ⁻¹` modulo `D` (`mRep_mul_beta`, `mRep_eq_of_mul_beta`), and `cor_gapvalues_exists_farey` shows that its Farey neighbours exist.
+* The same four statements for the lattice points with level in an arbitrary interval `[a, b]` (suffix `_levels`) and for the shifted window of Corollary 7.8 with `N_t` in place of `N` (suffix `_shifted`; last sentence of Remark 7.12).
+* `farey_gamma_sum`, `farey_gamma_m`, `fareyGamma_eq_iff`, `fareyGamma_eq_one_of_eq` — the arithmetic of Remark 7.12: `b'γ + bγ' = D`, `m = a'γ + aγ'`, and `γ = γ'` exactly when `D = b + b'`, in which case `γ = γ' = 1`.
+* `window_gap_range_lt`, `window_gap_range_ncard_le_three`, `window_gap_range_ncard_eq_three_iff` — Remark 7.12 for `N < D`: the gap values that occur are `γ` (if `b < N`), `γ'` (if `b' < N`) and `γ + γ'`; at most three distinct values occur; and three occur exactly when `b < N`, `b' < N` and `γ ≠ γ'`.
+
+The comparison with the literature in Remark 7.12 is prose and has no Lean counterpart; its sentence on Euclidean gap lengths is `euclidDist_orthProj` in `Euclidean.lean`.
+
+## Scope: remarks of the paper (`Remarks.lean`)
+
+`Remarks.lean` states the remarks that interpret `N` and `D` and settle the boundary cases, for the strip itself and in the notation of the paper (levels `r`, residues `c_r`, accepted lattice points).
+
+* `card_levels`, `invariant_image_acceptedPoints` — Remark 3.2: `N` is the number of integers in `[−ωβ, ωα]`, and every one of these levels is the invariant of an accepted lattice point.
+* `ptilde_image_level` — Remark 3.3: the projected values on the level `r` form the arithmetic progression `{c_r + k D}` with common difference `D`. (The second half of the remark, `D = ‖(β, α)‖²`, is `euclidDist_direction_sq` in `Euclidean.lean`.)
+* `residue_distribution_levels`, `uniform_residue_distribution_levels` — Lemmas 4.3 and 4.4 as statements about the residues `c_r` of an interval `[a, b]` of levels, instead of the hit counter of `Basic.lean`.
+* `acceptedPoints_zero`, `gap_omega_zero`, `isMultisetPeriodOf_omega_zero` — Section 2.5 (the case `ω = 0`): the accepted lattice points are the multiples of `(β, α)`, all gaps equal `D`, and the period length is `1`.
+* `boundary_existsUnique`, `boundary_gap` — Remark 5.4 (the case `N = D`): every integer is a projected value with multiplicity `1`, and all gaps equal `1`. The other two clauses of the remark, `λ_multiset = 1` and the agreement of the two conventions at `N = D`, have no statement of their own here; they follow from `thm_degenerate` and `cor_setlemultiset` in `Corollaries.lean`.
+* Remark 7.9:
+  * `count_hits_unit_shift` — replacing the first level `r0` by `r0 + k` translates the multiplicity function by `u · k`.
+  * `levelCount_eq_or`, `exists_levelCount_eq_floor`, `exists_levelCount_eq_floor_add_one`, `exists_levelCount_eq_zero_iff` — with `w = ω(α + β)`, the shifted window contains `⌊w⌋` or `⌊w⌋ + 1` levels, both numbers occur as `t` varies, and the window is empty for some `t` exactly when `w < 1`.
+  * `levelNumber_range` — the count `N` of the unshifted window takes every positive integer value except the multiples of `α + β`.
+  * `gcd_add_sq`, `add_dvd_add_sq_iff`, `exists_levelNumber_eq_D` — `gcd(α + β, D) = gcd(α + β, 2)`, so `α + β` divides `D` only for `α = β = 1`, and for every other slope the unshifted window attains `N = D`.
+  * `not_dvd_levelNumber_slope_one`, `exists_dvd_levelCount_slope_one` — for the slope `1` the unshifted window is never degenerate, while a shifted window can be.
+
+## Scope: orthogonal projection and Euclidean gaps (`Euclidean.lean`)
+
+The paper projects the accepted lattice points orthogonally onto the line `f(x) = (α/β) x` and takes the Euclidean distances between consecutive projected points (Sections 2.2 and 2.4); the other files work with the integer coordinate `p̃ = βx + αy`. `Euclidean.lean` shows that the Euclidean gap sequence is the integer one divided by `√D`, so both period theorems hold for it unchanged.
+
+* `toPlane`, `orthProj`, `euclidDist` — a lattice point as a point of the plane, the projection matrix of Section 2.2 and the Euclidean distance; `euclidDist_eq_dist` identifies `euclidDist` with the distance of Mathlib's `EuclideanSpace ℝ (Fin 2)`.
+* `orthProj_on_line`, `orthProj_residual_orthogonal`, `eq_orthProj_of_on_line_of_orthogonal` — `orthProj` is the orthogonal projection onto `f`: the only point of the line whose residual is orthogonal to the line.
+* `orthProj_toPlane_fst`, `orthProj_toPlane` — the projection of a lattice point is `(p̃ / D) · (β, α)`; its first coordinate is the paper's `p_x`.
+* `euclidDist_orthProj` — the Euclidean distance between two projected lattice points is the absolute difference of their values `p̃`, divided by `√D`. `monotone_orthProj_fst_iff`: the order along the line is the order of `p̃`.
+* `main_theorem_euclidean`, `set_main_theorem_euclidean` — Theorems 3.1 and 6.1 for the Euclidean gap sequence: its minimal period is `multisetPeriod α β ω`, respectively `setPeriod α β ω`.
+* `exists_euclidean_enumeration`, `exists_euclidean_set_enumeration` — the enumerations of these two theorems exist.
+
+## Scope: period dichotomy (`Dichotomy.lean`)
+
+Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) ≤ y ≤ a x + ω` and the projection `p̃ (x, y) = x + a y` of `Irrational.lean`. `Dichotomy.lean` connects that normalisation with the rational theory of `Strip.lean` and proves Remark 8.2: the gap sequence has a finite period if and only if the slope is rational.
+
+* `period_dichotomy`, `period_dichotomy_multiset` — Remark 8.2 in the set and in the multiset convention, for every positive slope, `ω > 0` and every admissible enumeration. `exists_enumeration_projectedSet` and `exists_enumeration_acceptedSet` show that these enumerations exist.
+* `no_period_of_irrational` — Proposition 8.1 for every increasing enumeration of the projected set, where `prop_irrational` of `Irrational.lean` treats the enumeration constructed there. `exists_period_of_rational` is the rational side (Corollary 7.1 in the notation of Section 8).
+* `mem_acceptedSet_iff_strip`, `acceptedPoints_eq_acceptedSet`, `tildeP_div` — the two files talk about the same objects: for `a = α / β` the accepted set of `Irrational.lean` is the set of `Strip.lean`, and the two projections differ by the factor `β`. `set_main_theorem_slope` and `main_theorem_slope` are Theorems 6.1 and 3.1 in the normalisation of Section 8; `exists_coprime_of_not_irrational` writes a positive rational slope as `α / β` with coprime positive integers.
+* `orthProjReal`, `orthProjReal_injective`, `euclidDist_orthProjReal` — the orthogonal projection onto the line `y = a x`: for irrational `a` it is injective on `ℤ²` (Proposition 8.1, second claim), and the distance between two projected lattice points is the absolute difference of their values `p̃`, divided by `√(1 + a²)`.
+* `no_period_euclidean_of_irrational` — Proposition 8.1 for the Euclidean gap sequence of every enumeration of the projected points in increasing order along the line. The file has no existence theorem for this kind of enumeration.
+
+## Scope: worked examples (`Examples.lean`)
+
+`Examples.lean` evaluates the definitions of the other files on the numbers that the paper prints, so each statement also checks that a Lean definition is the object of the paper.
+
+* Example 5.2, `(α, β, ω) = (2, 1, 3)`: `example_degenerate` (`λ_multiset = 2`), `example_degenerate_gaps` (the gap sequence is `0, 1, 0, 1, …`).
+* Example 5.3, `(3, 2, 5)`: `example_degenerate2` (`λ_multiset = 2`).
+* Example 6.3, `(2, 3, 2)`: `example_set_lt` (both period lengths are `11`).
+* Example 6.4, `(2, 1, 3/2)`: `example_set_eq` (both period lengths are `1`).
+* Example 6.5, `(3, 4, 4)`: `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones). The sentence of the example that the projected set is all of `ℤ` has no statement of its own.
+* Example 7.10, `(2, 1, 3/2)` with `t = −1/4`: `example_offset_levelCount` (`N_0 = 5`, `N_t = 4`), `example_offset_m` (`m = 3`), `example_offset_residues` (`2, 0, 3, 1`), `example_offset_values` (the projected values are the integers not congruent to `4` modulo `5`), `example_offset_periods` (both period lengths are `4`), `example_offset_gaps` (every block of four gaps is `{1, 1, 1, 2}`).
+* Example 7.13, `(2, 3, 1)`: `example_gapvalues_m` (`m = 8`), `example_gapvalues_farey` (`3/5` and `2/3` are consecutive in the Farey sequence of order `6`), `example_gapvalues_gammas` (`γ = 1`, `γ' = 2`), `example_gapvalues_block` (one gap `1`, three gaps `2`, two gaps `3`), `example_gapvalues_residues` (`2, 10, 5, 0, 8, 3`), `example_gapvalues_order` (the sorted values `0, 2, 3, 5, 8, 10, 13`).
+
+## Outside the formalisation
+
+Not formalised: Remarks 3.4 and 7.14 and the last subsection of Section 6, which report the computational verification by the programs in `../../src/`; the figures; and the prose of the paper (introduction, related literature, discussion). Remark 7.7 is a comment on Corollaries 7.4 and 7.6 without a statement of its own; Theorem 5.1 (`thm_degenerate`) is the fact behind it.
+
 ## Correspondence with the paper
 
 Table 1 of the paper lists the correspondence between paper results and Lean declarations, with line numbers for `Basic.lean` and `Strip.lean` (rational case) and `Irrational.lean` (irrational case).
+
+For the other eleven files, the scope sections above name the results of the paper next to the declarations, and the docstrings in the files cite the paper's labels (`thm:main`, `cor:offset`, …).
 
 ## Versions
 
@@ -84,11 +224,22 @@ lake build
 
 ```
 Lean/CutAndProject/
-├── CutAndProject.lean           # entry point (imports Basic, Irrational and Strip)
+├── CutAndProject.lean           # entry point (imports the fourteen files)
 ├── CutAndProject/
-│   ├── Basic.lean               # rational case, residue model (~2,860 lines)
-│   ├── Strip.lean               # rational case, strip level (~860 lines)
-│   └── Irrational.lean          # irrational case (~900 lines)
+│   ├── Basic.lean               # rational case, residue model (2,862 lines)
+│   ├── Strip.lean               # rational case, strip level (863 lines)
+│   ├── Irrational.lean          # irrational case (896 lines)
+│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (165 lines)
+│   ├── Window.lean              # period theorems for arbitrary windows (481 lines)
+│   ├── Levels.lean              # period theorems for level intervals (234 lines)
+│   ├── Shifted.lean             # shifted window, Corollary 7.8 (181 lines)
+│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (255 lines)
+│   ├── Farey.lean               # consecutive Farey fractions (186 lines)
+│   ├── GapValues.lean           # gap values, Corollary 7.11 (925 lines)
+│   ├── Remarks.lean             # remarks of the paper (499 lines)
+│   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (289 lines)
+│   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (358 lines)
+│   └── Examples.lean            # worked examples (396 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version
