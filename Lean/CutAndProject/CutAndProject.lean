@@ -7,3 +7,4 @@ import CutAndProject.Levels
 import CutAndProject.Shifted
 import CutAndProject.Corollaries
 import CutAndProject.Farey
+import CutAndProject.GapValues
