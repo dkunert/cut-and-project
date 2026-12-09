@@ -10,7 +10,9 @@ the two formulas.  Throughout, `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² +
 
 * `IsMultisetPeriodOf`, `IsSetPeriodOf` -- "`L` is the multiset (set) period
   length of a set `S` of lattice points": the gap sequence of every admissible
-  enumeration of `S` has minimal period `L`.
+  enumeration of `S` has minimal period `L`.  For a set without admissible
+  enumeration both predicates hold for every `L`; they say something only
+  together with an existence theorem for the enumeration.
 * `multisetPeriod`, `setPeriod` -- the right-hand sides of the formulas
   `eq:formula` and `eq:setformula`.
 * `isMultisetPeriodOf_iff`, `isSetPeriodOf_iff` -- Theorems `thm:main` and
@@ -36,13 +38,21 @@ namespace CutAndProject
 section Corollaries
 
 /-- `L` is the multiset period length `λ_multiset` of the set `S` of lattice points: the
-minimal period of the gap sequence of every nondecreasing enumeration of `S`. -/
+minimal period of the gap sequence of every nondecreasing enumeration of `S`.  If `S` has no
+such enumeration (for example `S = ∅`), the predicate holds for every `L`, so it says
+something only together with an existence theorem for the enumeration:
+`exists_strip_enumeration` for the strip, `exists_levels_enumeration` (`Levels.lean`) and
+`exists_shifted_enumeration` (`Shifted.lean`). -/
 def IsMultisetPeriodOf (α β : ℕ) (S : Set (ℤ × ℤ)) (L : ℕ) : Prop :=
   ∀ e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}, Monotone (fun i => ptilde α β (e i)) →
     HasPeriodLength (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) L
 
 /-- `L` is the set period length `λ_set` of `S`: the minimal period of the gap sequence of
-every increasing enumeration of the set of projected values of `S`. -/
+every increasing enumeration of the set of projected values of `S`.  If this set has no such
+enumeration (for example `S = ∅`), the predicate holds for every `L`, so it says something
+only together with an existence theorem for the enumeration:
+`exists_strip_set_enumeration` for the strip, `exists_levels_set_enumeration` (`Levels.lean`)
+and `exists_shifted_set_enumeration` (`Shifted.lean`). -/
 def IsSetPeriodOf (α β : ℕ) (S : Set (ℤ × ℤ)) (L : ℕ) : Prop :=
   ∀ s : ℤ → ℤ, StrictMono s → Set.range s = ptilde α β '' S →
     HasPeriodLength (fun i => s (i + 1) - s i) L

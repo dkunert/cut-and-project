@@ -66,8 +66,10 @@ arbitrary type. -/
 def HasPeriodLengthOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
   IsPeriodOf f L ∧ ∀ L' > 0, IsPeriodOf f L' → L ≤ L'
 
+/-- For an integer sequence, `IsPeriodOf` is `IsPeriod` (Definition `def:period`). -/
 lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ IsPeriod f L := Iff.rfl
 
+/-- For an integer sequence, `HasPeriodLengthOf` is `HasPeriodLength` (Definition `def:period`). -/
 lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
     HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
 

@@ -171,13 +171,17 @@ private lemma euclidDist_orthProj_of_le (α β : ℕ) (hβ : 0 < β) (z w : ℤ 
   have hzw' : (ptilde α β w : ℝ) ≤ (ptilde α β z : ℝ) := by exact_mod_cast hzw
   rw [euclidDist_orthProj α β hβ, abs_of_nonneg (sub_nonneg.mpr hzw'), Int.cast_sub]
 
-/-- Dividing by `√D` is injective on the integers, so it does not change periods. -/
-private lemma intCast_div_sqrt_injective (α β : ℕ) (hβ : 0 < β) :
-    Function.Injective (fun n : ℤ => (n : ℝ) / Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2)) := by
-  intro a b hab
-  have hne : Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) ≠ 0 :=
-    (Real.sqrt_pos.mpr (sq_add_sq_pos α β hβ)).ne'
-  exact Int.cast_injective ((div_left_inj' hne).mp hab)
+/-- Dividing by a nonzero constant is injective on the integers, so it does not change
+periods (`hasPeriodLengthOf_comp_injective`).  The constant is `√D` in this file and `β` in
+`Dichotomy.lean`. -/
+lemma intCast_div_injective {c : ℝ} (hc : c ≠ 0) :
+    Function.Injective (fun n : ℤ => (n : ℝ) / c) :=
+  fun _ _ hmn => Int.cast_injective ((div_left_inj' hc).mp hmn)
+
+/-- `√D` is not zero. -/
+private lemma sqrt_sq_add_sq_ne_zero (α β : ℕ) (hβ : 0 < β) :
+    Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) ≠ 0 :=
+  (Real.sqrt_pos.mpr (sq_add_sq_pos α β hβ)).ne'
 
 /-- Section 2.2: the order of the projected points along the line is the order of `p̃`. -/
 lemma monotone_orthProj_fst_iff (α β : ℕ) (hβ : 0 < β) (f : ℤ → ℤ × ℤ) :
@@ -207,8 +211,9 @@ theorem main_theorem_euclidean (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < 
       fun i => ((ptilde α β (e (i + 1)) - ptilde α β (e i) : ℤ) : ℝ) /
         Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := by
     funext i
-    exact euclidDist_orthProj_of_le α β hβ _ _ (he' (by lia))
-  rw [hgap, hasPeriodLengthOf_comp_injective (intCast_div_sqrt_injective α β hβ),
+    exact euclidDist_orthProj_of_le α β hβ _ _ (he' (by omega))
+  rw [hgap,
+    hasPeriodLengthOf_comp_injective (intCast_div_injective (sqrt_sq_add_sq_ne_zero α β hβ)),
     hasPeriodLengthOf_iff_hasPeriodLength]
   exact main_theorem_strip α β h hβ ω h_ω e he'
 
@@ -245,8 +250,9 @@ theorem set_main_theorem_euclidean (α β : ℕ) (h : Nat.Coprime α β) (hβ : 
         Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := by
     funext i
     rw [← hgz (i + 1), ← hgz i]
-    exact euclidDist_orthProj_of_le α β hβ _ _ (hs.monotone (by lia))
-  rw [hgap, hasPeriodLengthOf_comp_injective (intCast_div_sqrt_injective α β hβ),
+    exact euclidDist_orthProj_of_le α β hβ _ _ (hs.monotone (by omega))
+  rw [hgap,
+    hasPeriodLengthOf_comp_injective (intCast_div_injective (sqrt_sq_add_sq_ne_zero α β hβ)),
     hasPeriodLengthOf_iff_hasPeriodLength]
   exact set_main_theorem_strip α β h hβ ω h_ω _ hs hsrange
 

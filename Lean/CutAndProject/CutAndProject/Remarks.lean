@@ -6,8 +6,10 @@ import CutAndProject.Corollaries
 
 The paper accompanies its theorems with remarks that interpret the quantities
 `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² + β²` and settle the boundary cases.  This
-file states them for the strip itself, in the notation of the paper: levels
-`r`, residues `c_r`, accepted lattice points.
+file states them in the notation of the paper: levels `r`, residues `c_r`,
+accepted lattice points.  The statements of the first part are about the strip
+of Section 2 and its levels; those of Remark `rem:offset` are about windows of
+levels and the numbers `N` and `N_t` of levels they contain.
 
 ## Remarks 3.2, 3.3 and 5.4, Section 2.5, Lemmas 4.3 and 4.4
 

@@ -14,8 +14,9 @@ of lattice points given by an interval of levels, and `Levels.lean` applies
 with `a = ⌈t − ωβ⌉` and `b = ⌊t + ωα⌋`.
 
 * `acceptedPointsShifted`, `levelCount` -- the set `C_t` and the number `N_t`.
-* `mem_acceptedPointsShifted_iff_levels` -- `C_t` is the set of lattice points
-  with level in `[⌈t − ωβ⌉, ⌊t + ωα⌋]`.
+* `mem_acceptedPointsShifted_iff_levels`, `levelCount_eq` -- `C_t` is the set of
+  lattice points with level in `[a, b]` for `a = ⌈t − ωβ⌉` and `b = ⌊t + ωα⌋`,
+  and `N_t = b + 1 − a`.
 * `mem_acceptedPointsShifted_iff_strip`, `acceptedPointsShifted_zero`,
   `levelCount_zero` -- `C_t` is the strip of Section 2 with both bounding lines
   shifted by `−t/β`; `C_0 = C` and `N_0 = N`.
@@ -46,9 +47,9 @@ def acceptedPointsShifted (α β : ℕ) (ω t : ℝ) : Set (ℤ × ℤ) :=
 (equation `eq:Nt`). -/
 noncomputable def levelCount (α β : ℕ) (ω t : ℝ) : ℤ := ⌊t + ω * α⌋ - ⌈t - ω * β⌉ + 1
 
-/-- `N_t = b + 1 − a` for the first level `a = ⌈t − ωβ⌉` and the last level `b = ⌊t + ωα⌋`:
-the form in which `Levels.lean` states the number of levels. -/
-private lemma levelCount_eq (α β : ℕ) (ω t : ℝ) :
+/-- Equation `eq:Nt` in the form `N_t = b + 1 − a`, for the first level `a = ⌈t − ωβ⌉` and the
+last level `b = ⌊t + ωα⌋`: the form in which `Levels.lean` states the number of levels. -/
+lemma levelCount_eq (α β : ℕ) (ω t : ℝ) :
     levelCount α β ω t = ⌊t + ω * α⌋ + 1 - ⌈t - ω * β⌉ := by
   unfold levelCount
   ring

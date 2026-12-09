@@ -18,14 +18,19 @@ finite period if and only if the slope is rational.
   coprime positive integers.
 * `set_main_theorem_slope`, `main_theorem_slope` -- Theorems `thm:setperiod` and
   `thm:main` in the normalization of Section 8.
-* `orthProjReal`, `orthProjReal_div`, `orthProjReal_injective`,
-  `euclidDist_orthProjReal` -- the orthogonal projection onto the line `y = a x`;
-  for irrational `a` it is injective on `ℤ²` (Proposition `prop:irrational`, second
-  claim), and the position of a projected point along the line is
-  `p̃ / √(1 + a²)`.
+* `orthProjReal`, `orthProjReal_on_line`, `orthProjReal_residual_orthogonal`,
+  `orthProjReal_div` -- the orthogonal projection onto the line `y = a x`, for
+  every real slope: the projected point lies on the line and its residual is
+  orthogonal to the line; for `a = α / β` it is `orthProj` of `Euclidean.lean`.
+* `orthProjReal_injective`, `euclidDist_orthProjReal` -- for irrational `a` the
+  projection is injective on `ℤ²` (Proposition `prop:irrational`, second claim),
+  and the position of a projected point along the line is `p̃ / √(1 + a²)`.
 * `no_period_of_irrational`, `no_period_euclidean_of_irrational` -- Proposition
   `prop:irrational` for every increasing enumeration of the projected set, and for
-  the Euclidean gap sequence.
+  the Euclidean gap sequence of every enumeration of the projected points in
+  increasing order along the line.
+* `exists_euclidean_enumeration_of_irrational` -- an enumeration as in
+  `no_period_euclidean_of_irrational` exists, so that theorem is not vacuous.
 * `exists_period_of_rational` -- Corollary `cor:finite` in the notation of
   Section 8.
 * `period_dichotomy`, `period_dichotomy_multiset` -- Remark `rem:dichotomy` in the
@@ -42,6 +47,21 @@ section Dichotomy
 /-- The orthogonal projection onto the line `y = a x`, for a real slope `a`. -/
 noncomputable def orthProjReal (a : ℝ) (v : ℝ × ℝ) : ℝ × ℝ :=
   ((v.1 + a * v.2) / (1 + a ^ 2), a * (v.1 + a * v.2) / (1 + a ^ 2))
+
+/-- The projected point lies on the line `y = a x` of Proposition `prop:irrational`, for
+every real slope `a`. -/
+lemma orthProjReal_on_line (a : ℝ) (v : ℝ × ℝ) :
+    (orthProjReal a v).2 = a * (orthProjReal a v).1 := by
+  simp only [orthProjReal]
+  ring
+
+/-- The residual `v − orthProjReal a v` is orthogonal to the direction `(1, a)` of the line
+`y = a x` of Proposition `prop:irrational`, for every real slope `a`. -/
+lemma orthProjReal_residual_orthogonal (a : ℝ) (v : ℝ × ℝ) :
+    (v.1 - (orthProjReal a v).1) * 1 + (v.2 - (orthProjReal a v).2) * a = 0 := by
+  simp only [orthProjReal]
+  field_simp
+  ring
 
 /-- For a rational slope, `orthProjReal` is the matrix formula of Section 2.2. -/
 lemma orthProjReal_div (α β : ℕ) (hβ : 0 < β) (v : ℝ × ℝ) :
@@ -84,20 +104,14 @@ lemma exists_coprime_of_not_irrational {a : ℝ} (ha : ¬ Irrational a) (ha_pos 
   obtain ⟨q, rfl⟩ : a ∈ Set.range ((↑) : ℚ → ℝ) := not_not.mp ha
   have hq : 0 < q := by exact_mod_cast ha_pos
   have hnum : 0 < q.num := Rat.num_pos.mpr hq
-  have htoNat : q.num.toNat = q.num.natAbs := by lia
-  refine ⟨q.num.toNat, q.den, ?_, by lia, q.den_pos, ?_⟩
+  have htoNat : q.num.toNat = q.num.natAbs := by omega
+  refine ⟨q.num.toNat, q.den, ?_, by omega, q.den_pos, ?_⟩
   · rw [htoNat]
     exact q.reduced
   · have hcast : ((q.num.toNat : ℕ) : ℝ) = ((q.num : ℤ) : ℝ) := by
       exact_mod_cast Int.toNat_of_nonneg hnum.le
     rw [hcast]
     exact Rat.cast_def q
-
-/-- Dividing by a nonzero constant is injective on the integers, so it does not change
-periods. -/
-private lemma intCast_div_injective {c : ℝ} (hc : c ≠ 0) :
-    Function.Injective (fun n : ℤ => (n : ℝ) / c) :=
-  fun _ _ hmn => Int.cast_injective ((div_left_inj' hc).mp hmn)
 
 /-- For the slope `α / β`, the projected set of Section 8 is the set of projected values
 `p̃ = βx + αy` of Section 2, divided by `β`. -/
@@ -346,12 +360,41 @@ theorem no_period_euclidean_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_p
         Real.sqrt (1 + a ^ 2) := by
     funext i
     rw [← hgz (i + 1), ← hgz i, euclidDist_orthProjReal,
-      abs_of_pos (sub_pos.mpr (hs (by lia)))]
+      abs_of_pos (sub_pos.mpr (hs (by omega)))]
   have hinj : Function.Injective (fun x : ℝ => x / Real.sqrt (1 + a ^ 2)) :=
     fun _ _ hxy => (div_left_inj' (Real.sqrt_pos.mpr hpos).ne').mp hxy
   rw [hgap] at hL
   exact no_period_of_irrational a ω ha ha_pos hω _ hs hsrange
     ⟨L, (isPeriodOf_comp_injective hinj _ L).mp hL⟩
+
+/-- An enumeration as in `no_period_euclidean_of_irrational` exists: for irrational slope
+the orthogonal projections of the accepted lattice points of Proposition `prop:irrational`
+have an enumeration by `ℤ` in increasing order along the line `y = a x`. -/
+theorem exists_euclidean_enumeration_of_irrational (a ω : ℝ) (ha : Irrational a)
+    (ha_pos : 0 < a) (hω : 0 < ω) :
+    ∃ g : ℤ → ℝ × ℝ, StrictMono (fun i => (g i).1) ∧
+      Set.range g =
+        (fun z : ℤ × ℤ => orthProjReal a (toPlane z)) '' Irrational.acceptedSet a ω := by
+  obtain ⟨s, hs, hrange⟩ := exists_enumeration_projectedSet a ω ha_pos hω
+  have hpos : (0 : ℝ) < 1 + a ^ 2 := by positivity
+  -- every value `s i` is the projection `p̃ (z i)` of an accepted lattice point `z i`
+  have hmem : ∀ i, ∃ z ∈ Irrational.acceptedSet a ω, Irrational.tildeP a z = s i := fun i =>
+    (Set.ext_iff.mp hrange (s i)).mp (Set.mem_range_self i)
+  choose z hz hsz using hmem
+  refine ⟨fun i => orthProjReal a (toPlane (z i)), fun i j hij => ?_, ?_⟩
+  · -- the first coordinate of the projected point is `p̃ / (1 + a²)`
+    simp only [orthProjReal_toPlane, hsz]
+    exact div_lt_div_of_pos_right (hs hij) hpos
+  · ext v
+    constructor
+    · rintro ⟨i, rfl⟩
+      exact ⟨z i, hz i, rfl⟩
+    · rintro ⟨w, hw, rfl⟩
+      obtain ⟨i, hi⟩ : Irrational.tildeP a w ∈ Set.range s := hrange ▸ ⟨w, hw, rfl⟩
+      refine ⟨i, ?_⟩
+      -- `p̃` is injective for irrational slope, so `z i = w`
+      change orthProjReal a (toPlane (z i)) = orthProjReal a (toPlane w)
+      rw [Irrational.tildeP_injective a ha ((hsz i).trans hi)]
 
 end Dichotomy
 

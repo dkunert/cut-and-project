@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 8,590 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 8,669 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,19 +10,19 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (3,969 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (4,048 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
-* `Periods.lean` (165 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
+* `Periods.lean` (167 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
 * `Window.lean` (481 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
 * `Levels.lean` (234 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
-* `Shifted.lean` (181 lines) — Corollary 7.8 (shifted window).
-* `Corollaries.lean` (255 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them.
+* `Shifted.lean` (182 lines) — Corollary 7.8 (shifted window).
+* `Corollaries.lean` (265 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them.
 * `Farey.lean` (186 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
-* `GapValues.lean` (925 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
-* `Remarks.lean` (499 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
-* `Euclidean.lean` (289 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
-* `Dichotomy.lean` (358 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration.
-* `Examples.lean` (396 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
+* `GapValues.lean` (922 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
+* `Remarks.lean` (501 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
+* `Euclidean.lean` (295 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
+* `Dichotomy.lean` (401 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration, together with the existence of these enumerations.
+* `Examples.lean` (414 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -109,11 +109,11 @@ Section 7.2 of the paper moves the window of levels. For an offset `t : ℝ`, `a
 * `main_theorem_shifted` — multiset convention: for every nondecreasing enumeration of `C_t`, the gap sequence has minimal period `N_t / D` if `D ∣ N_t`, and `N_t` otherwise.
 * `set_main_theorem_shifted` — set convention: for every increasing enumeration of the projected values of `C_t`, the gap sequence has minimal period `N_t` if `N_t < D`, and `1` otherwise.
 
-`exists_shifted_enumeration` and `exists_shifted_set_enumeration` show that the enumerations exist if `N_t ≥ 1`. If `N_t ≤ 0`, then `C_t = ∅` (`acceptedPointsShifted_eq_empty`), and `N_t ≥ 0` for `ω ≥ 0` (`levelCount_nonneg`). `mem_acceptedPointsShifted_iff_strip`, `acceptedPointsShifted_zero` and `levelCount_zero` identify `C_t` with the strip of Section 2 whose bounding lines are shifted by `−t/β`, with `C_0 = C` and `N_0 = N`. Both theorems are instances of the theorems of `Levels.lean` for `a = ⌈t − ωβ⌉` and `b = ⌊t + ωα⌋` (`mem_acceptedPointsShifted_iff_levels`).
+`exists_shifted_enumeration` and `exists_shifted_set_enumeration` show that the enumerations exist if `N_t ≥ 1`. If `N_t ≤ 0`, then `C_t = ∅` (`acceptedPointsShifted_eq_empty`), and `N_t ≥ 0` for `ω ≥ 0` (`levelCount_nonneg`). `mem_acceptedPointsShifted_iff_strip`, `acceptedPointsShifted_zero` and `levelCount_zero` identify `C_t` with the strip of Section 2 whose bounding lines are shifted by `−t/β`, with `C_0 = C` and `N_0 = N`. Both theorems are instances of the theorems of `Levels.lean` for `a = ⌈t − ωβ⌉` and `b = ⌊t + ωα⌋` (`mem_acceptedPointsShifted_iff_levels`; `levelCount_eq`: `N_t = b + 1 − a`).
 
 ## Scope: period lengths and the corollaries that compare them (`Corollaries.lean`)
 
-`Strip.lean` proves the two period theorems for every enumeration of the strip. `Corollaries.lean` turns them into statements about the period lengths themselves. `IsMultisetPeriodOf α β S L` says that the gap sequence of every nondecreasing enumeration of the set `S` of lattice points has minimal period `L`; `IsSetPeriodOf α β S L` says the same for every increasing enumeration of the projected values of `S`. `multisetPeriod α β ω` and `setPeriod α β ω` are the right-hand sides of the two period formulas. With `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1`, `D = α² + β²` and `Λ = α + β + 1`:
+`Strip.lean` proves the two period theorems for every enumeration of the strip. `Corollaries.lean` turns them into statements about the period lengths themselves. `IsMultisetPeriodOf α β S L` says that the gap sequence of every nondecreasing enumeration of the set `S` of lattice points has minimal period `L`; `IsSetPeriodOf α β S L` says the same for every increasing enumeration of the projected values of `S`. For a set without such an enumeration (for example `S = ∅`) both predicates hold for every `L`, so they say something only together with an existence theorem for the enumeration: `exists_strip_enumeration` and `exists_strip_set_enumeration` for the strip, `exists_levels_enumeration` and `exists_levels_set_enumeration` for an interval of levels, `exists_shifted_enumeration` and `exists_shifted_set_enumeration` for the shifted window. `multisetPeriod α β ω` and `setPeriod α β ω` are the right-hand sides of the two period formulas. With `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1`, `D = α² + β²` and `Λ = α + β + 1`:
 
 * `isMultisetPeriodOf_iff`, `isSetPeriodOf_iff` — Theorems 3.1 and 6.1 in this language: for the strip, `L` is the period length if and only if it is the value of the formula.
 * `prop_generic_period`, `thm_degenerate` — Proposition 4.7 (`D ∤ N`) and Theorem 5.1 (`D ∣ N`).
@@ -147,7 +147,7 @@ The comparison with the literature in Remark 7.12 is prose and has no Lean count
 
 ## Scope: remarks of the paper (`Remarks.lean`)
 
-`Remarks.lean` states the remarks that interpret `N` and `D` and settle the boundary cases, for the strip itself and in the notation of the paper (levels `r`, residues `c_r`, accepted lattice points).
+`Remarks.lean` states the remarks that interpret `N` and `D` and settle the boundary cases, in the notation of the paper (levels `r`, residues `c_r`, accepted lattice points). The statements for Remarks 3.2, 3.3 and 5.4, Section 2.5 and Lemmas 4.3 and 4.4 are about the strip of Section 2 and its levels; those for Remark 7.9 are about windows of levels and the numbers `N` and `N_t` of levels they contain.
 
 * `card_levels`, `invariant_image_acceptedPoints` — Remark 3.2: `N` is the number of integers in `[−ωβ, ωα]`, and every one of these levels is the invariant of an accepted lattice point.
 * `ptilde_image_level` — Remark 3.3: the projected values on the level `r` form the arithmetic progression `{c_r + k D}` with common difference `D`. (The second half of the remark, `D = ‖(β, α)‖²`, is `euclidDist_direction_sq` in `Euclidean.lean`.)
@@ -179,8 +179,9 @@ Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) 
 * `period_dichotomy`, `period_dichotomy_multiset` — Remark 8.2 in the set and in the multiset convention, for every positive slope, `ω > 0` and every admissible enumeration. `exists_enumeration_projectedSet` and `exists_enumeration_acceptedSet` show that these enumerations exist.
 * `no_period_of_irrational` — Proposition 8.1 for every increasing enumeration of the projected set, where `prop_irrational` of `Irrational.lean` treats the enumeration constructed there. `exists_period_of_rational` is the rational side (Corollary 7.1 in the notation of Section 8).
 * `mem_acceptedSet_iff_strip`, `acceptedPoints_eq_acceptedSet`, `tildeP_div` — the two files talk about the same objects: for `a = α / β` the accepted set of `Irrational.lean` is the set of `Strip.lean`, and the two projections differ by the factor `β`. `set_main_theorem_slope` and `main_theorem_slope` are Theorems 6.1 and 3.1 in the normalisation of Section 8; `exists_coprime_of_not_irrational` writes a positive rational slope as `α / β` with coprime positive integers.
-* `orthProjReal`, `orthProjReal_injective`, `euclidDist_orthProjReal` — the orthogonal projection onto the line `y = a x`: for irrational `a` it is injective on `ℤ²` (Proposition 8.1, second claim), and the distance between two projected lattice points is the absolute difference of their values `p̃`, divided by `√(1 + a²)`.
-* `no_period_euclidean_of_irrational` — Proposition 8.1 for the Euclidean gap sequence of every enumeration of the projected points in increasing order along the line. The file has no existence theorem for this kind of enumeration.
+* `orthProjReal`, `orthProjReal_on_line`, `orthProjReal_residual_orthogonal`, `orthProjReal_div` — the orthogonal projection onto the line `y = a x`, for every real slope `a`: the projected point lies on the line, and its residual is orthogonal to the direction `(1, a)` of the line. For `a = α / β` it is `orthProj` of `Euclidean.lean`.
+* `orthProjReal_injective`, `euclidDist_orthProjReal` — for irrational `a` the projection is injective on `ℤ²` (Proposition 8.1, second claim), and the distance between two projected lattice points is the absolute difference of their values `p̃`, divided by `√(1 + a²)`.
+* `no_period_euclidean_of_irrational` — Proposition 8.1 for the Euclidean gap sequence of every enumeration of the projected points in increasing order along the line. `exists_euclidean_enumeration_of_irrational` shows that such an enumeration exists.
 
 ## Scope: worked examples (`Examples.lean`)
 
@@ -190,13 +191,13 @@ Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) 
 * Example 5.3, `(3, 2, 5)`: `example_degenerate2` (`λ_multiset = 2`).
 * Example 6.3, `(2, 3, 2)`: `example_set_lt` (both period lengths are `11`).
 * Example 6.4, `(2, 1, 3/2)`: `example_set_eq` (both period lengths are `1`).
-* Example 6.5, `(3, 4, 4)`: `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones). The sentence of the example that the projected set is all of `ℤ` has no statement of its own.
+* Example 6.5, `(3, 4, 4)`: `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
 * Example 7.10, `(2, 1, 3/2)` with `t = −1/4`: `example_offset_levelCount` (`N_0 = 5`, `N_t = 4`), `example_offset_m` (`m = 3`), `example_offset_residues` (`2, 0, 3, 1`), `example_offset_values` (the projected values are the integers not congruent to `4` modulo `5`), `example_offset_periods` (both period lengths are `4`), `example_offset_gaps` (every block of four gaps is `{1, 1, 1, 2}`).
 * Example 7.13, `(2, 3, 1)`: `example_gapvalues_m` (`m = 8`), `example_gapvalues_farey` (`3/5` and `2/3` are consecutive in the Farey sequence of order `6`), `example_gapvalues_gammas` (`γ = 1`, `γ' = 2`), `example_gapvalues_block` (one gap `1`, three gaps `2`, two gaps `3`), `example_gapvalues_residues` (`2, 10, 5, 0, 8, 3`), `example_gapvalues_order` (the sorted values `0, 2, 3, 5, 8, 10, 13`).
 
 ## Outside the formalisation
 
-Not formalised: Remarks 3.4 and 7.14 and the last subsection of Section 6, which report the computational verification by the programs in `../../src/`; the figures; and the prose of the paper (introduction, related literature, discussion). Remark 7.7 is a comment on Corollaries 7.4 and 7.6 without a statement of its own; Theorem 5.1 (`thm_degenerate`) is the fact behind it.
+Not formalised: the reports on the computational verification, namely Remark 3.4 and the last subsection of Section 6 (both period formulas checked against the CSV datasets in `../../tests/`, one of which was generated by an independent Python implementation) and Remark 7.14 (Corollaries 7.8 and 7.11 checked by the script `../../src/python/verify_offsets_and_gaps.py`); the figures; and the prose of the paper (introduction, related literature, discussion). Remark 7.7 is a comment on Corollaries 7.4 and 7.6 without a statement of its own; Theorem 5.1 (`thm_degenerate`) is the fact behind it.
 
 ## Correspondence with the paper
 
@@ -229,17 +230,17 @@ Lean/CutAndProject/
 │   ├── Basic.lean               # rational case, residue model (2,862 lines)
 │   ├── Strip.lean               # rational case, strip level (863 lines)
 │   ├── Irrational.lean          # irrational case (896 lines)
-│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (165 lines)
+│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (167 lines)
 │   ├── Window.lean              # period theorems for arbitrary windows (481 lines)
 │   ├── Levels.lean              # period theorems for level intervals (234 lines)
-│   ├── Shifted.lean             # shifted window, Corollary 7.8 (181 lines)
-│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (255 lines)
+│   ├── Shifted.lean             # shifted window, Corollary 7.8 (182 lines)
+│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (265 lines)
 │   ├── Farey.lean               # consecutive Farey fractions (186 lines)
-│   ├── GapValues.lean           # gap values, Corollary 7.11 (925 lines)
-│   ├── Remarks.lean             # remarks of the paper (499 lines)
-│   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (289 lines)
-│   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (358 lines)
-│   └── Examples.lean            # worked examples (396 lines)
+│   ├── GapValues.lean           # gap values, Corollary 7.11 (922 lines)
+│   ├── Remarks.lean             # remarks of the paper (501 lines)
+│   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (295 lines)
+│   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (401 lines)
+│   └── Examples.lean            # worked examples (414 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version

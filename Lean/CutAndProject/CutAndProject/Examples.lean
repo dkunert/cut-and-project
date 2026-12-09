@@ -13,9 +13,9 @@ the Lean definition is the object of the paper.
 * Examples `ex:degenerate` and `ex:degenerate2` (Section 5):
   `example_degenerate`, `example_degenerate_gaps`, `example_degenerate2`.
 * Examples `ex:set_lt`, `ex:set_eq` and `ex:set_gt` (Section 6):
-  `example_set_lt`, `example_set_eq`, `example_set_gt`, `example_set_gt_m`,
-  `example_set_gt_heavy`, `example_set_gt_light`, `example_set_gt_preimages`,
-  `example_set_gt_block`.
+  `example_set_lt`, `example_set_eq`, `example_set_gt`, `example_set_gt_values`,
+  `example_set_gt_set_gaps`, `example_set_gt_m`, `example_set_gt_heavy`,
+  `example_set_gt_light`, `example_set_gt_preimages`, `example_set_gt_block`.
 * Example `ex:offset` (Section 7.2): `example_offset_levelCount`,
   `example_offset_m`, `example_offset_residues`, `example_offset_values`,
   `example_offset_periods`, `example_offset_gaps`.
@@ -153,6 +153,24 @@ theorem example_set_gt :
   · rw [isSetPeriodOf_iff 3 4 (by decide) four_pos 4 (by norm_num), setPeriod,
       levelNumber_set_gt]
     decide
+
+/-- Example `ex:set_gt`, set side: every residue class is hit, so the set of projected
+values is all of `ℤ`. -/
+theorem example_set_gt_values : ptilde 3 4 '' acceptedPoints 3 4 4 = Set.univ := by
+  -- the levels are `−16, …, 12`: `N = 29 ≥ D = 25` consecutive levels hit every class
+  have hS : ∀ z, z ∈ acceptedPoints 3 4 4 ↔ invariant 3 4 z ∈ Finset.Icc (-16) 12 :=
+    mem_acceptedPoints_iff_Icc four_pos (by norm_num) (by norm_num)
+  rw [image_ptilde_levels 3 4 (by decide) (-16) 12 _ hS]
+  ext p
+  simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+  exact one_le_count_hits_unit _ _ _ _ (by decide) _
+
+/-- Example `ex:set_gt`, set side: the set-valued gap sequence is constant `1, 1, 1, …`. -/
+theorem example_set_gt_set_gaps (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde 3 4 '' acceptedPoints 3 4 4) (i : ℤ) :
+    s (i + 1) - s i = 1 :=
+  cor_gapvalues_ge_set 3 4 (by decide) four_pos 4 (by rw [levelNumber_set_gt]; decide)
+    s hs hrange i
 
 /-- Example `ex:set_gt`: `m = 18`. -/
 theorem example_set_gt_m : mRep 3 4 (by decide) = 18 :=

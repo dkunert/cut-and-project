@@ -122,6 +122,7 @@ def gapBlockLt (N m D : ℕ) (q q' : ℚ) : Multiset ℤ :=
   Multiset.replicate (N - q'.den) (fareyGamma' m D q') +
   Multiset.replicate (q.den + q'.den - N) (fareyGamma m D q + fareyGamma' m D q')
 
+/-- Corollary `cor:gapvalues` (a): `γ > 0`, because `a / b < m / D`. -/
 lemma fareyGamma_pos {m D : ℕ} (hD : 0 < D) {q : ℚ} (hq : q < (m : ℚ) / D) :
     0 < fareyGamma m D q := by
   have hD' : (0 : ℚ) < D := by exact_mod_cast hD
@@ -132,6 +133,7 @@ lemma fareyGamma_pos {m D : ℕ} (hD : 0 < D) {q : ℚ} (hq : q < (m : ℚ) / D)
   unfold fareyGamma
   linarith
 
+/-- Corollary `cor:gapvalues` (a): `γ' > 0`, because `m / D < a' / b'`. -/
 lemma fareyGamma'_pos {m D : ℕ} (hD : 0 < D) {q' : ℚ} (hq' : (m : ℚ) / D < q') :
     0 < fareyGamma' m D q' := by
   have hD' : (0 : ℚ) < D := by exact_mod_cast hD
@@ -279,8 +281,8 @@ private lemma exists_eq_replicate_one_add_replicate_zero (M : Multiset ℤ)
       · rw [Multiset.card_cons, Nat.add_sub_add_right, Multiset.replicate_succ,
           Multiset.cons_add, ← hM]
 
-/-- The `N` gaps of a block sum to `s (i + N) − s i = D` ("the `N` cyclic gaps sum to `D`"
-in the proof of Corollary `cor:gapvalues`). -/
+/-- The `N` gaps of a block sum to `s (i + N) − s i = D`: the sum telescopes, and
+`s (i + N) = s i + D` for every number `N` of levels (`IsWindowEnum.add_N`). -/
 private lemma sum_gapBlock {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowEnum D u r0 N s) (i : ℤ) : (gapBlock s i N).sum = D := by
   have htel := Finset.sum_range_sub (fun k : ℕ => s (i + k)) N
@@ -746,7 +748,9 @@ theorem mRep_eq_of_mul_beta (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 
   rw [ZMod.natCast_zmod_val] at hcast
   rw [hcast, ZMod.val_cast_of_lt hm]
 
-/-- Corollary `cor:gapvalues` (a), first sentence, for an interval of levels. -/
+/-- Corollary `cor:gapvalues` (a), first sentence, for the lattice of the paper: for
+`0 < N < D` the fraction `m / D` with `m = mRep α β h` lies strictly between two consecutive
+terms of the Farey sequence of order `N`. -/
 theorem cor_gapvalues_exists_farey (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
     {N : ℕ} (hN : 0 < N) (hND : N < α ^ 2 + β ^ 2) :
     ∃ q q' : ℚ, FareyConsecutive N q q' ∧
@@ -805,13 +809,6 @@ strip (equation `eq:r_range`): the form in which the level versions state the nu
 levels. -/
 private lemma strip_levelNumber_eq (α β : ℕ) (ω : ℝ) :
     ⌊ω * α⌋ + ⌊ω * β⌋ + 1 = ⌊ω * α⌋ + 1 - -⌊ω * β⌋ := by
-  ring
-
-/-- `N_t = b + 1 − a` for the first level `a = ⌈t − ωβ⌉` and the last level `b = ⌊t + ωα⌋`
-of the shifted window (equation `eq:Nt`). -/
-private lemma shifted_levelCount_eq (α β : ℕ) (ω t : ℝ) :
-    levelCount α β ω t = ⌊t + ω * α⌋ + 1 - ⌈t - ω * β⌉ := by
-  unfold levelCount
   ring
 
 /-- **Corollary `cor:gapvalues` (a) of the paper, set convention.** -/
@@ -877,7 +874,7 @@ theorem cor_gapvalues_lt_set_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t
     (hrange : Set.range s = ptilde α β '' acceptedPointsShifted α β ω t) (i : ℤ) :
     gapBlock s i (levelCount α β ω t).toNat =
       gapBlockLt (levelCount α β ω t).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' := by
-  rw [shifted_levelCount_eq] at hND hF ⊢
+  rw [levelCount_eq] at hND hF ⊢
   exact cor_gapvalues_lt_set_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hND
     (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) hF hq hq'
     s hs hrange i
@@ -892,7 +889,7 @@ theorem cor_gapvalues_lt_multiset_shifted (α β : ℕ) (h : Nat.Coprime α β) 
     (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
     gapBlock (fun j => ptilde α β (e j)) i (levelCount α β ω t).toNat =
       gapBlockLt (levelCount α β ω t).toNat (mRep α β h) (α ^ 2 + β ^ 2) q q' := by
-  rw [shifted_levelCount_eq] at hND hF ⊢
+  rw [levelCount_eq] at hND hF ⊢
   exact cor_gapvalues_lt_multiset_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hND
     (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) hF hq hq'
     e he i
@@ -903,7 +900,7 @@ theorem cor_gapvalues_ge_set_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t
     (s : ℤ → ℤ) (hs : StrictMono s)
     (hrange : Set.range s = ptilde α β '' acceptedPointsShifted α β ω t) (i : ℤ) :
     s (i + 1) - s i = 1 := by
-  rw [shifted_levelCount_eq] at hDN
+  rw [levelCount_eq] at hDN
   exact cor_gapvalues_ge_set_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hDN
     (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) s hs
     hrange i
@@ -916,7 +913,7 @@ theorem cor_gapvalues_ge_multiset_shifted (α β : ℕ) (h : Nat.Coprime α β) 
     gapBlock (fun j => ptilde α β (e j)) i (levelCount α β ω t).toNat =
       Multiset.replicate (α ^ 2 + β ^ 2) 1 +
         Multiset.replicate ((levelCount α β ω t).toNat - (α ^ 2 + β ^ 2)) 0 := by
-  rw [shifted_levelCount_eq] at hDN ⊢
+  rw [levelCount_eq] at hDN ⊢
   exact cor_gapvalues_ge_multiset_levels α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ hDN
     (acceptedPointsShifted α β ω t) (mem_acceptedPointsShifted_iff_levels α β ω t) e he i
 
