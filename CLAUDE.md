@@ -63,7 +63,7 @@ Key functions:
 
 ### Python Code Structure
 
-**`verify_paper.py`** reads CSVs from `tests/` and verifies both period theorems and the window-parameter corollaries (Section 7.1) of `LaTeX/rational_cut_and_project_gap_periods.tex`. Defaults to `../../tests/multiset_and_set_new_find_patterns_51012_lines.csv`, `../../tests/multiset_and_set_degenerate_patterns_5000_lines.csv`, and `../../tests/set_theorem_balanced_test.csv`. Pure stdlib — no external dependencies.
+**`verify_paper.py`** reads CSVs from `tests/` and verifies both period theorems and the window-parameter corollaries (Section 7.1) of `LaTeX/rational_cut_and_project_gap_periods.tex`. Defaults to `../../tests/multiset_and_set_new_find_patterns_51012_lines.csv`, `../../tests/multiset_and_set_degenerate_patterns_5000_lines.csv`, and `../../tests/set_theorem_balanced_test.csv`. No CSV row has ω = 0, so the script also checks that boundary case of Corollary 7.3 by direct lattice enumeration (`verify_omega_zero`, all coprime α, β ≤ 12, with ω = 1 as a control of the enumerator). Pure stdlib — no external dependencies.
 
 **`verify_offsets_and_gaps.py`** checks the shifted-window formula (Corollary 7.8) and the gap values with their frequencies (Corollary 7.11) by direct lattice enumeration on 20,000 pseudo-random windows (fixed seed, no input files). The counts it prints are quoted in the paper (Remark 7.14, label `rem:verification_offsets`); after a change of the sampler or its settings, update that remark and the script's `QUOTED_IN_PAPER` table together. Pure stdlib — no external dependencies.
 

@@ -11,20 +11,35 @@ prints.  The statements use the definitions of the other files
 the Lean definition is the object of the paper.
 
 * Examples `ex:degenerate` and `ex:degenerate2` (Section 5):
-  `example_degenerate`, `example_degenerate_gaps`, `example_degenerate2`.
+  `example_degenerate_levelNumber`, `example_degenerate`,
+  `example_degenerate_gaps`, `example_degenerate2_levelNumber`,
+  `example_degenerate2`.
 * Examples `ex:set_lt`, `ex:set_eq` and `ex:set_gt` (Section 6):
   `example_set_lt_levelNumber`, `example_set_eq_levelNumber`,
   `example_set_gt_levelNumber` (the three cases `N < D`, `N = D`, `N > D`),
-  `example_set_lt`, `example_set_eq`, `example_set_gt`, `example_set_gt_values`,
-  `example_set_gt_set_gaps`, `example_set_gt_m`, `example_set_gt_heavy`,
-  `example_set_gt_light`, `example_set_gt_preimages`, `example_set_gt_block`.
-* Example `ex:offset` (Section 7.2): `example_offset_levelCount`,
-  `example_offset_m`, `example_offset_residues`, `example_offset_values`,
-  `example_offset_periods`, `example_offset_gaps`.
+  `example_set_lt`, `example_set_eq`, `example_set_gt`, `example_set_gt_levels`,
+  `example_set_gt_values`, `example_set_gt_set_gaps`, `example_set_gt_m`,
+  `example_set_gt_heavy`, `example_set_gt_light`, `example_set_gt_counts`,
+  `example_set_gt_preimages`, `example_set_gt_stabilizer`,
+  `example_set_gt_window_count`, `example_set_gt_block`,
+  `example_set_gt_block_sum`.
+* Example `ex:offset` (Section 7.2): `example_offset_window`,
+  `example_offset_levels`, `example_offset_levelCount`, `example_offset_m`,
+  `example_offset_residues`, `example_offset_values`,
+  `example_offset_periods`, `example_offset_block`,
+  `example_offset_block_multiset`, `example_offset_gaps`,
+  `example_offset_gaps_multiset`.
 * Example `ex:gapvalues` (Section 7.3): `example_gapvalues_m`,
-  `example_gapvalues_farey`, `example_gapvalues_gammas`,
-  `example_gapvalues_block`, `example_gapvalues_residues`,
-  `example_gapvalues_order`.
+  `example_gapvalues_farey`, `example_gapvalues_between`,
+  `example_gapvalues_gammas`, `example_gapvalues_levelNumber`,
+  `example_gapvalues_levels`, `example_gapvalues_block`,
+  `example_gapvalues_block_multiset`, `example_gapvalues_residues`,
+  `example_gapvalues_order`, `example_gapvalues_order_zero`,
+  `example_gapvalues_gaps`, `example_gapvalues_order_zero_multiset`,
+  `example_gapvalues_gaps_multiset`.
+
+In the names, `_block` marks a statement on the multiset of the gaps of a
+block, and `_gaps` a statement on the gap sequence itself.
 
 The periods come from the theorems of `Corollaries.lean` and `Shifted.lean`,
 the gap blocks from Corollary `cor:gapvalues` (`GapValues.lean`).  The finite
@@ -61,6 +76,17 @@ private lemma succ_eq_add_of_mem_range {s : ℤ → ℤ} (hs : StrictMono s) {i 
   by_contra hne
   exact hnot (s (i + 1) - s i) (by omega) (by omega) ⟨i + 1, by ring⟩
 
+/-- The projected values of an enumeration of `S` are the projected values of `S`. -/
+private lemma range_ptilde_enumeration {α β : ℕ} {S : Set (ℤ × ℤ)}
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) :
+    Set.range (fun j => ptilde α β (e j)) = ptilde α β '' S := by
+  ext p
+  constructor
+  · rintro ⟨j, rfl⟩
+    exact ⟨e j, (e j).2, rfl⟩
+  · rintro ⟨z, hz, rfl⟩
+    exact ⟨e.symm ⟨z, hz⟩, by simp only [Equiv.apply_symm_apply]⟩
+
 /-! ### Examples `ex:degenerate` and `ex:degenerate2` -/
 
 /-- `N = ⌊6⌋ + ⌊3⌋ + 1 = 10` for `(α, β, ω) = (2, 1, 3)`. -/
@@ -68,14 +94,20 @@ private lemma levelNumber_degenerate :
     (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 :=
   levelNumber_eq (a := 6) (b := 3) (by norm_num) (by norm_num) (by decide)
 
-/-- Example `ex:degenerate`: `N = 6 + 3 + 1 = 10`, and `D = 5` divides `N`. -/
+/-- Example `ex:degenerate`: `⌊ωα⌋ = ⌊6⌋ = 6`, `⌊ωβ⌋ = ⌊3⌋ = 3`, `N = 6 + 3 + 1 = 10` and
+`D = 5`; `D` divides `N`, and `N / D = 10 / 5 = 2`. -/
 theorem example_degenerate_levelNumber :
-    (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 ∧
-      (2 ^ 2 + 1 ^ 2) ∣ (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat := by
+    ⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 6 ∧ ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ = 3 ∧
+      (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 ∧
+      2 ^ 2 + 1 ^ 2 = 5 ∧
+      (2 ^ 2 + 1 ^ 2) ∣ (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat ∧
+      (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat / (2 ^ 2 + 1 ^ 2) =
+        2 := by
   rw [levelNumber_degenerate]
-  decide
+  exact ⟨by norm_num, by norm_num, rfl, by decide, by decide, by decide⟩
 
-/-- **Example `ex:degenerate`.**  `(α, β, ω) = (2, 1, 3)`: `N = 10`, `D = 5`, `λ = 2`. -/
+/-- **Example `ex:degenerate`.**  `(α, β, ω) = (2, 1, 3)`: the multiset period length is
+`λ = 2` (here `N = 10` and `D = 5`, `example_degenerate_levelNumber`). -/
 theorem example_degenerate : IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 3) 2 := by
   rw [isMultisetPeriodOf_iff 2 1 (by decide) one_pos 3 (by norm_num), multisetPeriod,
     levelNumber_degenerate]
@@ -101,14 +133,20 @@ private lemma levelNumber_degenerate2 :
     (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 :=
   levelNumber_eq (a := 15) (b := 10) (by norm_num) (by norm_num) (by decide)
 
-/-- Example `ex:degenerate2`: `N = 15 + 10 + 1 = 26`, and `D = 13` divides `N`. -/
+/-- Example `ex:degenerate2`: `⌊ωα⌋ = ⌊15⌋ = 15`, `⌊ωβ⌋ = ⌊10⌋ = 10`,
+`N = 15 + 10 + 1 = 26` and `D = 13`; `D` divides `N`, and `N / D = 26 / 13 = 2`. -/
 theorem example_degenerate2_levelNumber :
-    (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 ∧
-      (3 ^ 2 + 2 ^ 2) ∣ (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat := by
+    ⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ = 15 ∧ ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 10 ∧
+      (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 ∧
+      3 ^ 2 + 2 ^ 2 = 13 ∧
+      (3 ^ 2 + 2 ^ 2) ∣ (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat ∧
+      (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat / (3 ^ 2 + 2 ^ 2) =
+        2 := by
   rw [levelNumber_degenerate2]
-  decide
+  exact ⟨by norm_num, by norm_num, rfl, by decide, by decide, by decide⟩
 
-/-- **Example `ex:degenerate2`.**  `(3, 2, 5)`: `N = 26`, `D = 13`, `λ = 2`. -/
+/-- **Example `ex:degenerate2`.**  `(α, β, ω) = (3, 2, 5)`: the multiset period length is
+`λ = 2` (here `N = 26` and `D = 13`, `example_degenerate2_levelNumber`). -/
 theorem example_degenerate2 : IsMultisetPeriodOf 3 2 (acceptedPoints 3 2 5) 2 := by
   rw [isMultisetPeriodOf_iff 3 2 (by decide) two_pos 5 (by norm_num), multisetPeriod,
     levelNumber_degenerate2]
@@ -121,14 +159,18 @@ private lemma levelNumber_set_lt :
     (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 :=
   levelNumber_eq (a := 4) (b := 6) (by norm_num) (by norm_num) (by decide)
 
-/-- Example `ex:set_lt`, the case `N < D`: `N = 4 + 6 + 1 = 11` and `D = 13`. -/
+/-- Example `ex:set_lt`, the case `N < D`: `⌊ωα⌋ = 4`, `⌊ωβ⌋ = 6`, `N = 4 + 6 + 1 = 11` and
+`D = 13`, so `N < D`. -/
 theorem example_set_lt_levelNumber :
-    (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 ∧
+    ⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 4 ∧ ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ = 6 ∧
+      (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 ∧
+      2 ^ 2 + 3 ^ 2 = 13 ∧
       (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat < 2 ^ 2 + 3 ^ 2 := by
   rw [levelNumber_set_lt]
-  decide
+  exact ⟨by norm_num, by norm_num, rfl, by decide, by decide⟩
 
-/-- **Example `ex:set_lt`.**  `(2, 3, 2)`: `N = 11 < D = 13`, both periods are `11`. -/
+/-- **Example `ex:set_lt`.**  `(α, β, ω) = (2, 3, 2)`: both period lengths are `11` (here
+`N = 11 < D = 13`, `example_set_lt_levelNumber`). -/
 theorem example_set_lt :
     IsMultisetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 ∧
       IsSetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 := by
@@ -147,15 +189,20 @@ private lemma levelNumber_set_eq :
   levelNumber_eq (a := 3) (b := 1) (by rw [Int.floor_eq_iff]; norm_num)
     (by rw [Int.floor_eq_iff]; norm_num) (by decide)
 
-/-- Example `ex:set_eq`, the boundary `N = D`: `N = 3 + 1 + 1 = 5` and `D = 5`. -/
+/-- Example `ex:set_eq`, the boundary `N = D`: `N = 5` and `D = 5`, so `N = D` and
+`N / D = 1`.  Example `ex:offset` has the same `(α, β, ω)`, hence the same `D = 5`. -/
 theorem example_set_eq_levelNumber :
     (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 5 ∧
+      2 ^ 2 + 1 ^ 2 = 5 ∧
       (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat =
-        2 ^ 2 + 1 ^ 2 := by
+        2 ^ 2 + 1 ^ 2 ∧
+      (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat /
+        (2 ^ 2 + 1 ^ 2) = 1 := by
   rw [levelNumber_set_eq]
-  decide
+  exact ⟨rfl, by decide, by decide, by decide⟩
 
-/-- **Example `ex:set_eq`.**  `(2, 1, 3/2)`: `N = 5 = D`, both periods are `1`. -/
+/-- **Example `ex:set_eq`.**  `(α, β, ω) = (2, 1, 3/2)`: both period lengths are `1` (here
+`N = 5 = D`, `example_set_eq_levelNumber`). -/
 theorem example_set_eq :
     IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 ∧
       IsSetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 := by
@@ -172,17 +219,22 @@ private lemma levelNumber_set_gt :
     (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 :=
   levelNumber_eq (a := 12) (b := 16) (by norm_num) (by norm_num) (by decide)
 
-/-- Example `ex:set_gt`, the case `N > D` with `D ∤ N`: `N = 12 + 16 + 1 = 29` and
-`D = 25`. -/
+/-- Example `ex:set_gt`, the case `N > D` with `D ∤ N`: `⌊ωα⌋ = ⌊12⌋ = 12`,
+`⌊ωβ⌋ = ⌊16⌋ = 16`, `N = 12 + 16 + 1 = 29`, `D = 9 + 16 = 25` and `N = 1 · D + 4`; hence
+`N > D` and `D ∤ N`. -/
 theorem example_set_gt_levelNumber :
-    (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 ∧
+    ⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ = 12 ∧ ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ = 16 ∧
+      (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 ∧
+      3 ^ 2 + 4 ^ 2 = 25 ∧
+      (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat =
+        1 * (3 ^ 2 + 4 ^ 2) + 4 ∧
       3 ^ 2 + 4 ^ 2 < (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat ∧
       ¬ (3 ^ 2 + 4 ^ 2) ∣ (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat := by
   rw [levelNumber_set_gt]
-  decide
+  exact ⟨by norm_num, by norm_num, rfl, by decide, by decide, by decide, by decide⟩
 
-/-- **Example `ex:set_gt`.**  `(3, 4, 4)`: `N = 29`, `D = 25`, `λ_multiset = 29`,
-`λ_set = 1`. -/
+/-- **Example `ex:set_gt`.**  `(α, β, ω) = (3, 4, 4)`: `λ_multiset = 29` and `λ_set = 1`
+(here `N = 29` and `D = 25`, `example_set_gt_levelNumber`). -/
 theorem example_set_gt :
     IsMultisetPeriodOf 3 4 (acceptedPoints 3 4 4) 29 ∧
       IsSetPeriodOf 3 4 (acceptedPoints 3 4 4) 1 := by
@@ -194,13 +246,17 @@ theorem example_set_gt :
       levelNumber_set_gt]
     decide
 
+/-- Example `ex:set_gt`: the strip consists of the lattice points with level
+`r = −16, …, 12`; these are the `N = 29` levels. -/
+theorem example_set_gt_levels (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 3 4 4 ↔ invariant 3 4 z ∈ Finset.Icc (-16) 12 :=
+  mem_acceptedPoints_iff_Icc four_pos (by norm_num) (by norm_num) z
+
 /-- Example `ex:set_gt`, set side: every residue class is hit, so the set of projected
 values is all of `ℤ`. -/
 theorem example_set_gt_values : ptilde 3 4 '' acceptedPoints 3 4 4 = Set.univ := by
-  -- the levels are `−16, …, 12`: `N = 29 ≥ D = 25` consecutive levels hit every class
-  have hS : ∀ z, z ∈ acceptedPoints 3 4 4 ↔ invariant 3 4 z ∈ Finset.Icc (-16) 12 :=
-    mem_acceptedPoints_iff_Icc four_pos (by norm_num) (by norm_num)
-  rw [image_ptilde_levels 3 4 (by decide) (-16) 12 _ hS]
+  -- `N = 29 ≥ D = 25` consecutive levels hit every class
+  rw [image_ptilde_levels 3 4 (by decide) (-16) 12 _ example_set_gt_levels]
   ext p
   simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
   exact one_le_count_hits_unit _ _ _ _ (by decide) _
@@ -232,6 +288,18 @@ theorem example_set_gt_light (c : ZMod (3 ^ 2 + 4 ^ 2)) :
   revert c
   decide
 
+/-- Example `ex:set_gt` ("exactly `4` classes with multiplicity `2` and the remaining `21`
+classes with multiplicity `1`"): the two numbers of classes. -/
+theorem example_set_gt_counts :
+    (Finset.univ.filter (fun c : ZMod (3 ^ 2 + 4 ^ 2) =>
+      ((Finset.Icc (-16 : ℤ) 12).filter (fun r => c_r 3 4 (by decide) r = c)).card = 2)).card
+        = 4 ∧
+    (Finset.univ.filter (fun c : ZMod (3 ^ 2 + 4 ^ 2) =>
+      ((Finset.Icc (-16 : ℤ) 12).filter (fun r => c_r 3 4 (by decide) r = c)).card = 1)).card
+        = 21 := by
+  simp only [example_set_gt_heavy, example_set_gt_light]
+  decide
+
 /-- Example `ex:set_gt`: in the `m`-stepping parametrization the heavy classes are the
 cyclic interval `{9, 10, 11, 12}`. -/
 theorem example_set_gt_preimages (x : ZMod (3 ^ 2 + 4 ^ 2)) :
@@ -239,6 +307,28 @@ theorem example_set_gt_preimages (x : ZMod (3 ^ 2 + 4 ^ 2)) :
       x = 9 ∨ x = 10 ∨ x = 11 ∨ x = 12 := by
   revert x
   decide
+
+/-- Example `ex:set_gt`: the cyclic interval `{9, 10, 11, 12}` of the preimages has no
+translational symmetry except the identity (Lemma `lem:cyclic_interval_stabilizer`): a
+translation `x ↦ x + k` of `ℤ/25` that maps the interval onto itself has `k = 0`. -/
+theorem example_set_gt_stabilizer (k : ZMod (3 ^ 2 + 4 ^ 2))
+    (hk : ∀ x : ZMod (3 ^ 2 + 4 ^ 2),
+      (x + k = 9 ∨ x + k = 10 ∨ x + k = 11 ∨ x + k = 12) ↔
+        (x = 9 ∨ x = 10 ∨ x = 11 ∨ x = 12)) : k = 0 := by
+  revert k
+  decide
+
+/-- Example `ex:set_gt`, multiset side: every window `[p, p + 25)` of length `D = 25` of the
+`p̃`-axis contains exactly `N = 29` projected entries, counted with multiplicity. -/
+theorem example_set_gt_window_count (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})
+    (he : Monotone (fun i => ptilde 3 4 (e i))) (p : ℤ) :
+    {i : ℤ | p ≤ ptilde 3 4 (e i) ∧ ptilde 3 4 (e i) < p + 25}.ncard = 29 := by
+  have key := window_ncard_Ico
+    (isWindowEnum_of_enumeration 3 4 (by decide) (-16) 12 _ example_set_gt_levels e he) p
+  have hD : ((3 ^ 2 + 4 ^ 2 : ℕ) : ℤ) = 25 := by norm_num
+  have hN : (12 + 1 - -16 : ℤ).toNat = 29 := by decide
+  rw [hD, hN] at key
+  exact key
 
 /-- Example `ex:set_gt`: every block of `29` gaps has four zeros and `25` ones. -/
 theorem example_set_gt_block (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})
@@ -249,6 +339,13 @@ theorem example_set_gt_block (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoint
     (by rw [levelNumber_set_gt]; decide) e he i
   rw [levelNumber_set_gt] at key
   exact key
+
+/-- Example `ex:set_gt`: the `29` gaps of a block sum to `D = 25`. -/
+theorem example_set_gt_block_sum (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})
+    (he : Monotone (fun i => ptilde 3 4 (e i))) (i : ℤ) :
+    (gapBlock (fun j => ptilde 3 4 (e j)) i 29).sum = 25 := by
+  rw [example_set_gt_block e he i]
+  decide
 
 /-! ### Example `ex:offset` -/
 
@@ -265,9 +362,27 @@ private lemma mem_offset_iff (z : ℤ × ℤ) :
     z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4) ↔ invariant 2 1 z ∈ Finset.Icc (-1) 2 := by
   rw [mem_acceptedPointsShifted_iff_levels, ceil_offset, floor_offset]
 
-/-- Example `ex:offset`: for `t = 0` the window `[−3/2, 3]` contains the five levels
-`−1, …, 3`, and for `t = −1/4` the window `[−7/4, 11/4]` contains only the four levels
-`−1, 0, 1, 2`. -/
+/-- Example `ex:offset`: the two windows `[t − ωβ, t + ωα]` and the integers in them.  For
+`t = 0` the window is `[−3/2, 3]`, and the integers in it are `−1, …, 3`; for `t = −1/4` it
+is `[−7/4, 11/4]`, and the integers in it are only `−1, 0, 1, 2`. -/
+theorem example_offset_window (r : ℤ) :
+    ((0 : ℝ) - 3 / 2 * ((1 : ℕ) : ℝ) = -3 / 2 ∧ (0 : ℝ) + 3 / 2 * ((2 : ℕ) : ℝ) = 3) ∧
+      ((-1 / 4 : ℝ) - 3 / 2 * ((1 : ℕ) : ℝ) = -7 / 4 ∧
+        (-1 / 4 : ℝ) + 3 / 2 * ((2 : ℕ) : ℝ) = 11 / 4) ∧
+      (((-3 / 2 : ℝ) ≤ r ∧ (r : ℝ) ≤ 3) ↔ r ∈ Finset.Icc (-1 : ℤ) 3) ∧
+      (((-7 / 4 : ℝ) ≤ r ∧ (r : ℝ) ≤ 11 / 4) ↔ r ∈ Finset.Icc (-1 : ℤ) 2) := by
+  have hc1 : ⌈(-3 / 2 : ℝ)⌉ = -1 := by rw [Int.ceil_eq_iff]; norm_num
+  have hf1 : ⌊(3 : ℝ)⌋ = 3 := by rw [Int.floor_eq_iff]; norm_num
+  have hc2 : ⌈(-7 / 4 : ℝ)⌉ = -1 := by rw [Int.ceil_eq_iff]; norm_num
+  have hf2 : ⌊(11 / 4 : ℝ)⌋ = 2 := by rw [Int.floor_eq_iff]; norm_num
+  refine ⟨⟨by norm_num, by norm_num⟩, ⟨by norm_num, by norm_num⟩, ?_, ?_⟩
+  · rw [Finset.mem_Icc, ← Int.ceil_le, ← Int.le_floor, hc1, hf1]
+  · rw [Finset.mem_Icc, ← Int.ceil_le, ← Int.le_floor, hc2, hf2]
+
+/-- Example `ex:offset`, the levels of the lattice points: a lattice point lies in the strip
+(`t = 0`) if and only if its level is one of `−1, …, 3`, and in the shifted strip `C_t` with
+`t = −1/4` if and only if its level is one of `−1, 0, 1, 2`.  The two windows are evaluated in
+`example_offset_window`. -/
 theorem example_offset_levels (z : ℤ × ℤ) :
     (z ∈ acceptedPoints 2 1 (3 / 2) ↔ invariant 2 1 z ∈ Finset.Icc (-1) 3) ∧
       (z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4) ↔
@@ -333,8 +448,9 @@ theorem example_offset_periods :
     rw [hN] at key
     exact key
 
-/-- Example `ex:offset`: the gap sequence is `(…, 1, 1, 1, 2, …)`. -/
-theorem example_offset_gaps (s : ℤ → ℤ) (hs : StrictMono s)
+/-- Example `ex:offset`, set convention: every block of four consecutive gaps consists of
+three gaps `1` and one gap `2`. -/
+theorem example_offset_block (s : ℤ → ℤ) (hs : StrictMono s)
     (hrange : Set.range s = ptilde 2 1 '' acceptedPointsShifted 2 1 (3 / 2) (-1 / 4))
     (i : ℤ) : gapBlock s i 4 = {1, 1, 1, 2} := by
   have hN := levelCount_offset_toNat
@@ -354,6 +470,61 @@ theorem example_offset_gaps (s : ℤ → ℤ) (hs : StrictMono s)
   have hb' : (2 / 3 : ℚ).den = 3 := by norm_num
   rw [gapBlockLt, hγ, hγ', hb, hb']
   decide
+
+/-- `N_t = 4 < D = 5`: a nondecreasing enumeration of the shifted strip of Example
+`ex:offset` is strictly increasing. -/
+private lemma offset_strictMono
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4)})
+    (he : Monotone (fun i => ptilde 2 1 (e i))) : StrictMono (fun j => ptilde 2 1 (e j)) :=
+  ((isWindowEnum_of_enumeration 2 1 (by decide) (-1) 2 _ mem_offset_iff e
+    he).isWindowSetEnum (by decide)).strictMono
+
+/-- Example `ex:offset`, multiset convention: every block of four consecutive gaps consists
+of three gaps `1` and one gap `2`. -/
+theorem example_offset_block_multiset
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4)})
+    (he : Monotone (fun i => ptilde 2 1 (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde 2 1 (e j)) i 4 = {1, 1, 1, 2} :=
+  example_offset_block _ (offset_strictMono e he) (range_ptilde_enumeration e) i
+
+/-- Example `ex:offset`, set convention: the gap sequence is
+`(…, 1, 1, 1, 2, 1, 1, 1, 2, …)`.  Up to a shift `k` of the index, the gap after the
+position `i` is `2` if `4 ∣ i + k`, and `1` otherwise. -/
+theorem example_offset_gaps (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde 2 1 '' acceptedPointsShifted 2 1 (3 / 2) (-1 / 4)) :
+    ∃ k : ℤ, ∀ i : ℤ, s (i + 1) - s i = if (4 : ℤ) ∣ i + k then 2 else 1 := by
+  -- the sequence `j ↦ j + ⌊j / 4⌋` lists the integers not congruent to `4` modulo `5`
+  have hf : StrictMono (fun j : ℤ => j + j / 4) := by
+    intro a b hab
+    dsimp only
+    omega
+  have hrange' : Set.range s = Set.range (fun j : ℤ => j + j / 4) := by
+    rw [hrange, example_offset_values]
+    ext p
+    have h4 : ((p : ZMod 5) = 4) ↔ p % 5 = 4 := by
+      have h : (4 : ZMod 5) = ((4 : ℤ) : ZMod 5) := by norm_num
+      rw [h, ZMod.intCast_eq_intCast_iff_dvd_sub]
+      omega
+    rw [Set.mem_setOf_eq, Set.mem_range, Ne, h4]
+    constructor
+    · intro hp
+      exact ⟨p - p / 5, by omega⟩
+    · rintro ⟨j, rfl⟩
+      omega
+  -- two increasing enumerations of the same set differ by a shift of the index
+  obtain ⟨k, hk⟩ := exists_shift_of_strictMono hs hf hrange'
+  refine ⟨k + 1, fun i => ?_⟩
+  rw [hk (i + 1), hk i]
+  split_ifs with h <;> omega
+
+/-- Example `ex:offset`, multiset convention: the gap sequence is
+`(…, 1, 1, 1, 2, 1, 1, 1, 2, …)`, as in `example_offset_gaps`. -/
+theorem example_offset_gaps_multiset
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4)})
+    (he : Monotone (fun i => ptilde 2 1 (e i))) :
+    ∃ k : ℤ, ∀ i : ℤ,
+      ptilde 2 1 (e (i + 1)) - ptilde 2 1 (e i) = if (4 : ℤ) ∣ i + k then 2 else 1 :=
+  example_offset_gaps _ (offset_strictMono e he) (range_ptilde_enumeration e)
 
 /-! ### Example `ex:gapvalues` -/
 
@@ -387,14 +558,22 @@ private lemma levelNumber_gapvalues :
     (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 6 :=
   levelNumber_eq (a := 2) (b := 3) (by norm_num) (by norm_num) (by decide)
 
-/-- Example `ex:gapvalues`: `N = 2 + 3 + 1 = 6` and `D = 13`, so `N < D`. -/
+/-- Example `ex:gapvalues`: `N = 6` and `D = 13`, so `N < D`. -/
 theorem example_gapvalues_levelNumber :
     (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 6 ∧
+      2 ^ 2 + 3 ^ 2 = 13 ∧
       (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat < 2 ^ 2 + 3 ^ 2 := by
   rw [levelNumber_gapvalues]
-  decide
+  exact ⟨rfl, by decide, by decide⟩
 
-/-- Example `ex:gapvalues`: one gap `1`, three gaps `2`, two gaps `3`. -/
+/-- Example `ex:gapvalues`: the strip consists of the lattice points with level
+`r = −3, …, 2`. -/
+theorem example_gapvalues_levels (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 2 3 1 ↔ invariant 2 3 z ∈ Finset.Icc (-3) 2 :=
+  mem_acceptedPoints_iff_Icc three_pos (by norm_num) (by norm_num) z
+
+/-- Example `ex:gapvalues`, set convention: every block of six consecutive gaps consists of
+one gap `1`, three gaps `2` and two gaps `3`. -/
 theorem example_gapvalues_block (s : ℤ → ℤ) (hs : StrictMono s)
     (hrange : Set.range s = ptilde 2 3 '' acceptedPoints 2 3 1) (i : ℤ) :
     gapBlock s i 6 = {1, 2, 2, 2, 3, 3} := by
@@ -411,6 +590,21 @@ theorem example_gapvalues_block (s : ℤ → ℤ) (hs : StrictMono s)
   have hb' : (2 / 3 : ℚ).den = 3 := by norm_num
   rw [gapBlockLt, hγ, hγ', hb, hb']
   decide
+
+/-- `N = 6 < D = 13`: a nondecreasing enumeration of the strip of Example `ex:gapvalues` is
+strictly increasing. -/
+private lemma gapvalues_strictMono (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 2 3 1})
+    (he : Monotone (fun i => ptilde 2 3 (e i))) : StrictMono (fun j => ptilde 2 3 (e j)) :=
+  ((isWindowEnum_of_enumeration 2 3 (by decide) (-3) 2 _ example_gapvalues_levels e
+    he).isWindowSetEnum (by decide)).strictMono
+
+/-- Example `ex:gapvalues`, multiset convention: every block of six consecutive gaps consists
+of one gap `1`, three gaps `2` and two gaps `3`. -/
+theorem example_gapvalues_block_multiset
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 2 3 1})
+    (he : Monotone (fun i => ptilde 2 3 (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde 2 3 (e j)) i 6 = {1, 2, 2, 2, 3, 3} :=
+  example_gapvalues_block _ (gapvalues_strictMono e he) (range_ptilde_enumeration e) i
 
 /-- Example `ex:gapvalues`: the residues `8 r mod 13` for `r = −3, …, 2`. -/
 theorem example_gapvalues_residues :
@@ -433,16 +627,16 @@ private lemma gapvalues_mem_range_iff {s : ℤ → ℤ}
     (hrange : Set.range s = ptilde 2 3 '' acceptedPoints 2 3 1) (p : ℤ) :
     p ∈ Set.range s ↔
       p % 13 = 0 ∨ p % 13 = 2 ∨ p % 13 = 3 ∨ p % 13 = 5 ∨ p % 13 = 8 ∨ p % 13 = 10 := by
-  have hS : ∀ z, z ∈ acceptedPoints 2 3 1 ↔ invariant 2 3 z ∈ Finset.Icc (-3) 2 :=
-    mem_acceptedPoints_iff_Icc three_pos (by norm_num) (by norm_num)
   have hv : (((p : ZMod (2 ^ 2 + 3 ^ 2)).val : ℕ) : ℤ) = p % 13 := by
     rw [ZMod.val_intCast]; norm_num
-  rw [hrange, image_ptilde_levels 2 3 (by decide) (-3) 2 _ hS, Set.mem_setOf_eq,
-    ← card_filter_Icc_c_r, gapvalues_hit_iff]
+  rw [hrange, image_ptilde_levels 2 3 (by decide) (-3) 2 _ example_gapvalues_levels,
+    Set.mem_setOf_eq, ← card_filter_Icc_c_r, gapvalues_hit_iff]
   omega
 
-/-- Example `ex:gapvalues`: the sorted values `0, 2, 3, 5, 8, 10, 13` and their gaps
-`2, 1, 2, 3, 2, 3`. -/
+/-- Example `ex:gapvalues`: after every value `s i` that is a multiple of `13`, the next six
+values are `s i + 2`, `s i + 3`, `s i + 5`, `s i + 8`, `s i + 10` and `s i + 13`.  For
+`s i = 0` these are the sorted values `0, 2, 3, 5, 8, 10, 13` of the paper
+(`example_gapvalues_order_zero`). -/
 theorem example_gapvalues_order (s : ℤ → ℤ) (hs : StrictMono s)
     (hrange : Set.range s = ptilde 2 3 '' acceptedPoints 2 3 1) (i : ℤ)
     (hi : (13 : ℤ) ∣ s i) :
@@ -474,6 +668,55 @@ theorem example_gapvalues_order (s : ℤ → ℤ) (hs : StrictMono s)
       (fun c hc hcd => by rw [hmem]; omega)
     rw [show i + 6 = i + 5 + 1 by ring, h, h5]; ring
   exact ⟨h1, h2, h3, h4, h5, h6⟩
+
+/-- Example `ex:gapvalues`, set convention: the sorted values `0, 2, 3, 5, 8, 10, 13`.  The
+value `0` occurs, and the next six values are `2, 3, 5, 8, 10, 13`. -/
+theorem example_gapvalues_order_zero (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde 2 3 '' acceptedPoints 2 3 1) :
+    ∃ i : ℤ, s i = 0 ∧ s (i + 1) = 2 ∧ s (i + 2) = 3 ∧ s (i + 3) = 5 ∧
+      s (i + 4) = 8 ∧ s (i + 5) = 10 ∧ s (i + 6) = 13 := by
+  -- `0 = p̃(0, 0)` is a projected value
+  have h0 : (0 : ℤ) ∈ ptilde 2 3 '' acceptedPoints 2 3 1 :=
+    ⟨(0, 0), (example_gapvalues_levels _).mpr (by decide), by decide⟩
+  obtain ⟨i, hi⟩ : (0 : ℤ) ∈ Set.range s := by rw [hrange]; exact h0
+  have h := example_gapvalues_order s hs hrange i (by rw [hi]; exact dvd_zero 13)
+  rw [hi] at h
+  exact ⟨i, hi, by omega, by omega, by omega, by omega, by omega, by omega⟩
+
+/-- Example `ex:gapvalues`, set convention: after every value `s i` that is a multiple of
+`13`, the next six gaps are `2, 1, 2, 3, 2, 3`.  For `s i = 0`
+(`example_gapvalues_order_zero`) these are the gaps of the sorted values
+`0, 2, 3, 5, 8, 10, 13` of the paper. -/
+theorem example_gapvalues_gaps (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde 2 3 '' acceptedPoints 2 3 1) (i : ℤ)
+    (hi : (13 : ℤ) ∣ s i) :
+    s (i + 1) - s i = 2 ∧ s (i + 2) - s (i + 1) = 1 ∧ s (i + 3) - s (i + 2) = 2 ∧
+      s (i + 4) - s (i + 3) = 3 ∧ s (i + 5) - s (i + 4) = 2 ∧ s (i + 6) - s (i + 5) = 3 := by
+  have h := example_gapvalues_order s hs hrange i hi
+  omega
+
+/-- Example `ex:gapvalues`, multiset convention: the sorted values `0, 2, 3, 5, 8, 10, 13`.
+The value `0` occurs, and the next six values are `2, 3, 5, 8, 10, 13`. -/
+theorem example_gapvalues_order_zero_multiset
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 2 3 1})
+    (he : Monotone (fun i => ptilde 2 3 (e i))) :
+    ∃ i : ℤ, ptilde 2 3 (e i) = 0 ∧ ptilde 2 3 (e (i + 1)) = 2 ∧ ptilde 2 3 (e (i + 2)) = 3 ∧
+      ptilde 2 3 (e (i + 3)) = 5 ∧ ptilde 2 3 (e (i + 4)) = 8 ∧ ptilde 2 3 (e (i + 5)) = 10 ∧
+      ptilde 2 3 (e (i + 6)) = 13 :=
+  example_gapvalues_order_zero _ (gapvalues_strictMono e he) (range_ptilde_enumeration e)
+
+/-- Example `ex:gapvalues`, multiset convention: after every value that is a multiple of
+`13`, the next six gaps are `2, 1, 2, 3, 2, 3`. -/
+theorem example_gapvalues_gaps_multiset
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 2 3 1})
+    (he : Monotone (fun i => ptilde 2 3 (e i))) (i : ℤ) (hi : (13 : ℤ) ∣ ptilde 2 3 (e i)) :
+    ptilde 2 3 (e (i + 1)) - ptilde 2 3 (e i) = 2 ∧
+      ptilde 2 3 (e (i + 2)) - ptilde 2 3 (e (i + 1)) = 1 ∧
+      ptilde 2 3 (e (i + 3)) - ptilde 2 3 (e (i + 2)) = 2 ∧
+      ptilde 2 3 (e (i + 4)) - ptilde 2 3 (e (i + 3)) = 3 ∧
+      ptilde 2 3 (e (i + 5)) - ptilde 2 3 (e (i + 4)) = 2 ∧
+      ptilde 2 3 (e (i + 6)) - ptilde 2 3 (e (i + 5)) = 3 :=
+  example_gapvalues_gaps _ (gapvalues_strictMono e he) (range_ptilde_enumeration e) i hi
 
 end Examples
 

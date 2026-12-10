@@ -22,6 +22,8 @@ the two formulas.  Throughout, `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² +
   length is unique.
 * `prop_generic_period`, `thm_degenerate` -- Proposition `prop:generic_period`
   (`D ∤ N`) and Theorem `thm:degenerate` (`D ∣ N`), the two cases of `thm:main`.
+* `multiset_period_eq_one_of_eq` -- the boundary `N = D` of the degenerate case:
+  `λ = N / D = 1` (Remarks `rem:boundary` and `rem:degenerate_small`).
 * `cor_setlemultiset` -- Corollary `cor:setlemultiset`:
   `λ_set ∣ λ_multiset`, with equality if and only if `N ≤ D`.
 * `cor_finite`, `cor_finite_set` -- Corollary `cor:finite`: the period length
@@ -29,8 +31,15 @@ the two formulas.  Throughout, `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² +
 * `cor_omega1`, `cor_small_omega`, `cor_medium_omega`, `cor_large_omega` --
   Corollaries `cor:omega1`, `cor:small_omega`, `cor:medium_omega` and
   `cor:large_omega`, which compare `λ_multiset` with `Λ = α + β + 1`.
+* `levelNumber_lt_of_lt_one`, `cor_small_omega_eq` -- the proof of Corollary
+  `cor:small_omega`: for `ω < 1` one has `N ≤ α + β − 1 < Λ` and `N < D`;
+  hence, for `0 ≤ ω < 1`, `D ∤ N` and `λ = N < Λ`.
 * `cor_medium_omega_sharp` -- the remark after Corollary `cor:medium_omega`:
-  the example `(α, β, ω) = (2, 1, 3/2)` with `D ∣ N` and `λ = 1 < Λ`.
+  the example `(α, β, ω) = (2, 1, 3/2)` with `1 < ω < 2`, `N = D` and
+  `λ = 1 < Λ`.
+* `cor_large_omega_sharp` -- Remark `rem:degenerate_small`, after Corollary
+  `cor:large_omega`: the example `(α, β, ω) = (2, 1, 3)` with `ω ≥ 2`,
+  `N = 2 D` and `λ = 2 < Λ`.
 
 The preamble of Section 7.1 says what these corollaries mean for `λ_set`.
 
@@ -40,11 +49,14 @@ The preamble of Section 7.1 says what these corollaries mean for `λ_set`.
 * `set_period_eq_one_of_ge` -- for `N ≥ D`, in particular for `N > D`, the set
   period length is `1 < Λ`, so none of the conclusions `λ = Λ`, `λ ≥ Λ`,
   `λ > Λ` holds for `λ_set`.
-* `levelNumber_le_of_lt_two`, `levelNumber_le_sq_add_sq_of_lt_two`,
-  `levelNumber_slope_one` -- where the case `N > D` occurs: for `ω < 2` one
-  has `N ≤ 2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`, hence `N ≤ D` unless
-  `α = β = 1`; and for `α = β = 1` one has `N = 2⌊ω⌋ + 1`, `D ∤ N`, and `N > D`
-  exactly when `ω ≥ 1`.
+* `levelNumber_le_of_lt_two`,
+  `two_mul_add_two_mul_sub_one_le_sq_add_sq_iff`,
+  `levelNumber_le_sq_add_sq_of_lt_two`, `levelNumber_slope_one` -- where the
+  case `N > D` occurs: for `ω < 2` one has
+  `N ≤ 2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`; this bound is at most `D`
+  if and only if `(α, β) ≠ (1, 1)`, hence `N ≤ D` unless `α = β = 1`; and for
+  `α = β = 1` one has `N = 2⌊ω⌋ + 1`, `D ∤ N`, and `N > D` exactly when
+  `ω ≥ 1`.
 * `cor_small_omega_set` -- Corollary `cor:small_omega` holds for `λ_set`
   without exception.
 * `cor_omega1_set`, `cor_medium_omega_set_of_lt_two` -- Corollaries
@@ -129,6 +141,31 @@ theorem thm_degenerate (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω 
     IsMultisetPeriodOf α β (acceptedPoints α β ω)
       ((⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat / (α ^ 2 + β ^ 2)) := by
   rw [isMultisetPeriodOf_iff α β h hβ ω h_ω, multisetPeriod, if_pos hdvd]
+
+/-- A positive number `N` of levels forces `ω ≥ 0`: for `ω < 0` one has `⌊ωα⌋ ≤ 0` and
+`⌊ωβ⌋ ≤ −1`, hence `⌊ωα⌋ + ⌊ωβ⌋ + 1 ≤ 0`. -/
+private lemma nonneg_of_levelNumber_pos (α β : ℕ) (hβ : 0 < β) (ω : ℝ)
+    (hN : 0 < (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) : 0 ≤ ω := by
+  by_contra hneg
+  have hω : ω < 0 := not_le.mp hneg
+  have ha : ⌊ω * α⌋ < 1 := Int.floor_lt.mpr (by
+    push_cast
+    exact (mul_nonpos_of_nonpos_of_nonneg hω.le (Nat.cast_nonneg α)).trans_lt one_pos)
+  have hb : ⌊ω * β⌋ < 0 := Int.floor_lt.mpr (by
+    push_cast
+    exact mul_neg_of_neg_of_pos hω (Nat.cast_pos.mpr hβ))
+  omega
+
+/-- The degenerate case at the boundary `N = D`: then `λ = N / D = 1` (Remark `rem:boundary`,
+"The boundary case `N = D`, i.e. `N / D = 1`, gives `λ_multiset = 1`", and the last clause of
+Remark `rem:degenerate_small`). -/
+theorem multiset_period_eq_one_of_eq (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat = α ^ 2 + β ^ 2) :
+    IsMultisetPeriodOf α β (acceptedPoints α β ω) 1 := by
+  have hD : 0 < α ^ 2 + β ^ 2 := by have := pow_pos hβ 2; omega
+  have h_ω := nonneg_of_levelNumber_pos α β hβ ω (hD.trans_eq hND.symm)
+  have key := thm_degenerate α β h hβ ω h_ω (dvd_of_eq hND.symm)
+  rwa [hND, Nat.div_self hD] at key
 
 /-- The comparison of the formulas `eq:setformula` and `eq:formula` on the three regimes
 `N < D`, `N = D`, `N > D` (proof of Corollary `cor:setlemultiset`). -/
@@ -249,6 +286,19 @@ theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (h�
   have hN := (levelNumber_lt_of_lt_one α β hα hβ ω h1).2.2.1
   omega
 
+/-- **Proof of Corollary `cor:small_omega`, last step** ("we have `N < D`, hence `D ∤ N` and
+`λ = N < Λ`").  For `0 ≤ ω < 1` the number `N` of levels is not a multiple of `D`, it is the
+multiset period length, and it is less than `Λ = α + β + 1`. -/
+theorem cor_small_omega_eq (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
+    (h0 : 0 ≤ ω) (h1 : ω < 1) :
+    ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ∧
+      IsMultisetPeriodOf α β (acceptedPoints α β ω) (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ∧
+      (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α + β + 1 := by
+  obtain ⟨-, -, hN, -, -, hND⟩ := levelNumber_lt_of_lt_one α β hα hβ ω h1
+  have hnd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat :=
+    Nat.not_dvd_of_pos_of_lt (N_pos_concrete α β ω h0) hND
+  exact ⟨hnd, prop_generic_period α β h hβ ω h0 hnd, by omega⟩
+
 /-- **Corollary `cor:medium_omega`.**  If `1 ≤ ω` and `D ∤ N`, then `λ ≥ Λ`.  (The paper
 states this for `1 < ω < 2`; neither the strictness nor the upper bound is needed.) -/
 theorem cor_medium_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h1 : 1 ≤ ω)
@@ -265,21 +315,20 @@ theorem cor_medium_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (�
   omega
 
 /-- The remark after Corollary `cor:medium_omega`: the condition `D ∤ N` cannot be dropped.
-For `(α, β, ω) = (2, 1, 3/2)` one has `D ∣ N` and `λ = 1 < 4 = Λ`. -/
+For `(α, β, ω) = (2, 1, 3/2)` one has `1 < ω < 2` and `N = 5 = D`, so `D ∣ N`, and
+`λ = N / D = 1`, which is less than `Λ = α + β + 1 = 4`. -/
 theorem cor_medium_omega_sharp :
-    IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 ∧
-      (2 ^ 2 + 1 ^ 2) ∣ (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat := by
+    (1 : ℝ) < 3 / 2 ∧ (3 / 2 : ℝ) < 2 ∧
+      (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat = 2 ^ 2 + 1 ^ 2 ∧
+      IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 ∧ 1 < 2 + 1 + 1 := by
   -- `N = ⌊3⌋ + ⌊3/2⌋ + 1 = 5 = D`
   have h3 : ⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ = 3 := by rw [Int.floor_eq_iff]; norm_num
   have h1 : ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ = 1 := by rw [Int.floor_eq_iff]; norm_num
-  have hN : (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat = 5 := by
+  have hN : (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat =
+      2 ^ 2 + 1 ^ 2 := by
     rw [h3, h1]; decide
-  have hdvd : (2 ^ 2 + 1 ^ 2) ∣
-      (⌊(3 / 2 : ℝ) * (2 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat := by
-    rw [hN]; decide
-  have key := thm_degenerate 2 1 (Nat.coprime_one_right 2) one_pos (3 / 2) (by norm_num) hdvd
-  rw [hN, show 5 / (2 ^ 2 + 1 ^ 2) = 1 by norm_num] at key
-  exact ⟨key, hdvd⟩
+  exact ⟨by norm_num, by norm_num, hN,
+    multiset_period_eq_one_of_eq 2 1 (Nat.coprime_one_right 2) one_pos (3 / 2) hN, by decide⟩
 
 /-- **Corollary `cor:large_omega`.**  If `ω ≥ 2` and `D ∤ N`, then `λ > Λ`. -/
 theorem cor_large_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h2 : 2 ≤ ω)
@@ -294,6 +343,26 @@ theorem cor_large_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω
   have hb : (2 * β : ℤ) ≤ ⌊ω * β⌋ :=
     Int.le_floor.mpr (by push_cast; exact mul_le_mul_of_nonneg_right h2 (Nat.cast_nonneg β))
   omega
+
+/-- **Remark `rem:degenerate_small`.**  The condition `D ∤ N` in Corollary `cor:large_omega`
+cannot be dropped either.  For the parameters `(α, β, ω) = (2, 1, 3)` of Example
+`ex:degenerate` one has `ω ≥ 2` and `N = 10 = 2 D`, so `D ∣ N`, and `λ = N / D = 2`, which is
+less than `Λ = α + β + 1 = 4`.  The case `D ∣ N` excluded in Corollaries `cor:medium_omega`
+and `cor:large_omega` is the degenerate case of Theorem `thm:degenerate` (`thm_degenerate`),
+which gives `λ = N / D`, in particular `λ = 1` for `N = D` (`multiset_period_eq_one_of_eq`). -/
+theorem cor_large_omega_sharp :
+    (2 : ℝ) ≤ 3 ∧
+      (⌊(3 : ℝ) * (2 : ℕ)⌋ + ⌊(3 : ℝ) * (1 : ℕ)⌋ + 1).toNat = 2 * (2 ^ 2 + 1 ^ 2) ∧
+      IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 3) 2 ∧ 2 < 2 + 1 + 1 := by
+  -- `N = ⌊6⌋ + ⌊3⌋ + 1 = 10 = 2 D`
+  have h6 : ⌊(3 : ℝ) * (2 : ℕ)⌋ = 6 := by rw [Int.floor_eq_iff]; norm_num
+  have h3 : ⌊(3 : ℝ) * (1 : ℕ)⌋ = 3 := by rw [Int.floor_eq_iff]; norm_num
+  have hN : (⌊(3 : ℝ) * (2 : ℕ)⌋ + ⌊(3 : ℝ) * (1 : ℕ)⌋ + 1).toNat = 2 * (2 ^ 2 + 1 ^ 2) := by
+    rw [h6, h3]; decide
+  have key := thm_degenerate 2 1 (Nat.coprime_one_right 2) one_pos 3 (by norm_num)
+    (Dvd.intro_left 2 hN.symm)
+  rw [hN, Nat.mul_div_left 2 (by decide)] at key
+  exact ⟨by norm_num, hN, key, by decide⟩
 
 /-! ### Section 7.1, preamble: the corollaries for the set convention
 
@@ -334,8 +403,10 @@ of the conclusions `λ = Λ` (Corollary `cor:omega1`), `λ ≥ Λ` (Corollary `c
 and `λ > Λ` (Corollary `cor:large_omega`) holds for `λ_set`.  The finiteness statement holds
 in both conventions (`cor_finite_set`). -/
 theorem set_period_eq_one_of_ge (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
-    (h_ω : 0 ≤ ω) (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
     (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L = 1 ∧ L < α + β + 1 := by
+  -- `N ≥ D > 0` forces `ω ≥ 0`
+  have h_ω := nonneg_of_levelNumber_pos α β hβ ω (by have := pow_pos hβ 2; omega)
   rw [isSetPeriodOf_iff α β h hβ ω h_ω, setPeriod, if_neg (not_lt.mpr hDN)] at hL
   omega
 
@@ -356,18 +427,22 @@ theorem levelNumber_le_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω
 
 /-- **Section 7.1, preamble** ("which is at most `D` unless `α = β = 1`").  The bound
 `2α + 2β − 1` of `levelNumber_le_of_lt_two` is at most `D` if and only if
-`(α, β) ≠ (1, 1)`. -/
-theorem two_mul_add_two_mul_sub_one_le_sq_add_sq_iff (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+`(α, β) ≠ (1, 1)`; this holds for all natural numbers `α` and `β`. -/
+theorem two_mul_add_two_mul_sub_one_le_sq_add_sq_iff (α β : ℕ) :
     2 * (α : ℤ) + 2 * β - 1 ≤ ((α ^ 2 + β ^ 2 : ℕ) : ℤ) ↔ ¬ (α = 1 ∧ β = 1) := by
   constructor
   · rintro hle ⟨rfl, rfl⟩
     norm_num at hle
   · intro hne
-    -- `(α − 1)² + (β − 1)² ≥ 1`, because `α ≥ 2` or `β ≥ 2`
+    -- `(α − 1)² + (β − 1)² ≥ 1`, because `α ≠ 1` or `β ≠ 1`
     have hsq : 1 ≤ ((α : ℤ) - 1) ^ 2 + ((β : ℤ) - 1) ^ 2 := by
-      rcases Nat.lt_or_ge 1 α with h1 | h1
-      · exact le_add_of_le_of_nonneg (one_le_pow₀ (by omega)) (sq_nonneg _)
-      · exact le_add_of_nonneg_of_le (sq_nonneg _) (one_le_pow₀ (by omega))
+      rcases eq_or_ne α 1 with rfl | h1
+      · have hβ : (β : ℤ) - 1 ≠ 0 := by omega
+        exact le_add_of_nonneg_of_le (sq_nonneg _)
+          ((one_le_sq_iff_one_le_abs _).mpr (Int.one_le_abs hβ))
+      · have hα : (α : ℤ) - 1 ≠ 0 := by omega
+        exact le_add_of_le_of_nonneg ((one_le_sq_iff_one_le_abs _).mpr (Int.one_le_abs hα))
+          (sq_nonneg _)
     -- `2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`
     have hD : (2 * α + 2 * β - 1 : ℤ) =
         ((α ^ 2 + β ^ 2 : ℕ) : ℤ) + 1 - ((α : ℤ) - 1) ^ 2 - ((β : ℤ) - 1) ^ 2 := by
@@ -381,7 +456,7 @@ theorem levelNumber_le_sq_add_sq_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0
     (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h2 : ω < 2) :
     (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α ^ 2 + β ^ 2 := by
   have hN := (levelNumber_le_of_lt_two α β hα hβ ω h2).2.2.1
-  have hD := (two_mul_add_two_mul_sub_one_le_sq_add_sq_iff α β hα hβ).mpr hne
+  have hD := (two_mul_add_two_mul_sub_one_le_sq_add_sq_iff α β).mpr hne
   exact_mod_cast hN.trans hD
 
 /-- **Section 7.1, preamble** ("For `α = β = 1` one has `N = 2⌊ω⌋ + 1` and `D = 2`, so

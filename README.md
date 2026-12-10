@@ -78,7 +78,7 @@ companion project:
 ## Lean 4 formalization
 
 The paper is formalized in `Lean/CutAndProject/CutAndProject/` across
-fourteen files, totaling ~9,300 lines with no `sorry`, `admit`, or
+fourteen files, totaling ~10,500 lines with no `sorry`, `admit`, or
 `axiom`. Three files (~4,620 lines) prove the period theorems:
 
 - `Basic.lean` (~2,862 lines) — both period theorems for the residue
@@ -89,7 +89,7 @@ fourteen files, totaling ~9,300 lines with no `sorry`, `admit`, or
   for positive irrational slope and window parameter $\omega > 0$,
   the projected gap sequence has no finite period.
 
-Eleven further files (~4,690 lines) cover the corollaries, remarks and
+Eleven further files (~5,800 lines) cover the corollaries, remarks and
 worked examples of the paper:
 
 - `Periods.lean`, `Window.lean`, `Levels.lean` — periods of sequences
@@ -97,9 +97,10 @@ worked examples of the paper:
   levels and for the lattice points whose level lies in an arbitrary
   interval.
 - `Shifted.lean` — Corollary 7.8 (shifted window).
-- `Corollaries.lean` — Proposition 4.7, Theorem 5.1 and Corollaries 6.2,
-  7.1–7.4 and 7.6 as statements about the period lengths, and the
-  account of the set convention in the preamble of Section 7.1.
+- `Corollaries.lean` — Proposition 4.7, Theorem 5.1, Corollaries 6.2,
+  7.1–7.4 and 7.6 and Remarks 7.5 and 7.7 as statements about the period
+  lengths, and the account of the set convention in the preamble of
+  Section 7.1.
 - `Farey.lean`, `GapValues.lean` — consecutive Farey fractions, and
   Corollary 7.11 (gap values and their frequencies) with Remark 7.12.
 - `Remarks.lean` — Remarks 3.2, 3.3, 5.4 and 7.9, and Section 2.5.
@@ -174,10 +175,10 @@ Section 7.1, `Shifted.lean` proves Corollary 7.8 (`main_theorem_shifted`,
 `Dichotomy.lean` proves the dichotomy of Remark 8.2.
 
 Every numbered statement of Sections 2 to 8 of the paper has a Lean
-counterpart, with three exceptions that remain outside the
+counterpart, with two exceptions that remain outside the
 formalization: the reports on the computational verification
-(Remarks 3.4 and 7.14, and Section 6.5), the qualitative Remark 7.7, and
-the comparisons with the literature in Remarks 7.12 and 8.2.
+(Remarks 3.4 and 7.14, and Section 6.5), and the comparisons with the
+literature in Remarks 7.12 and 8.2.
 
 ### Relation to Mathlib
 
@@ -209,7 +210,8 @@ semantics) largely overlaps with existing Mathlib:
 
 In short: the per-class counting is already in Mathlib (`CardIntervalMod`); what
 is specific here is the aggregate/unit-invariant packaging over `ZMod D`, kept
-local. Exact status to be confirmed on the Lean Zulip.
+local. This is the author's reading of Mathlib; it has not been confirmed by
+the Mathlib maintainers.
 
 ### Versions
 
@@ -254,7 +256,10 @@ a `Makefile` with targets `make all` / `make perf` / `make debug` /
 
 - `verify_paper.py` — checks both period theorems and the corollaries
   on the window parameter (Section 7.1 of the paper) against the
-  six-column CSVs in `tests/`. Pure stdlib, no dependencies.
+  six-column CSVs in `tests/`. No CSV row has $\omega = 0$; this
+  boundary case of Corollary 7.3 is checked by direct lattice
+  enumeration for all coprime $\alpha, \beta \le 12$. Pure stdlib, no
+  dependencies.
 - `verify_offsets_and_gaps.py` — checks the shifted-window formula
   (Corollary 7.8) and the gap values with their frequencies
   (Corollary 7.11) by direct lattice enumeration on 20,000

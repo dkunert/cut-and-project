@@ -24,6 +24,13 @@ emitted by aborted C-side runs).  The expected value from the theorem is
 also printed for any negative-sentinel row, so the user can patch the
 CSV if needed.
 
+No CSV row has omega = 0, the boundary case of Corollary 7.3 (Section 2.5:
+the accepted lattice points are the multiples of (beta, alpha), all gaps
+equal D, and the period length is 1).  It is checked separately, by direct
+enumeration of the lattice points of the strip, for all coprime pairs
+(alpha, beta) with alpha, beta <= 12; the same enumeration at omega = 1
+(Corollary 7.2, period alpha + beta + 1) serves as a control.
+
 The shifted-window formula (Corollary 7.8) and the gap values (Corollary
 7.11) are checked by verify_offsets_and_gaps.py, which needs no CSV input.
 
@@ -34,6 +41,7 @@ import csv
 import os
 import sys
 from fractions import Fraction
+from math import ceil, floor, gcd
 
 
 def verify_csv(path: str) -> dict:
@@ -156,6 +164,66 @@ def verify_csv(path: str) -> dict:
     }
 
 
+def strip_gaps(alpha: int, beta: int, omega: Fraction) -> list:
+    """Gaps between consecutive projected values p~ = beta*x + alpha*y of the
+    lattice points of the strip  (alpha/beta)(x - omega) <= y <= (alpha/beta)x + omega
+    (Section 2.1), by direct enumeration.  No formula of the paper is used."""
+    D = alpha * alpha + beta * beta
+    x_max = 7 * beta + 3
+    slope = Fraction(alpha, beta)
+    values = []
+    for x in range(-x_max, x_max + 1):
+        for y in range(ceil(slope * (x - omega)), floor(slope * x + omega) + 1):
+            values.append(beta * x + alpha * y)
+    # A point with |x| > x_max has |p~| >= (D*(x_max + 1) - alpha^2*omega)/beta - alpha*omega.
+    # The bound below is smaller than that (x_max in place of x_max + 1, and minus 1), so
+    # every lattice point of the strip with |p~| <= bound has been enumerated.
+    bound = floor(Fraction(D * x_max, beta) - slope * alpha * omega - alpha * omega) - 1
+    values = sorted(v for v in values if -bound <= v <= bound)
+    return [b - a for a, b in zip(values, values[1:])]
+
+
+def minimal_period(seq: list) -> int:
+    """Smallest L with seq[i] == seq[i + L] throughout the (finite) list."""
+    for L in range(1, len(seq)):
+        if all(seq[i] == seq[i + L] for i in range(len(seq) - L)):
+            return L
+    return len(seq)
+
+
+def verify_omega_zero(max_ab: int = 12) -> dict:
+    """The case omega = 0 (Section 2.5; boundary of Corollary 7.3), which no CSV
+    row covers, and omega = 1 (Corollary 7.2) as a control of the enumeration."""
+    print(f"\n{'=' * 70}")
+    print("Direct enumeration: omega = 0 (boundary of Corollary 7.3), omega = 1 (control)")
+    print(f"{'=' * 70}")
+    pairs = zero_failures = control_failures = 0
+    for alpha in range(1, max_ab + 1):
+        for beta in range(1, max_ab + 1):
+            if gcd(alpha, beta) != 1:
+                continue
+            pairs += 1
+            D = alpha * alpha + beta * beta
+            Lambda = alpha + beta + 1
+            # omega = 0: N = 1, all gaps equal D, period 1 < Lambda in both conventions
+            gaps = strip_gaps(alpha, beta, Fraction(0))
+            # (15, 17 or 19 lattice points have |p~| <= bound: 14, 16 or 18 gaps)
+            ok = len(gaps) >= 10 and set(gaps) == {D} and minimal_period(gaps) == 1 < Lambda
+            if not ok:
+                zero_failures += 1
+                print(f"  omega = 0 FAILURE: a={alpha} b={beta} gaps={gaps[:8]}")
+            # omega = 1: N = alpha + beta + 1 and D does not divide N, so the period is Lambda
+            gaps = strip_gaps(alpha, beta, Fraction(1))
+            ok = len(gaps) >= 3 * Lambda and minimal_period(gaps) == Lambda
+            if not ok:
+                control_failures += 1
+                print(f"  omega = 1 FAILURE: a={alpha} b={beta} period={minimal_period(gaps)}")
+    print(f"  Coprime pairs (alpha, beta <= {max_ab}): {pairs}")
+    print(f"  omega = 0: all gaps = D, period 1 < Lambda: {pairs - zero_failures}/{pairs}")
+    print(f"  omega = 1: period = alpha + beta + 1:      {pairs - control_failures}/{pairs}")
+    return {"pairs": pairs, "failures": zero_failures + control_failures}
+
+
 def main():
     here = os.path.dirname(os.path.abspath(__file__))
     tests_dir = os.path.normpath(os.path.join(here, "..", "..", "tests"))
@@ -181,6 +249,8 @@ def main():
         grand_fin += r["finiteness_violations"]
         grand_cor += r["corollary_failures"]
 
+    direct = verify_omega_zero()
+
     print()
     print("=" * 70)
     print(f"AGGREGATE OVER {len(paths)} FILE(S)")
@@ -191,8 +261,10 @@ def main():
     print(f"  Set negative sentinels:    {grand_neg}")
     print(f"  Finiteness violations:     {grand_fin}")
     print(f"  Corollary failures:        {grand_cor}")
+    print(f"  Direct-enumeration failures (omega = 0, 1): {direct['failures']}")
     print()
-    if grand_multi == 0 and grand_set == 0 and grand_neg == 0 and grand_fin == 0 and grand_cor == 0:
+    if (grand_multi == 0 and grand_set == 0 and grand_neg == 0 and grand_fin == 0
+            and grand_cor == 0 and direct["failures"] == 0):
         print("ALL CHECKS PASSED.")
         sys.exit(0)
     else:

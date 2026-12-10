@@ -9,7 +9,8 @@ The paper accompanies its theorems with remarks that interpret the quantities
 file states them in the notation of the paper: levels `r`, residues `c_r`,
 accepted lattice points.  The statements of the first part are about the strip
 of Section 2 and its levels; those of Remark `rem:offset` are about windows of
-levels and the numbers `N` and `N_t` of levels they contain.
+levels, the lattice points on them, and the numbers `N` and `N_t` of levels
+they contain.
 
 ## Remarks 3.2, 3.3 and 5.4, Section 2.5, Lemmas 4.3 and 4.4
 
@@ -46,6 +47,13 @@ enters, and which numbers of levels occur.
 * `gap_shifted_eq_of_levelCount_eq`, `set_gap_shifted_eq_of_levelCount_eq` --
   the same for the shifted windows of Section 7.2: if `N_t = N_{t'}`, the gap
   sequences of `C_t` and `C_{t'}` differ only by a shift of the index.
+* `ptilde_enumeration_levels_add`, `set_enumeration_levels_add` -- the first
+  sentence for the lattice points, in both conventions: the lattice points
+  with level in `[a + k, b + k]` have the enumeration of those with level in
+  `[a, b]` up to a translation by an integer `c ≡ c_k = m k` modulo `D` and a
+  shift of the index.  `ptilde_enumeration_shifted_of_levelCount_eq` and
+  `set_enumeration_shifted_of_levelCount_eq` say this for the shifted windows
+  with `N_t = N_{t'}`, where `k` is the difference of the first levels.
 * `levelCount_eq_or`, `exists_levelCount_eq_floor`,
   `exists_levelCount_eq_floor_add_one`, `exists_levelCount_eq_zero_iff` -- with
   `w = ω(α + β)`, the shifted window contains `⌊w⌋` or `⌊w⌋ + 1` levels, both
@@ -378,6 +386,102 @@ theorem set_gap_shifted_eq_of_levelCount_eq (α β : ℕ) (h : Nat.Coprime α β
   have h0 := hj i
   rw [add_right_comm i 1 j] at h1
   omega
+
+/-- **Remark `rem:offset`, first sentence, for the lattice points, multiset convention**
+("replacing the first level `r_0` by `r_0 + h` translates the projected multiset by an integer
+congruent to `m h` modulo `D`, which merely shifts the index of the gap sequence").  Let `S` be
+the set of lattice points with level in `[a, b]` and `S'` the set of those with level in
+`[a + k, b + k]`.  Then their nondecreasing enumerations have the same projected values up to
+a translation by an integer `c ≡ c_k (mod D)` and a shift `j` of the index.  Here `c_k = m k`
+is the residue of the level `k` (equation `eq:residue`; `c_r_eq_mRep_mul` in `GapValues.lean`
+states it with the representative `m`).  The enumerations exist for `a ≤ b`
+(`exists_levels_enumeration`). -/
+theorem ptilde_enumeration_levels_add (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (a b k : ℤ) (S S' : Set (ℤ × ℤ))
+    (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (hS' : ∀ z, z ∈ S' ↔ invariant α β z ∈ Finset.Icc (a + k) (b + k))
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i)))
+    (e' : ℤ ≃ {z : ℤ × ℤ // z ∈ S'}) (he' : Monotone (fun i => ptilde α β (e' i))) :
+    ∃ j c : ℤ, (c : ZMod (α ^ 2 + β ^ 2)) = c_r α β h k ∧
+      ∀ i : ℤ, ptilde α β (e' i) = ptilde α β (e (i + j)) + c := by
+  have hs := isWindowEnum_of_enumeration α β h a b S hS e he
+  have hs' := isWindowEnum_of_enumeration α β h (a + k) (b + k) S' hS' e' he'
+  -- both windows have `b + 1 − a` levels
+  have hlen : b + k + 1 - (a + k) = b + 1 - a := by ring
+  rw [hlen] at hs'
+  obtain ⟨j, c, hc, hj⟩ := hs.exists_shift_of_first_level hs'
+  -- the first levels differ by `k`
+  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, Int.cast_add, add_sub_cancel_left] at hc
+  exact ⟨j, c, hc, hj⟩
+
+/-- **Remark `rem:offset`, first sentence, for the lattice points, set convention.**  The
+statement of `ptilde_enumeration_levels_add` for the increasing enumerations of the projected
+sets.  The enumerations exist for `a ≤ b` (`exists_levels_set_enumeration`). -/
+theorem set_enumeration_levels_add (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (a b k : ℤ) (S S' : Set (ℤ × ℤ))
+    (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (hS' : ∀ z, z ∈ S' ↔ invariant α β z ∈ Finset.Icc (a + k) (b + k))
+    (s : ℤ → ℤ) (hs : StrictMono s) (hrange : Set.range s = ptilde α β '' S)
+    (s' : ℤ → ℤ) (hs' : StrictMono s') (hrange' : Set.range s' = ptilde α β '' S') :
+    ∃ j c : ℤ, (c : ZMod (α ^ 2 + β ^ 2)) = c_r α β h k ∧ ∀ i : ℤ, s' i = s (i + j) + c := by
+  have hw := isWindowSetEnum_of_range α β h a b S hS s hs hrange
+  have hw' := isWindowSetEnum_of_range α β h (a + k) (b + k) S' hS' s' hs' hrange'
+  have hlen : b + k + 1 - (a + k) = b + 1 - a := by ring
+  rw [hlen] at hw'
+  obtain ⟨j, c, hc, hj⟩ := hw.exists_shift_of_first_level hw'
+  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, Int.cast_add, add_sub_cancel_left] at hc
+  exact ⟨j, c, hc, hj⟩
+
+/-- **Remark `rem:offset`, first sentence, for the shifted windows of Section 7.2, multiset
+convention, with the translation.**  If two offsets `t` and `t'` give the same number of
+levels, the nondecreasing enumerations of `C_t` and `C_{t'}` have the same projected values up
+to a translation by an integer `c ≡ c_k (mod D)` and a shift `j` of the index, where
+`k = ⌈t' − ωβ⌉ − ⌈t − ωβ⌉` is the difference of the first levels and `c_k = m k`.
+`gap_shifted_eq_of_levelCount_eq` is the consequence for the gap sequences.  The enumerations
+exist for `N_t ≥ 1` (`exists_shifted_enumeration`). -/
+theorem ptilde_enumeration_shifted_of_levelCount_eq (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (ω t t' : ℝ)
+    (hN : levelCount α β ω t = levelCount α β ω t')
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t})
+    (he : Monotone (fun i => ptilde α β (e i)))
+    (e' : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t'})
+    (he' : Monotone (fun i => ptilde α β (e' i))) :
+    ∃ j c : ℤ, (c : ZMod (α ^ 2 + β ^ 2)) = c_r α β h (⌈t' - ω * β⌉ - ⌈t - ω * β⌉) ∧
+      ∀ i : ℤ, ptilde α β (e' i) = ptilde α β (e (i + j)) + c := by
+  -- both enumerations are enumerations of windows with `N_t = N_{t'}` levels
+  have hs := isWindowEnum_of_enumeration α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ _
+    (mem_acceptedPointsShifted_iff_levels α β ω t) e he
+  have hs' := isWindowEnum_of_enumeration α β h ⌈t' - ω * β⌉ ⌊t' + ω * α⌋ _
+    (mem_acceptedPointsShifted_iff_levels α β ω t') e' he'
+  rw [← levelCount_eq α β ω t] at hs
+  rw [← levelCount_eq α β ω t', ← hN] at hs'
+  obtain ⟨j, c, hc, hj⟩ := hs.exists_shift_of_first_level hs'
+  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ← Int.cast_sub] at hc
+  exact ⟨j, c, hc, hj⟩
+
+/-- **Remark `rem:offset`, first sentence, for the shifted windows of Section 7.2, set
+convention, with the translation.**  The statement of
+`ptilde_enumeration_shifted_of_levelCount_eq` for the increasing enumerations of the
+projected sets.  `set_gap_shifted_eq_of_levelCount_eq` is the consequence for the set-valued
+gap sequences.  The enumerations exist for `N_t ≥ 1` (`exists_shifted_set_enumeration`). -/
+theorem set_enumeration_shifted_of_levelCount_eq (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (ω t t' : ℝ)
+    (hN : levelCount α β ω t = levelCount α β ω t')
+    (s : ℤ → ℤ) (hs : StrictMono s)
+    (hrange : Set.range s = ptilde α β '' acceptedPointsShifted α β ω t)
+    (s' : ℤ → ℤ) (hs' : StrictMono s')
+    (hrange' : Set.range s' = ptilde α β '' acceptedPointsShifted α β ω t') :
+    ∃ j c : ℤ, (c : ZMod (α ^ 2 + β ^ 2)) = c_r α β h (⌈t' - ω * β⌉ - ⌈t - ω * β⌉) ∧
+      ∀ i : ℤ, s' i = s (i + j) + c := by
+  have hw := isWindowSetEnum_of_range α β h ⌈t - ω * β⌉ ⌊t + ω * α⌋ _
+    (mem_acceptedPointsShifted_iff_levels α β ω t) s hs hrange
+  have hw' := isWindowSetEnum_of_range α β h ⌈t' - ω * β⌉ ⌊t' + ω * α⌋ _
+    (mem_acceptedPointsShifted_iff_levels α β ω t') s' hs' hrange'
+  rw [← levelCount_eq α β ω t] at hw
+  rw [← levelCount_eq α β ω t', ← hN] at hw'
+  obtain ⟨j, c, hc, hj⟩ := hw.exists_shift_of_first_level hw'
+  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ← Int.cast_sub] at hc
+  exact ⟨j, c, hc, hj⟩
 
 /-! ### Remark `rem:offset`: the counts `N_t` of the shifted windows -/
 

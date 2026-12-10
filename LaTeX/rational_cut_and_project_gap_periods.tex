@@ -1410,10 +1410,15 @@ Since \(D \nmid N\), \(\lambda = N > \Lambda_{\alpha,\beta}\).
 \end{proof}
 
 \begin{remark}\label{rem:degenerate_small}
-In both corollaries above, the degenerate case \(D \mid N\) can produce
-small periods: \(\lambda = N/D\) may be much less than
-\(\Lambda_{\alpha,\beta}\).  This occurs when the window parameter is tuned so
-that the number of tracks is an exact multiple of \(D = \alpha^2+\beta^2\).
+The condition \(D \nmid N\) in Corollary~\ref{cor:large_omega} cannot be
+dropped either.  For the parameters \(\alpha = 2\), \(\beta = 1\),
+\(\omega = 3\) of Example~\ref{ex:degenerate}, one has \(N = 10 = 2D\).  Since
+\(D \mid N\), we get \(\lambda = N/D = 2\), which is less than
+\(\Lambda_{2,1} = 4\).  The case \(D \mid N\) excluded in
+Corollaries~\ref{cor:medium_omega} and~\ref{cor:large_omega} is the
+degenerate case of Theorem~\ref{thm:degenerate}, which gives
+\(\lambda = N/D\), in particular \(\lambda = 1\) for \(N = D\)
+(Remark~\ref{rem:boundary}).
 \end{remark}
 
 \subsection{Transversal offsets}\label{subsec:offsets}
@@ -1892,7 +1897,7 @@ the strip~\eqref{eq:points} and mention neither residues nor the residue
 model (see Section~\ref{subsec:lean_scope} for the precise scope).
 The irrational case (Proposition~\ref{prop:irrational}) is formalized
 in \texttt{Irrational.lean}.  With eleven further files for the
-corollaries, remarks and examples, the three files comprise about 9{,}300
+corollaries, remarks and examples, the formalization comprises about 10{,}500
 lines of verified code with no \texttt{sorry} axioms, available in
 the accompanying code repository~\cite{Kunert2026} under
 \texttt{Lean/CutAndProject/}.
@@ -2279,11 +2284,10 @@ corollaries of Section~\ref{subsec:omega_corollaries},
 \texttt{Dichotomy.lean} proves the dichotomy of
 Remark~\ref{rem:dichotomy}.  Every numbered statement of
 Sections~\ref{sec:setup} to~\ref{sec:irrational} has a Lean counterpart,
-with three exceptions that remain outside the formalization: the reports
+with two exceptions that remain outside the formalization: the reports
 on the computational verification (Remarks~\ref{rem:verification}
 and~\ref{rem:verification_offsets}, and
-Section~\ref{subsec:set_empirical}), the qualitative
-Remark~\ref{rem:degenerate_small}, and the comparisons with the literature
+Section~\ref{subsec:set_empirical}), and the comparisons with the literature
 in Remarks~\ref{rem:gapvalues} and~\ref{rem:dichotomy}.
 
 % =====================================================================
@@ -2532,6 +2536,8 @@ preprint platform aiXiv ran on this paper (aiXiv:2612.02560).
 The review of version~\texttt{v1.8} formulated that lemma as a fibrewise
 bijection between the strip and the residue model; Claude Fable~5.2 proved it in
 \texttt{Strip.lean} and derived both period theorems for the strip.
+Claude Fable~5.2 also formalized the corollaries, remarks and examples in the
+eleven further Lean files (Section~\ref{subsec:lean_scope}).
 The author has independently verified the mathematical content and accepts full
 responsibility for the results and any errors.
 

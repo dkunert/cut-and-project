@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 9,307 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 10,468 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,19 +10,19 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (4,686 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (5,847 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
 * `Periods.lean` (173 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
 * `Window.lean` (487 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
 * `Levels.lean` (232 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
 * `Shifted.lean` (189 lines) — Corollary 7.8 (shifted window).
-* `Corollaries.lean` (512 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them, and the account of the set convention in the preamble of Section 7.1.
+* `Corollaries.lean` (587 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1, Corollaries 6.2, 7.1–7.4 and 7.6 and Remarks 7.5 and 7.7 as statements about them, and the account of the set convention in the preamble of Section 7.1.
 * `Farey.lean` (188 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
-* `GapValues.lean` (925 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
-* `Remarks.lean` (794 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
+* `GapValues.lean` (1,664 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
+* `Remarks.lean` (898 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
 * `Euclidean.lean` (299 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
 * `Dichotomy.lean` (407 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration, together with the existence of these enumerations.
-* `Examples.lean` (480 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
+* `Examples.lean` (723 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -117,15 +117,17 @@ Section 7.2 of the paper moves the window of levels. For an offset `t : ℝ`, `a
 
 * `isMultisetPeriodOf_iff`, `isSetPeriodOf_iff` — Theorems 3.1 and 6.1 in this language: for the strip, `L` is the period length if and only if it is the value of the formula.
 * `prop_generic_period`, `thm_degenerate` — Proposition 4.7 (`D ∤ N`) and Theorem 5.1 (`D ∣ N`).
+* `multiset_period_eq_one_of_eq` — the boundary `N = D` of the degenerate case: `λ_multiset = N / D = 1` (Remark 5.4 and the last clause of Remark 7.7).
 * `cor_setlemultiset` — Corollary 6.2: `λ_set ∣ λ_multiset` and `λ_set ≤ λ_multiset`, with equality if and only if `N ≤ D`.
 * `cor_finite`, `cor_finite_set` — Corollary 7.1 in both conventions, together with the bound `λ ≤ N` from its proof.
 * `cor_omega1`, `cor_small_omega`, `cor_medium_omega`, `cor_large_omega` — Corollaries 7.2, 7.3, 7.4 and 7.6, which compare `λ_multiset` with `Λ`. `cor_medium_omega` assumes `1 ≤ ω` where the paper has `1 < ω < 2`.
-* `levelNumber_lt_of_lt_one` — the steps of the paper's proof of Corollary 7.3: for `ω < 1` one has `⌊ωα⌋ ≤ α − 1`, `⌊ωβ⌋ ≤ β − 1`, `N ≤ α + β − 1 < Λ` and `α + β − 1 < D`, hence `N < D`.
-* `cor_medium_omega_sharp` — Remark 7.5: for `(α, β, ω) = (2, 1, 3/2)` one has `D ∣ N` and `λ_multiset = 1`.
+* `levelNumber_lt_of_lt_one`, `cor_small_omega_eq` — the steps of the paper's proof of Corollary 7.3: for `ω < 1` one has `⌊ωα⌋ ≤ α − 1`, `⌊ωβ⌋ ≤ β − 1`, `N ≤ α + β − 1 < Λ` and `α + β − 1 < D`, hence `N < D` (`levelNumber_lt_of_lt_one`); for `0 ≤ ω < 1` it follows that `D ∤ N` and `λ_multiset = N < Λ` (`cor_small_omega_eq`).
+* `cor_medium_omega_sharp` — Remark 7.5: for `(α, β, ω) = (2, 1, 3/2)` one has `1 < ω < 2`, `N = D` and `λ_multiset = 1`, which is less than `Λ = 4`, so the condition `D ∤ N` cannot be dropped in Corollary 7.4.
+* `cor_large_omega_sharp` — Remark 7.7: for the parameters `(α, β, ω) = (2, 1, 3)` of Example 5.2 one has `ω ≥ 2`, `N = 2D` and `λ_multiset = 2`, which is less than `Λ = 4`, so the condition `D ∤ N` cannot be dropped in Corollary 7.6. The general clause of the remark is `thm_degenerate` (`λ = N / D` in the degenerate case) with `multiset_period_eq_one_of_eq` (`λ = 1` for `N = D`).
 * The preamble of Section 7.1, which says what these corollaries mean for `λ_set`:
   * `isSetPeriodOf_iff_isMultisetPeriodOf` — for `N ≤ D` a number is the set period length if and only if it is the multiset period length, so the statements hold verbatim for `λ_set` (Corollary 7.1 is `cor_finite_set`).
   * `set_period_eq_one_of_ge` — for `N ≥ D`, in particular for `N > D`, the set period length is `1 < Λ`, so none of the conclusions `λ = Λ`, `λ ≥ Λ`, `λ > Λ` of Corollaries 7.2, 7.4 and 7.6 holds for `λ_set`.
-  * `levelNumber_le_of_lt_two`, `two_mul_add_two_mul_sub_one_le_sq_add_sq_iff`, `levelNumber_le_sq_add_sq_of_lt_two`, `levelNumber_slope_one` — where the case `N > D` occurs. For `ω < 2` one has `⌊ωα⌋ ≤ 2α − 1`, `⌊ωβ⌋ ≤ 2β − 1` and `N ≤ 2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`; this bound is at most `D` if and only if `(α, β) ≠ (1, 1)` (`two_mul_add_two_mul_sub_one_le_sq_add_sq_iff`), hence `N ≤ D` unless `α = β = 1`. For `α = β = 1` one has `N = 2⌊ω⌋ + 1`, `D ∤ N`, and `N > D` exactly when `ω ≥ 1`.
+  * `levelNumber_le_of_lt_two`, `two_mul_add_two_mul_sub_one_le_sq_add_sq_iff`, `levelNumber_le_sq_add_sq_of_lt_two`, `levelNumber_slope_one` — where the case `N > D` occurs. For `ω < 2` one has `⌊ωα⌋ ≤ 2α − 1`, `⌊ωβ⌋ ≤ 2β − 1` and `N ≤ 2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`; this bound is at most `D` if and only if `(α, β) ≠ (1, 1)` (`two_mul_add_two_mul_sub_one_le_sq_add_sq_iff`, for all natural numbers `α`, `β`), hence `N ≤ D` unless `α = β = 1`. For `α = β = 1` one has `N = 2⌊ω⌋ + 1`, `D ∤ N`, and `N > D` exactly when `ω ≥ 1`.
   * `cor_small_omega_set` — Corollary 7.3 holds for `λ_set` without exception: `N < D` for all `ω < 1` (`levelNumber_lt_of_lt_one`).
   * `cor_omega1_set`, `cor_medium_omega_set_of_lt_two` — Corollaries 7.2 and 7.4 hold for `λ_set` if `(α, β) ≠ (1, 1)`; the second assumes `1 ≤ ω < 2`. `cor_omega1_set_fails` (`(α, β, ω) = (1, 1, 1)`) and `cor_medium_omega_set_fails` (`(1, 1, 3/2)`) show that both corollaries fail for `λ_set` if `α = β = 1`.
   * `cor_medium_omega_set` — Corollary 7.4 for `λ_set` in the case `N ≤ D`, for all `ω ≥ 1`: its hypothesis `N < D` says `N ≤ D` and `D ∤ N`.
@@ -146,26 +148,28 @@ The proof of Corollary 7.11 places `m / D` strictly between two consecutive term
 `GapValues.lean` proves Corollary 7.11 and the mathematical claims of Remark 7.12. As in `Window.lean`, the core statements are for an arbitrary window `(D, u, r0, N)`; the number `m` of the paper is the representative `(u : ZMod D).val` of the multiplier. `gapBlock s i N` is the multiset of the `N` consecutive gaps of `s` that start at the index `i`. For Farey neighbours `q = a/b` and `q' = a'/b'` of `m / D`, `fareyGamma` and `fareyGamma'` are `γ = bm − aD` and `γ' = a'D − b'm`, and `gapBlockLt` is the predicted block: `N − b` gaps `γ`, `N − b'` gaps `γ'` and `b + b' − N` gaps `γ + γ'`.
 
 * `window_gap_values_lt` — Corollary 7.11 (a) for an arbitrary window: for `N < D` every block of `N` consecutive gaps is `gapBlockLt`. It is stated for a set enumeration; below `D` levels the two conventions coincide. `exists_farey_of_unit` shows that the two Farey neighbours exist for `0 < N < D`, and `gapBlockLt_of_gamma_eq` is the last sentence of (a): if `γ = γ'`, there are `2N − b − b'` gaps `γ` and `b + b' − N` gaps `2γ`.
-* `window_gap_values_ge`, `window_set_gap_eq_one` — Corollary 7.11 (b) for an arbitrary window: for `N ≥ D` every block of `N` consecutive multiset gaps consists of `D` ones and `N − D` zeros, and every set-valued gap equals `1`.
-* `cor_gapvalues_lt_set`, `cor_gapvalues_lt_multiset`, `cor_gapvalues_ge_set`, `cor_gapvalues_ge_multiset` — Corollary 7.11 of the paper, parts (a) and (b) in both conventions, for the strip of Section 2. Here `m` is `mRep α β h`, the representative in `{0, …, D − 1}` of `−αβ⁻¹` modulo `D` (`mRep_mul_beta`, `mRep_eq_of_mul_beta`), so that `c_r ≡ m r` modulo `D` (`c_r_eq_mRep_mul`, equation (11) of the paper in terms of `m`), and `cor_gapvalues_exists_farey` shows that its Farey neighbours exist.
+* `window_gap_values_ge`, `window_set_gap_eq_one` — Corollary 7.11 (b) for an arbitrary window: for `N ≥ D` every block of `N` consecutive multiset gaps consists of `D` ones and `N − D` zeros, and every set-valued gap equals `1`. `window_ncard_Ico` is the step of the paper's proof: every half-open interval `[p, p + D)` contains exactly `N` entries of a multiset enumeration, counted with multiplicity.
+* `cor_gapvalues_lt_set`, `cor_gapvalues_lt_multiset`, `cor_gapvalues_ge_set`, `cor_gapvalues_ge_multiset` — Corollary 7.11 of the paper, parts (a) and (b) in both conventions, for the strip of Section 2. Here `m` is `mRep α β h`, the representative in `{0, …, D − 1}` of `−αβ⁻¹` modulo `D` (`mRep_mul_beta`, `mRep_eq_of_mul_beta`), so that `c_r ≡ m r` modulo `D` (`c_r_eq_mRep_mul`, equation (11) of the paper in terms of `m`), and `cor_gapvalues_exists_farey` shows that its Farey neighbours exist. `mRep_lt` and `mRep_pos` give `m ∈ {1, …, D − 1}` for `α, β ≥ 1`, as Section 7.3 states (`mRep_mem_Ioo` is this as one statement), and `mRep_coprime` gives `gcd(m, D) = 1`.
 * The same four statements for the lattice points with level in an arbitrary interval `[a, b]` (suffix `_levels`) and for the shifted window of Corollary 7.8 with `N_t` in place of `N` (suffix `_shifted`; last sentence of Remark 7.12).
-* `fareyGamma_sum`, `fareyGamma_m`, `fareyGamma_eq_iff`, `fareyGamma_eq_one_of_eq` — the arithmetic of Remark 7.12: `b'γ + bγ' = D`, `m = a'γ + aγ'`, and `γ = γ'` exactly when `D = b + b'`, in which case `γ = γ' = 1`.
-* `window_gap_range_lt`, `window_gap_range_ncard_le_three`, `window_gap_range_ncard_eq_three_iff` — Remark 7.12 for `N < D`: the gap values that occur are `γ` (if `b < N`), `γ'` (if `b' < N`) and `γ + γ'`; at most three distinct values occur; and three occur exactly when `b < N`, `b' < N` and `γ ≠ γ'`.
+* `fareyGamma_sum`, `fareyGamma_m`, `fareyGamma_dvd_gcd_of_eq`, `fareyGamma_eq_iff`, `fareyGamma_eq_one_of_eq` — the arithmetic of Remark 7.12: `b'γ + bγ' = D`, `m = a'γ + aγ'`, a common value of `γ` and `γ'` divides `gcd(m, D)`, and, if `gcd(m, D) = 1`, `γ = γ'` exactly when `D = b + b'`, in which case `γ = γ' = 1`. `rem_gapvalues_gamma_eq_iff` states the last two claims for the `m` of the paper (`mRep α β h`), for which `gcd(m, D) = 1` holds.
+* `window_gap_range_lt`, `window_gap_range_ncard_le_three`, `window_gap_range_three_values`, `window_gap_range_ncard_lt_three_iff`, `window_gap_range_ncard_eq_three_iff` — Remark 7.12: for `N < D` the gap values that occur are `γ` (if `b < N`), `γ'` (if `b' < N`) and `γ + γ'`; at most three distinct values occur; if three occur, they are `x`, `y` and `x + y` for two different positive integers, so the largest is the sum of the other two; for `N < D`, fewer than three occur exactly when a count `N − b` or `N − b'` vanishes or `γ = γ'`, and three occur exactly when `b < N`, `b' < N` and `γ ≠ γ'`. The bound by three and the statement on three values need no hypothesis on `N`: for `N ≥ D` at most two values occur, by Corollary 7.11 (b). `window_gap_range_ncard_le_three_multiset` and `window_gap_range_three_values_multiset` are these two statements for a multiset enumeration.
+* `rem_gapvalues_range_set`, `rem_gapvalues_ncard_le_three_set`, `rem_gapvalues_three_values_set`, `rem_gapvalues_ncard_lt_three_iff_set`, `rem_gapvalues_ncard_eq_three_iff_set`, and the same names with `multiset` in place of `set` — these five statements of Remark 7.12 for the strip of Section 2, in both conventions, with `m = mRep α β h`. The suffix `_levels` marks the versions for the lattice points with level in an arbitrary interval `[a, b]`, and the suffix `_shifted` those for the shifted window of Corollary 7.8 with `N_t` in place of `N`.
 
 The comparison with the literature in Remark 7.12 is prose and has no Lean counterpart; its sentence on Euclidean gap lengths is `euclidDist_orthProj` in `Euclidean.lean`.
 
 ## Scope: remarks of the paper (`Remarks.lean`)
 
-`Remarks.lean` states the remarks that interpret `N` and `D` and settle the boundary cases, in the notation of the paper (levels `r`, residues `c_r`, accepted lattice points). The statements for Remarks 3.2, 3.3 and 5.4, Section 2.5 and Lemmas 4.3 and 4.4 are about the strip of Section 2 and its levels; those for Remark 7.9 are about windows of levels and the numbers `N` and `N_t` of levels they contain.
+`Remarks.lean` states the remarks that interpret `N` and `D` and settle the boundary cases, in the notation of the paper (levels `r`, residues `c_r`, accepted lattice points). The statements for Remarks 3.2, 3.3 and 5.4, Section 2.5 and Lemmas 4.3 and 4.4 are about the strip of Section 2 and its levels; those for Remark 7.9 are about windows of levels, the lattice points on them, and the numbers `N` and `N_t` of levels they contain.
 
 * `card_levels`, `invariant_image_acceptedPoints` — Remark 3.2: `N` is the number of integers in `[−ωβ, ωα]`, and every one of these levels is the invariant of an accepted lattice point.
 * `ptilde_image_level` — Remark 3.3: the projected values on the level `r` form the arithmetic progression `{c_r + k D}` with common difference `D`. (The second half of the remark, `D = ‖(β, α)‖²`, is `euclidDist_direction_sq` in `Euclidean.lean`.)
 * `residue_distribution_levels`, `uniform_residue_distribution_levels` — Lemmas 4.3 and 4.4 as statements about the residues `c_r` of an interval `[a, b]` of levels, instead of the hit counter of `Basic.lean`.
 * `acceptedPoints_zero`, `gap_omega_zero`, `isMultisetPeriodOf_omega_zero` — Section 2.5 (the case `ω = 0`): the accepted lattice points are the multiples of `(β, α)`, all gaps equal `D`, and the period length is `1`.
-* `boundary_existsUnique`, `boundary_gap` — Remark 5.4 (the case `N = D`): every integer is a projected value with multiplicity `1`, and all gaps equal `1`. The other two clauses of the remark, `λ_multiset = 1` and the agreement of the two conventions at `N = D`, have no statement of their own here; they follow from `thm_degenerate` and `cor_setlemultiset` in `Corollaries.lean`.
+* `boundary_existsUnique`, `boundary_gap` — Remark 5.4 (the case `N = D`): every integer is a projected value with multiplicity `1`, and all gaps equal `1`. The other two clauses of the remark are in `Corollaries.lean`: `λ_multiset = 1` is `multiset_period_eq_one_of_eq`, and the agreement of the two conventions at `N = D` is the case `N = D` of `isSetPeriodOf_iff_isMultisetPeriodOf` and of `cor_setlemultiset`; `set_period_eq_one_of_ge` gives `λ_set = 1` there (Theorem 6.1, case `N ≥ D`).
 * Remark 7.9:
   * `count_hits_unit_shift` — replacing the first level `r0` by `r0 + k` translates the multiplicity function by `u · k`.
   * `IsWindowEnum.exists_shift_of_first_level`, `IsWindowSetEnum.exists_shift_of_first_level` — hence the enumerations of two windows with `N` levels and the first levels `r0` and `r0'` differ by a translation by an integer `c ≡ u (r0' − r0)` and a shift of the index, in both conventions. `gap_shifted_eq_of_levelCount_eq` and `set_gap_shifted_eq_of_levelCount_eq` say this for the shifted windows of Corollary 7.8: if `N_t = N_{t'}`, the gap sequences of `C_t` and `C_{t'}` differ only by a shift of the index.
+  * `ptilde_enumeration_levels_add`, `set_enumeration_levels_add` — the first sentence of the remark for the lattice points, in both conventions: the lattice points with level in `[a + k, b + k]` have the enumeration of those with level in `[a, b]` up to a translation by an integer `c ≡ c_k = m k` modulo `D` and a shift of the index. `ptilde_enumeration_shifted_of_levelCount_eq` and `set_enumeration_shifted_of_levelCount_eq` say this for the shifted windows of Corollary 7.8 with `N_t = N_{t'}`, where `k` is the difference of the first levels.
   * `levelCount_eq_or`, `exists_levelCount_eq_floor`, `exists_levelCount_eq_floor_add_one`, `exists_levelCount_eq_zero_iff` — with `w = ω(α + β)`, the shifted window contains `⌊w⌋` or `⌊w⌋ + 1` levels, both numbers occur as `t` varies, and the window is empty for some `t` exactly when `w < 1`.
   * `levelNumber_range` — the count `N` of the unshifted window takes every positive integer value except the multiples of `α + β`.
   * `exists_levelCount_eq_of_add_dvd` — the shifted windows realize counts that the unshifted window never attains: every positive multiple of `α + β` is a count `N_t` and not a count `N`.
@@ -199,20 +203,19 @@ Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) 
 
 `Examples.lean` evaluates the definitions of the other files on the numbers that the paper prints, so each statement also checks that a Lean definition is the object of the paper.
 
-* Example 5.2, `(α, β, ω) = (2, 1, 3)`: `example_degenerate_levelNumber` (`N = 10`, and `D = 5` divides `N`), `example_degenerate` (`λ_multiset = 2`), `example_degenerate_gaps` (the gap sequence is `0, 1, 0, 1, …`).
-* Example 5.3, `(3, 2, 5)`: `example_degenerate2_levelNumber` (`N = 26`, and `D = 13` divides `N`), `example_degenerate2` (`λ_multiset = 2`).
-* Example 6.3, `(2, 3, 2)`: `example_set_lt_levelNumber` (`N = 11 < 13 = D`), `example_set_lt` (both period lengths are `11`).
-* Example 6.4, `(2, 1, 3/2)`: `example_set_eq_levelNumber` (`N = 5 = D`), `example_set_eq` (both period lengths are `1`).
-* Example 6.5, `(3, 4, 4)`: `example_set_gt_levelNumber` (`N = 29 > 25 = D` and `D ∤ N`), `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
-* Example 7.10, `(2, 1, 3/2)` with `t = −1/4`: `example_offset_levels` (the window contains the levels `−1, …, 3` for `t = 0` and `−1, 0, 1, 2` for `t = −1/4`), `example_offset_levelCount` (`N_0 = 5`, `N_t = 4`), `example_offset_m` (`m = 3`), `example_offset_residues` (`2, 0, 3, 1`), `example_offset_values` (the projected values are the integers not congruent to `4` modulo `5`), `example_offset_periods` (both period lengths are `4`), `example_offset_gaps` (every block of four gaps is `{1, 1, 1, 2}`).
-* Example 7.13, `(2, 3, 1)`: `example_gapvalues_levelNumber` (`N = 6 < 13 = D`), `example_gapvalues_m` (`m = 8`), `example_gapvalues_farey` (`3/5` and `2/3` are consecutive in the Farey sequence of order `6`), `example_gapvalues_between` (`3/5 < m/D = 8/13 < 2/3`), `example_gapvalues_gammas` (`γ = 1`, `γ' = 2`), `example_gapvalues_block` (one gap `1`, three gaps `2`, two gaps `3`), `example_gapvalues_residues` (`2, 10, 5, 0, 8, 3`), `example_gapvalues_order` (the sorted values `0, 2, 3, 5, 8, 10, 13`).
+* Example 5.2, `(α, β, ω) = (2, 1, 3)`: `example_degenerate_levelNumber` (`⌊ωα⌋ = 6`, `⌊ωβ⌋ = 3`, `N = 10`, `D = 5`, `D ∣ N` and `N / D = 2`), `example_degenerate` (`λ_multiset = 2`), `example_degenerate_gaps` (the gap sequence is `0, 1, 0, 1, …`).
+* Example 5.3, `(3, 2, 5)`: `example_degenerate2_levelNumber` (`⌊ωα⌋ = 15`, `⌊ωβ⌋ = 10`, `N = 26`, `D = 13`, `D ∣ N` and `N / D = 2`), `example_degenerate2` (`λ_multiset = 2`).
+* Example 6.3, `(2, 3, 2)`: `example_set_lt_levelNumber` (`⌊ωα⌋ = 4`, `⌊ωβ⌋ = 6`, `N = 11 < 13 = D`), `example_set_lt` (both period lengths are `11`).
+* Example 6.4, `(2, 1, 3/2)`: `example_set_eq_levelNumber` (`N = 5`, `D = 5`, hence `N = D` and `N / D = 1`), `example_set_eq` (both period lengths are `1`).
+* Example 6.5, `(3, 4, 4)`: `example_set_gt_levelNumber` (`⌊ωα⌋ = 12`, `⌊ωβ⌋ = 16`, `N = 29`, `D = 25`, `N = 1 · D + 4`, hence `N > D` and `D ∤ N`), `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_levels` (the strip consists of the lattice points with level `−16, …, 12`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_counts` (so four classes are hit twice and `21` once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_stabilizer` (this cyclic interval has no translational symmetry except the identity), `example_set_gt_window_count` (every window `[p, p + 25)` of the `p̃`-axis contains `29` projected entries, counted with multiplicity), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_block_sum` (the gaps of a block sum to `25`), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
+* Example 7.10, `(2, 1, 3/2)` with `t = −1/4`: `example_offset_window` (the window is `[−3/2, 3]` for `t = 0` and `[−7/4, 11/4]` for `t = −1/4`, and the integers in it are `−1, …, 3` and `−1, 0, 1, 2`), `example_offset_levels` (a lattice point lies in the strip, or in the shifted strip, if and only if its level is one of these), `example_offset_levelCount` (`N_0 = 5`, `N_t = 4`), `example_offset_m` (`m = 3`; `D = 5` is in `example_set_eq_levelNumber`, which has the same `(α, β, ω)`), `example_offset_residues` (`2, 0, 3, 1`), `example_offset_values` (the projected values are the integers not congruent to `4` modulo `5`), `example_offset_periods` (both period lengths are `4`), `example_offset_block` and `example_offset_block_multiset` (in either convention every block of four gaps is `{1, 1, 1, 2}`), `example_offset_gaps` and `example_offset_gaps_multiset` (in either convention the gap sequence is `…, 1, 1, 1, 2, 1, 1, 1, 2, …`: up to a shift `k` of the index, the gap after position `i` is `2` if `4 ∣ i + k` and `1` otherwise).
+* Example 7.13, `(2, 3, 1)`: `example_gapvalues_levelNumber` (`N = 6`, `D = 13`, `N < D`), `example_gapvalues_m` (`m = 8`), `example_gapvalues_farey` (`3/5` and `2/3` are consecutive in the Farey sequence of order `6`), `example_gapvalues_between` (`3/5 < m/D = 8/13 < 2/3`), `example_gapvalues_gammas` (`γ = 1`, `γ' = 2`), `example_gapvalues_levels` (the strip consists of the lattice points with level `−3, …, 2`), `example_gapvalues_block` and `example_gapvalues_block_multiset` (in either convention every block of six gaps has one gap `1`, three gaps `2` and two gaps `3`), `example_gapvalues_residues` (`2, 10, 5, 0, 8, 3`), `example_gapvalues_order` (after a value `p` that is a multiple of `13` the next six values are `p + 2`, `p + 3`, `p + 5`, `p + 8`, `p + 10`, `p + 13`), `example_gapvalues_order_zero` (the value `0` occurs, so the sorted values `0, 2, 3, 5, 8, 10, 13` do), `example_gapvalues_gaps` (after a multiple of `13` the next six gaps are `2, 1, 2, 3, 2, 3`), `example_gapvalues_order_zero_multiset` and `example_gapvalues_gaps_multiset` (the last two statements for a multiset enumeration).
 
 ## Outside the formalisation
 
-Every numbered statement of Sections 2 to 8 of the paper has a Lean counterpart, with three exceptions:
+Every numbered statement of Sections 2 to 8 of the paper has a Lean counterpart, with two exceptions:
 
 * the reports on the computational verification, namely Remark 3.4 and the last subsection of Section 6 (both period formulas checked against the CSV datasets in `../../tests/`, one of which was generated by an independent Python implementation) and Remark 7.14 (Corollaries 7.8 and 7.11 checked by the script `../../src/python/verify_offsets_and_gaps.py`);
-* Remark 7.7, a qualitative comment on Corollaries 7.4 and 7.6 ("small periods", "much less") without a precise statement of its own; Theorem 5.1 (`thm_degenerate`) is the fact behind it;
 * the comparisons with the literature: in Remark 7.12 the identification with the three-distance theorem and the references for the description through Farey neighbours, and in Remark 8.2 the last sentence, which points to Section 10.
 
 Also not formalised: the figures, and the prose of the paper (introduction, related literature, discussion).
@@ -252,13 +255,13 @@ Lean/CutAndProject/
 │   ├── Window.lean              # period theorems for arbitrary windows (487 lines)
 │   ├── Levels.lean              # period theorems for level intervals (232 lines)
 │   ├── Shifted.lean             # shifted window, Corollary 7.8 (189 lines)
-│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (512 lines)
+│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (587 lines)
 │   ├── Farey.lean               # consecutive Farey fractions (188 lines)
-│   ├── GapValues.lean           # gap values, Corollary 7.11 (925 lines)
-│   ├── Remarks.lean             # remarks of the paper (794 lines)
+│   ├── GapValues.lean           # gap values, Corollary 7.11 (1,664 lines)
+│   ├── Remarks.lean             # remarks of the paper (898 lines)
 │   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (299 lines)
 │   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (407 lines)
-│   └── Examples.lean            # worked examples (480 lines)
+│   └── Examples.lean            # worked examples (723 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version
