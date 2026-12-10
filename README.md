@@ -78,7 +78,7 @@ companion project:
 ## Lean 4 formalization
 
 The paper is formalized in `Lean/CutAndProject/CutAndProject/` across
-fourteen files, totaling ~10,500 lines with no `sorry`, `admit`, or
+fourteen files, totaling ~11,400 lines with no `sorry`, `admit`, or
 `axiom`. Three files (~4,620 lines) prove the period theorems:
 
 - `Basic.lean` (~2,862 lines) — both period theorems for the residue
@@ -89,7 +89,7 @@ fourteen files, totaling ~10,500 lines with no `sorry`, `admit`, or
   for positive irrational slope and window parameter $\omega > 0$,
   the projected gap sequence has no finite period.
 
-Eleven further files (~5,800 lines) cover the corollaries, remarks and
+Eleven further files (~6,800 lines) cover the corollaries, remarks and
 worked examples of the paper:
 
 - `Periods.lean`, `Window.lean`, `Levels.lean` — periods of sequences
@@ -103,11 +103,16 @@ worked examples of the paper:
   Section 7.1.
 - `Farey.lean`, `GapValues.lean` — consecutive Farey fractions, and
   Corollary 7.11 (gap values and their frequencies) with Remark 7.12.
-- `Remarks.lean` — Remarks 3.2, 3.3, 5.4 and 7.9, and Section 2.5.
+- `Remarks.lean` — Remarks 3.2, 3.3, 5.4 and 7.9, statements of
+  Sections 2.3–2.5, 4.1, 4.2 and 6.1, Corollary 4.2 and Lemmas 4.3 and
+  4.4 in the notation of the paper, and the multiplicities in the
+  proofs of Theorems 5.1 and 6.1.
 - `Euclidean.lean` — the orthogonal projection, and both period
   theorems for the Euclidean gap sequence.
-- `Dichotomy.lean` — Remark 8.2 (period dichotomy).
-- `Examples.lean` — the worked examples.
+- `Dichotomy.lean` — Remark 8.2 (period dichotomy), and the steps of
+  the proof of Proposition 8.1.
+- `Examples.lean` — the worked examples, and the parameter sets of the
+  figures.
 
 [`Lean/CutAndProject/README.md`](Lean/CutAndProject/README.md) describes
 every file and names its declarations next to the results of the paper.

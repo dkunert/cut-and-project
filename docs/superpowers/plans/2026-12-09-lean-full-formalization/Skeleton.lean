@@ -41,6 +41,12 @@ lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ I
 lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
     HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
 
+/-- Proof of Lemma `lem:minperiod_divides_periods`: the integers `k` for which the index shift
+by `k` fixes the sequence form a subgroup of `ℤ`.  Every period `L` of the sequence is such a
+`k`, by the definition of `IsPeriodOf`. -/
+theorem exists_addSubgroup_shift_fixes {γ : Type*} (f : ℤ → γ) :
+    ∃ H : AddSubgroup ℤ, ∀ k : ℤ, k ∈ H ↔ ∀ i : ℤ, f (i + k) = f i := sorry
+
 /-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
 divides every period.  The values of the sequence may lie in an arbitrary type. -/
 theorem hasPeriodLengthOf_dvd_of_isPeriodOf {γ : Type*} {f : ℤ → γ} {L M : ℕ}
@@ -63,6 +69,12 @@ lemma hasPeriodLengthOf_comp_injective {γ δ : Type*} {g : γ → δ} (hg : Fun
 lemma exists_shift_eq_ediv {s : ℤ → ℤ} (hs : Monotone s) {q : ℕ} (hq : 0 < q)
     (hfin : ∀ p, {i | s i = p}.Finite) (hcard : ∀ p, {i | s i = p}.ncard = q) :
     ∃ k : ℤ, ∀ i, s i = (i + k) / (q : ℤ) := sorry
+
+/-- The gap sequence of the sequence that lists each integer `q` times is `0, …, 0, 1` with
+`q − 1` zeros (the displayed gap pattern in the proof of Theorem `thm:degenerate`, where
+`q = N / D`): the gap after the index `i` is `1` if `q` divides `i + 1`, and `0` otherwise. -/
+lemma gap_ediv_eq_ite (q : ℕ) (hq : 0 < q) (i : ℤ) :
+    (i + 1) / (q : ℤ) - i / (q : ℤ) = if (q : ℤ) ∣ i + 1 then 1 else 0 := sorry
 
 /-- The gap sequence `0, …, 0, 1` (with `q − 1` zeros) has minimal period `q`. -/
 lemma hasPeriodLength_gap_ediv (q : ℕ) (hq : 0 < q) :
@@ -102,6 +114,24 @@ def windowV (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℕ) : ℕ :
 def windowSeq (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) : ℤ → ℤ :=
   blockSeq N D (windowV D u r0 N)
 
+/-- The residue list has one entry for every level of the window. -/
+lemma residueList_length (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) :
+    (residueList D u r0 N).length = N := sorry
+
+/-- The values of one block lie below `D`. -/
+lemma windowV_lt (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℕ) (hk : k < N) :
+    windowV D u r0 N k < D := sorry
+
+/-- The values of one block are nondecreasing: `v_0 ≤ … ≤ v_{N−1}`. -/
+lemma windowV_le_windowV (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k k' : ℕ)
+    (hkk' : k ≤ k') (hk' : k' < N) : windowV D u r0 N k ≤ windowV D u r0 N k' := sorry
+
+/-- The model sequence in the notation of the paper: `p̃_s^{(kN + j)} = kD + v_j` for
+`0 ≤ j < N`. -/
+lemma windowSeq_mul_add (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℤ) (j : ℕ)
+    (hj : j < N) :
+    windowSeq D u r0 N (k * (N : ℤ) + (j : ℤ)) = k * (D : ℤ) + (windowV D u r0 N j : ℤ) := sorry
+
 /-- The model sequence is an enumeration of the window. -/
 theorem isWindowEnum_windowSeq (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (hN : 0 < N) :
     IsWindowEnum D u r0 N (windowSeq D u r0 N) := sorry
@@ -114,9 +144,21 @@ lemma IsWindowEnum.N_pos {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s :
 lemma IsWindowSetEnum.N_pos {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowSetEnum D u r0 N s) : 0 < N := sorry
 
+/-- Proof of Proposition `prop:generic_period`: after a translation of the index, every
+enumeration of the window is the model sequence `p̃_s^{(kN + j)} = kD + v_j`
+(`windowSeq_mul_add`). -/
+theorem IsWindowEnum.exists_shift_eq_windowSeq {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) :
+    ∃ c : ℤ, ∀ i, s i = windowSeq D u r0 N (i + c) := sorry
+
 /-- `p̃_s^{(i+N)} = p̃_s^{(i)} + D` (proof of Proposition `prop:generic_period`). -/
 theorem IsWindowEnum.add_N {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowEnum D u r0 N s) (i : ℤ) : s (i + N) = s i + D := sorry
+
+/-- Proof of Proposition `prop:generic_period`: `N` is a period of the gap sequence of every
+enumeration of the window, whether `D` divides `N` or not. -/
+theorem IsWindowEnum.isPeriod_gap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) : IsPeriod (fun i => s (i + 1) - s i) N := sorry
 
 /-- A type whose fibres over `ℤ` are finite and have the cardinalities of the fibres of the
 sequence `t` can be enumerated along `t` (Section 2.4: "it therefore admits a nondecreasing
@@ -128,6 +170,18 @@ theorem exists_equiv_of_fibre_ncard {X : Type*} (f : X → ℤ) (t : ℤ → ℤ
 -- @end window_model
 
 -- @begin window_period
+/-- Proof of Lemma `lem:cyclic_interval_stabilizer`: for `0 < s < D`, the left end `x₀` of the
+cyclic interval `H = {x₀, x₀ + 1, …, x₀ + s − 1}` lies in `H`, and its predecessor `x₀ − 1`
+does not. -/
+lemma cyclic_interval_left_end (D s : ℕ) [NeZero D] (x0 : ZMod D) (h_s_pos : 0 < s)
+    (h_s_lt : s < D) : x0 ∈ cyclic_interval D s x0 ∧ x0 - 1 ∉ cyclic_interval D s x0 := sorry
+
+/-- Proof of Lemma `lem:cyclic_interval_stabilizer`: an element of the cyclic interval `H`
+whose predecessor is not in `H` is the left end `x₀`.  With `cyclic_interval_left_end`: for
+`0 < s < D`, the left end is the only element of `H` whose predecessor is not in `H`. -/
+lemma eq_left_end_of_pred_not_mem (D s : ℕ) [NeZero D] (x0 y : ZMod D)
+    (hy : y ∈ cyclic_interval D s x0) (hy' : y - 1 ∉ cyclic_interval D s x0) : y = x0 := sorry
+
 /-- If `D ∤ N`, the multiplicity function is invariant under no nonzero translation
 (heavy set = cyclic interval, Lemma `lem:cyclic_interval_stabilizer`). -/
 lemma eq_zero_of_count_hits_unit_invariant (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ)
@@ -148,6 +202,14 @@ theorem IsWindowEnum.sigma_of_period {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N
 theorem IsWindowEnum.exists_shift_eq_ediv {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
     {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (hdvd : D ∣ N) :
     ∃ k : ℤ, ∀ i, s i = (i + k) / ((N / D : ℕ) : ℤ) := sorry
+
+/-- Proof of Theorem `thm:degenerate`: if `D ∣ N`, the gap sequence of every enumeration of
+the window is `0, …, 0, 1` with `N / D − 1` zeros, repeated: after a translation of the index
+by some `c`, the gap after the index `i` is `1` if `N / D` divides `i + c + 1`, and `0`
+otherwise. -/
+theorem IsWindowEnum.exists_shift_gap_eq_ite {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (hdvd : D ∣ N) :
+    ∃ c : ℤ, ∀ i, s (i + 1) - s i = if ((N / D : ℕ) : ℤ) ∣ i + c + 1 then 1 else 0 := sorry
 
 /-- **Multiset period theorem for an arbitrary window of levels.**  For every modulus `D`,
 every unit `u`, every first level `r0` and every number `N ≥ 1` of levels, the gap sequence
@@ -264,6 +326,33 @@ theorem ptilde_enumeration_eq_ediv (α β : ℕ) (h : Nat.Coprime α β) (a b : 
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
     ∃ k : ℤ, ∀ i, ptilde α β (e i) =
       (i + k) / (((b + 1 - a).toNat / (α ^ 2 + β ^ 2) : ℕ) : ℤ) := sorry
+
+/-- Proof of Theorem `thm:degenerate`: if `D ∣ N`, the gap sequence is `0, …, 0, 1` with
+`N / D − 1` zeros, repeated: after a translation of the index by some `c`, the gap after the
+index `i` is `1` if `N / D` divides `i + c + 1`, and `0` otherwise. -/
+theorem ptilde_enumeration_gap_of_dvd (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (hdvd : (α ^ 2 + β ^ 2) ∣ (b + 1 - a).toNat)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
+    ∃ c : ℤ, ∀ i, ptilde α β (e (i + 1)) - ptilde α β (e i) =
+      if (((b + 1 - a).toNat / (α ^ 2 + β ^ 2) : ℕ) : ℤ) ∣ i + c + 1 then 1 else 0 := sorry
+
+/-- Proof of Proposition `prop:generic_period`: after a translation of the index, the
+enumerated projected values are the model sequence `p̃_s^{(kN + j)} = kD + v_j` of the window
+(`windowSeq_mul_add`). -/
+theorem ptilde_enumeration_eq_windowSeq (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
+    ∃ c : ℤ, ∀ i, ptilde α β (e i) = windowSeq (α ^ 2 + β ^ 2) (multiplier α β h)
+      (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat (i + c) := sorry
+
+/-- Proof of Proposition `prop:generic_period`: `N = b + 1 − a` is a period of the gap
+sequence, whether `D` divides `N` or not. -/
+theorem isPeriod_gap_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
+    IsPeriod (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) (b + 1 - a).toNat := sorry
 
 /-- The strip of Section 2 is the set of lattice points with level in `[−⌊ωβ⌋, ⌊ωα⌋]`
 (equation `eq:r_range`). -/
@@ -414,6 +503,13 @@ theorem cor_setlemultiset (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (
     (Lm Ls : ℕ) (hm : IsMultisetPeriodOf α β (acceptedPoints α β ω) Lm)
     (hs : IsSetPeriodOf α β (acceptedPoints α β ω) Ls) :
     Ls ∣ Lm ∧ Ls ≤ Lm ∧ (Ls = Lm ↔ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α ^ 2 + β ^ 2) := sorry
+
+/-- **Proof of Corollary `cor:setlemultiset`** ("In every case
+`λ_set ∈ {1, λ_multiset}`").  For `ω ≥ 0`, the set period length of the strip is `1` or the
+multiset period length. -/
+theorem set_period_eq_one_or_eq_multiset (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (h_ω : 0 ≤ ω) (Lm Ls : ℕ) (hm : IsMultisetPeriodOf α β (acceptedPoints α β ω) Lm)
+    (hs : IsSetPeriodOf α β (acceptedPoints α β ω) Ls) : Ls = 1 ∨ Ls = Lm := sorry
 
 /-- **Corollary `cor:finite`.**  The multiset period length is finite, and at most `N`. -/
 theorem cor_finite (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h_ω : 0 ≤ ω) :
@@ -700,6 +796,11 @@ theorem exists_farey_of_unit {D : ℕ} [NeZero D] (u : (ZMod D)ˣ) {N : ℕ} (hN
     (hND : N < D) :
     ∃ q q' : ℚ, FareyConsecutive N q q' ∧ q < ((u : ZMod D).val : ℚ) / D ∧
       ((u : ZMod D).val : ℚ) / D < q' := sorry
+
+/-- The `N` gaps of a block sum to `s (i + N) − s i = D`: the sum telescopes, and
+`s (i + N) = s i + D` for every number `N` of levels (`IsWindowEnum.add_N`). -/
+lemma sum_gapBlock {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+    (hs : IsWindowEnum D u r0 N s) (i : ℤ) : (gapBlock s i N).sum = D := sorry
 
 /-- **Corollary `cor:gapvalues` (b), multiset convention, for an arbitrary window.**  If
 `N ≥ D`, every block of `N` consecutive gaps consists of `D` ones and `N − D` zeros. -/
@@ -1377,6 +1478,25 @@ theorem ptilde_image_level (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2
     ptilde α β '' {z | invariant α β z = r} =
       {p : ℤ | ∃ k : ℤ, p = ((c_r α β h r).val : ℤ) + k * ((α ^ 2 + β ^ 2 : ℕ) : ℤ)} := sorry
 
+/-- **Equation `eq:residue`.**  The integrality condition on `x` in equation `eq:solution`
+is the congruence `p̃ ≡ c_r (mod D)`: for integers `p` and `r`, `D` divides `βp + αr` if and
+only if the residue of `p` modulo `D` is `c_r`. -/
+theorem dvd_iff_intCast_eq_c_r (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (p r : ℤ) :
+    ((α ^ 2 + β ^ 2 : ℕ) : ℤ) ∣ β * p + α * r ↔ (p : ZMod (α ^ 2 + β ^ 2)) = c_r α β h r := sorry
+
+/-- **Section 4.1.**  The invariant `r = αx − βy` is constant along each track: the step
+`(β, α)` does not change it, `α (x + β) − β (y + α) = αx − βy`. -/
+lemma invariant_add_direction (α β : ℕ) (z : ℤ × ℤ) :
+    invariant α β (z.1 + β, z.2 + α) = invariant α β z := sorry
+
+/-- **Corollary `cor:inverse` in the notation of the paper.**  The residue `c_r` depends only
+on the class of `r` modulo `D`, and on these classes the map `r ↦ c_r` is the bijection
+`residue_bijection` of `ℤ/Dℤ` (`Basic.lean`). -/
+theorem c_r_eq_residue_bijection (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (r : ℤ) :
+    c_r α β h r = residue_bijection α β h (r : ZMod (α ^ 2 + β ^ 2)) := sorry
+
 /-- **Lemma `lem:nonuniform` in the notation of the paper**, for an interval `[a, b]` of
 levels: with `N = qD + s`, exactly `s` residue classes are hit `q + 1` times by
 `r ↦ c_r` and `D − s` classes are hit `q` times. -/
@@ -1391,6 +1511,21 @@ theorem residue_distribution_levels (α β : ℕ) (h : Nat.Coprime α β) [NeZer
           (b + 1 - a).toNat / (α ^ 2 + β ^ 2))).card =
       (α ^ 2 + β ^ 2) - (b + 1 - a).toNat % (α ^ 2 + β ^ 2) := sorry
 
+/-- **Lemma `lem:nonuniform` in the notation of the paper, the case `D ∤ N`**, for an
+interval `[a, b]` of `N` levels: with `N = qD + s` we have `0 < s < D`, some residue class is
+hit `q + 1` times by `r ↦ c_r` and some class is hit `q` times.  So the residues are not
+uniformly distributed; `residue_distribution_levels` counts the classes of both kinds. -/
+theorem non_uniform_residue_distribution_levels (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ) (hnd : ¬ (α ^ 2 + β ^ 2) ∣ (b + 1 - a).toNat) :
+    0 < (b + 1 - a).toNat % (α ^ 2 + β ^ 2) ∧
+    (b + 1 - a).toNat % (α ^ 2 + β ^ 2) < α ^ 2 + β ^ 2 ∧
+    (∃ c : ZMod (α ^ 2 + β ^ 2),
+      ((Finset.Icc a b).filter (fun r => c_r α β h r = c)).card =
+        (b + 1 - a).toNat / (α ^ 2 + β ^ 2) + 1) ∧
+    (∃ c : ZMod (α ^ 2 + β ^ 2),
+      ((Finset.Icc a b).filter (fun r => c_r α β h r = c)).card =
+        (b + 1 - a).toNat / (α ^ 2 + β ^ 2)) := sorry
+
 /-- **Lemma `lem:uniform` in the notation of the paper.** -/
 theorem uniform_residue_distribution_levels (α β : ℕ) (h : Nat.Coprime α β)
     [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ)
@@ -1403,6 +1538,10 @@ direction vector `(β, α)`. -/
 theorem acceptedPoints_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) :
     acceptedPoints α β 0 = {z : ℤ × ℤ | ∃ k : ℤ, z = (k * (β : ℤ), k * (α : ℤ))} := sorry
 
+/-- **Section 2.5.**  `p̃ (k (β, α)) = k (α² + β²)`. -/
+lemma ptilde_mul_direction (α β : ℕ) (k : ℤ) :
+    ptilde α β (k * (β : ℤ), k * (α : ℤ)) = k * ((α ^ 2 + β ^ 2 : ℕ) : ℤ) := sorry
+
 /-- Section 2.5: for `ω = 0` all gaps equal `D`. -/
 theorem gap_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints α β 0})
@@ -1412,6 +1551,77 @@ theorem gap_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
 /-- Section 2.5: for `ω = 0` the period length is `1`. -/
 theorem isMultisetPeriodOf_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) :
     IsMultisetPeriodOf α β (acceptedPoints α β 0) 1 := sorry
+
+/-- **Section 2.5.**  `D = α² + β² ≥ 2` for positive `α` and `β`. -/
+lemma two_le_sq_add_sq (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) : 2 ≤ α ^ 2 + β ^ 2 := sorry
+
+/-- **Section 2.5.**  For `ω = 0`: `N = 0 + 0 + 1 = 1` and `D = α² + β² ≥ 2`, so `D ∤ N`,
+and the right-hand side of formula `eq:formula` is `N = 1`. -/
+theorem levelNumber_omega_zero (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+    (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat = 1 ∧ 2 ≤ α ^ 2 + β ^ 2 ∧
+      ¬ (α ^ 2 + β ^ 2) ∣ (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat ∧
+      multisetPeriod α β 0 = 1 := sorry
+
+/-- **Sections 2.4 and 6.1.**  The projected values of the accepted lattice points are
+unbounded in both directions: for every integer `M` some accepted lattice point has `p̃ > M`
+and some has `p̃ < M`.  The multiset and the set of the projected values have the same
+values, so this holds in both conventions. -/
+theorem ptilde_acceptedPoints_unbounded (α β : ℕ) (hβ : 0 < β) (ω : ℝ) (hω : 0 ≤ ω) (M : ℤ) :
+    (∃ z ∈ acceptedPoints α β ω, M < ptilde α β z) ∧
+      (∃ z ∈ acceptedPoints α β ω, ptilde α β z < M) := sorry
+
+/-- **Section 2.3 (multiset convention).**  In a nondecreasing enumeration of a set `S` of
+lattice points, a zero gap occurs if and only if two distinct points of `S` have the same
+projected value. -/
+theorem exists_zero_gap_iff (α β : ℕ) (S : Set (ℤ × ℤ)) (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S})
+    (he : Monotone (fun i => ptilde α β (e i))) :
+    (∃ i, ptilde α β (e (i + 1)) - ptilde α β (e i) = 0) ↔
+      ∃ z ∈ S, ∃ w ∈ S, z ≠ w ∧ ptilde α β z = ptilde α β w := sorry
+
+/-- **Section 2.3 (multiset convention).**  In a nondecreasing enumeration of a set `S` of
+lattice points the entries with a given projected value `p` are consecutive. -/
+theorem enumeration_fibre_ordConnected (α β : ℕ) (S : Set (ℤ × ℤ))
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) (p : ℤ) :
+    {i : ℤ | ptilde α β (e i) = p}.OrdConnected := sorry
+
+/-- **Section 2.3 (multiset convention).**  If `k` points of `S` have the projected value
+`p`, an enumeration of `S` has exactly `k` entries with this value. -/
+theorem ncard_enumeration_fibre (α β : ℕ) (S : Set (ℤ × ℤ)) (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S})
+    (p : ℤ) :
+    {i : ℤ | ptilde α β (e i) = p}.ncard = {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p}.ncard := sorry
+
+/-- **Section 2.3 (multiset convention).**  If `k ≥ 1` points of `S` have the projected
+value `p`, a nondecreasing enumeration of `S` has exactly `k − 1` zero gaps between entries
+with this value. -/
+theorem ncard_zero_gaps_add_one (α β : ℕ) (S : Set (ℤ × ℤ)) (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S})
+    (he : Monotone (fun i => ptilde α β (e i))) (p : ℤ)
+    (hfin : {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p}.Finite)
+    (hne : ∃ z ∈ S, ptilde α β z = p) :
+    {i : ℤ | ptilde α β (e i) = p ∧ ptilde α β (e (i + 1)) = p}.ncard + 1 =
+      {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p}.ncard := sorry
+
+/-- **Proof of Theorem `thm:degenerate`** ("every integer `p̃` is achieved with multiplicity
+`N / D`").  If `D ∣ N`, the number of accepted lattice points with the projected value `p` is
+`N / D`, for every integer `p`.  The set of these points is finite (`accepted_fibre_finite` of
+`Strip.lean`), so `Nat.card` counts them. -/
+theorem card_accepted_fibre_of_dvd (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hdvd : (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (p : ℤ) :
+    Nat.card {z : ℤ × ℤ // z ∈ acceptedPoints α β ω ∧ ptilde α β z = p} =
+      (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat / (α ^ 2 + β ^ 2) := sorry
+
+/-- **Proof of Theorem `thm:setperiod`, case `N < D`** ("no integer occurs with multiplicity
+greater than one").  If `N < D`, at most one accepted lattice point has the projected value
+`p`, for every integer `p`. -/
+theorem accepted_fibre_subsingleton_of_lt (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (p : ℤ) :
+    {z : ℤ × ℤ | z ∈ acceptedPoints α β ω ∧ ptilde α β z = p}.Subsingleton := sorry
+
+/-- **Proof of Theorem `thm:setperiod`, case `N ≥ D`** ("every integer is a projected
+value").  If `N ≥ D`, the set of the projected values of the accepted lattice points is all of
+`ℤ`. -/
+theorem image_ptilde_acceptedPoints_of_ge (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) :
+    ptilde α β '' acceptedPoints α β ω = Set.univ := sorry
 
 /-- **Remark `rem:boundary`.**  If `N = D`, every integer is a projected value with
 multiplicity `1`. -/
@@ -1661,7 +1871,12 @@ lemma eq_orthProj_of_on_line_of_orthogonal (α β : ℕ) (hβ : 0 < β) (v w : �
     (hw : w.2 = (α : ℝ) / (β : ℝ) * w.1)
     (horth : (v.1 - w.1) * (β : ℝ) + (v.2 - w.2) * (α : ℝ) = 0) : w = orthProj α β v := sorry
 
-/-- Section 2.2: `p_x = β (βx + αy) / (α² + β²)`. -/
+/-- Section 2.2: `p_x = β (βx + αy) / (α² + β²)`, for every point `(x, y)` of the plane. -/
+lemma orthProj_fst (α β : ℕ) (v : ℝ × ℝ) :
+    (orthProj α β v).1 =
+      (β : ℝ) * ((β : ℝ) * v.1 + (α : ℝ) * v.2) / ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := sorry
+
+/-- Section 2.2: for a lattice point, `p_x = β p̃ / (α² + β²)` with `p̃ = βx + αy`. -/
 lemma orthProj_toPlane_fst (α β : ℕ) (z : ℤ × ℤ) :
     (orthProj α β (toPlane z)).1 =
       (β : ℝ) * (ptilde α β z : ℝ) / ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := sorry
@@ -1744,6 +1959,18 @@ lemma orthProjReal_residual_orthogonal (a : ℝ) (v : ℝ × ℝ) :
 lemma orthProjReal_div (α β : ℕ) (hβ : 0 < β) (v : ℝ × ℝ) :
     orthProjReal ((α : ℝ) / (β : ℝ)) v = orthProj α β v := sorry
 
+/-- The direction vector `(1, a) / √(1 + a²)` of the line `y = a x` has length `1`. -/
+lemma euclidDist_unit_direction (a : ℝ) :
+    euclidDist (0, 0) (1 / Real.sqrt (1 + a ^ 2), a / Real.sqrt (1 + a ^ 2)) = 1 := sorry
+
+/-- Proof of Proposition `prop:irrational`: the orthogonal projection of a point `(x, y)` of
+the plane onto the line `y = a x` is `t · u` with the unit vector `u = (1, a) / √(1 + a²)`
+of the line (`euclidDist_unit_direction`) and the signed position
+`t = (x + a y) / √(1 + a²)`, for every real slope `a`. -/
+theorem orthProjReal_eq_smul (a : ℝ) (v : ℝ × ℝ) :
+    orthProjReal a v = ((v.1 + a * v.2) / Real.sqrt (1 + a ^ 2)) •
+      ((1 : ℝ) / Real.sqrt (1 + a ^ 2), a / Real.sqrt (1 + a ^ 2)) := sorry
+
 /-- Section 8: the accepted set of `Irrational.lean` is the strip
 `a (x − ω) ≤ y ≤ a x + ω`. -/
 lemma mem_acceptedSet_iff_strip (a ω : ℝ) (z : ℤ × ℤ) :
@@ -1757,6 +1984,17 @@ lemma acceptedPoints_eq_acceptedSet (α β : ℕ) (ω : ℝ) :
 /-- Footnote of Section 8: the two normalizations of `p̃` differ by the factor `β`. -/
 lemma tildeP_div (α β : ℕ) (hβ : 0 < β) (z : ℤ × ℤ) :
     Irrational.tildeP ((α : ℝ) / (β : ℝ)) z = (ptilde α β z : ℝ) / (β : ℝ) := sorry
+
+/-- **Footnote of Section 8.**  For the slope `a = α / β` the invariant of Section 4.1 is
+`r = αx − βy = −β · s(x, y)`. -/
+lemma invariant_eq_neg_mul_sInternal (α β : ℕ) (hβ : 0 < β) (z : ℤ × ℤ) :
+    ((invariant α β z : ℤ) : ℝ) = -(β : ℝ) * Irrational.sInternal ((α : ℝ) / (β : ℝ)) z := sorry
+
+/-- **Footnote of Section 8.**  For the slope `a = α / β`, `s ∈ W = [−aω, ω]` corresponds to
+`r ∈ [−ωβ, ωα]`. -/
+lemma sInternal_mem_W_iff (α β : ℕ) (hβ : 0 < β) (ω : ℝ) (z : ℤ × ℤ) :
+    Irrational.sInternal ((α : ℝ) / (β : ℝ)) z ∈ Irrational.W ((α : ℝ) / (β : ℝ)) ω ↔
+      -(ω * β) ≤ ((invariant α β z : ℤ) : ℝ) ∧ ((invariant α β z : ℤ) : ℝ) ≤ ω * α := sorry
 
 /-- A positive rational slope is `α / β` with coprime positive integers. -/
 lemma exists_coprime_of_not_irrational {a : ℝ} (ha : ¬ Irrational a) (ha_pos : 0 < a) :
@@ -1779,16 +2017,98 @@ theorem main_theorem_slope (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) 
         Irrational.tildeP ((α : ℝ) / (β : ℝ)) (e i))
       (multisetPeriod α β ω) := sorry
 
+/-- The projection of a lattice point onto the line `y = a x` is
+`(p̃ / (1 + a²)) · (1, a)`. -/
+lemma orthProjReal_toPlane (a : ℝ) (z : ℤ × ℤ) :
+    orthProjReal a (toPlane z) =
+      (Irrational.tildeP a z / (1 + a ^ 2), a * Irrational.tildeP a z / (1 + a ^ 2)) := sorry
+
+/-- Proof of Proposition `prop:irrational`: the signed position of the projection of a
+lattice point along the line `y = a x` is `p̃ / √(1 + a²)`. -/
+theorem orthProjReal_toPlane_eq_smul (a : ℝ) (z : ℤ × ℤ) :
+    orthProjReal a (toPlane z) = (Irrational.tildeP a z / Real.sqrt (1 + a ^ 2)) •
+      ((1 : ℝ) / Real.sqrt (1 + a ^ 2), a / Real.sqrt (1 + a ^ 2)) := sorry
+
+/-- Proof of Proposition `prop:irrational`: `p̃` determines the order of the projected
+lattice points along the line `y = a x`, for every real slope `a`: their first coordinates
+compare as their values `p̃`. -/
+lemma orthProjReal_toPlane_fst_le_iff (a : ℝ) (z w : ℤ × ℤ) :
+    (orthProjReal a (toPlane z)).1 ≤ (orthProjReal a (toPlane w)).1 ↔
+      Irrational.tildeP a z ≤ Irrational.tildeP a w := sorry
+
+/-- Strict version of `orthProjReal_toPlane_fst_le_iff`. -/
+lemma orthProjReal_toPlane_fst_lt_iff (a : ℝ) (z w : ℤ × ℤ) :
+    (orthProjReal a (toPlane z)).1 < (orthProjReal a (toPlane w)).1 ↔
+      Irrational.tildeP a z < Irrational.tildeP a w := sorry
+
+/-- The real-slope form of `monotone_orthProj_fst_iff`: the projections of a sequence of
+lattice points have nondecreasing first coordinates, i.e. are in nondecreasing order along
+the line `y = a x`, if and only if the sequence is in nondecreasing order of `p̃`. -/
+lemma monotone_orthProjReal_fst_iff (a : ℝ) (f : ℤ → ℤ × ℤ) :
+    Monotone (fun i => (orthProjReal a (toPlane (f i))).1) ↔
+      Monotone (fun i => Irrational.tildeP a (f i)) := sorry
+
 /-- **Proposition `prop:irrational`, second claim.**  For irrational slope the orthogonal
 projection is injective on `ℤ²`. -/
 theorem orthProjReal_injective (a : ℝ) (ha : Irrational a) :
     Function.Injective (fun z : ℤ × ℤ => orthProjReal a (toPlane z)) := sorry
 
-/-- Proof of Proposition `prop:irrational`: the signed position of the projected point is
-`p̃ / √(1 + a²)`. -/
+/-- Proof of Proposition `prop:irrational`: the Euclidean distance between two projected
+lattice points is the absolute difference of their values `p̃`, divided by `√(1 + a²)`, for
+every real slope `a`. -/
 theorem euclidDist_orthProjReal (a : ℝ) (z w : ℤ × ℤ) :
     euclidDist (orthProjReal a (toPlane z)) (orthProjReal a (toPlane w)) =
       |Irrational.tildeP a z - Irrational.tildeP a w| / Real.sqrt (1 + a ^ 2) := sorry
+
+/-- The enumeration `Irrational.ell` takes exactly the values of the projected set. -/
+lemma range_ell (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) :
+    Set.range (Irrational.ell a ω ha ha_pos hω) = Irrational.projectedSet a ω := sorry
+
+/-- **Section 8, density observation** ("the orbit `{−a m mod 1 : m ∈ ℤ}` is dense in
+`[0, 1)`").  For irrational `a`, the fractional parts of the numbers `−a m`, `m ∈ ℤ`, lie in
+`[0, 1)`, and every point of `[0, 1)` lies in the closure of their set. -/
+theorem dense_fract_orbit (a : ℝ) (ha : Irrational a) :
+    Set.range (fun m : ℤ => Int.fract (-a * (m : ℝ))) ⊆ Set.Ico 0 1 ∧
+      Set.Ico (0 : ℝ) 1 ⊆ closure (Set.range (fun m : ℤ => Int.fract (-a * (m : ℝ)))) := sorry
+
+/-- **Proof of Proposition `prop:irrational`, Step 2**: if the gap sequence has the period
+`λ`, the sum `σ` of `λ` consecutive gaps does not depend on the start,
+`ℓ_{i+λ} − ℓ_i = ℓ_λ − ℓ_0` for all `i`.  This is a step of a proof by contradiction: by
+`Irrational.prop_irrational` the gap sequence has no period, so no `λ` satisfies `hp`. -/
+theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
+    (lam : ℕ) (hp : Irrational.IsGapPeriod a ω ha ha_pos hω lam) (i : ℤ) :
+    Irrational.ell a ω ha ha_pos hω (i + lam) - Irrational.ell a ω ha ha_pos hω i =
+      Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0 := sorry
+
+/-- **Proof of Proposition `prop:irrational`, Step 2**: if the gap sequence has the period
+`λ`, then `σ = ℓ_λ − ℓ_0` is positive and `Λ_A + σ = Λ_A`.  This is a step of a proof by
+contradiction: by `Irrational.prop_irrational` the gap sequence has no period, so no `λ`
+satisfies `hp`. -/
+theorem projectedSet_add_period (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
+    (lam : ℕ) (hp : Irrational.IsGapPeriod a ω ha ha_pos hω lam) :
+    0 < Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0 ∧
+      (fun x => x + (Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0)) ''
+        Irrational.projectedSet a ω = Irrational.projectedSet a ω := sorry
+
+/-- **Proof of Proposition `prop:irrational`, Step 3**: the forward inclusion `A + v ⊆ A`
+reads `(W ∩ s(ℤ²)) + τ ⊆ W ∩ s(ℤ²)` in internal coordinates, where `τ = s(v)`. -/
+theorem window_inter_range_add_mem (a ω : ℝ) (v : ℤ × ℤ)
+    (hv : ∀ z ∈ Irrational.acceptedSet a ω, z + v ∈ Irrational.acceptedSet a ω) (t : ℝ)
+    (ht : t ∈ Irrational.W a ω ∩ Set.range (Irrational.sInternal a)) :
+    t + Irrational.sInternal a v ∈ Irrational.W a ω ∩ Set.range (Irrational.sInternal a) := sorry
+
+/-- **Proof of Proposition `prop:irrational`, Step 3**: by the density of `s(ℤ²)`, a real
+number `τ` with `(W ∩ s(ℤ²)) + τ ⊆ W` is zero. -/
+theorem eq_zero_of_window_inter_range_add_mem (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a)
+    (hω : 0 < ω) (τ : ℝ)
+    (h : ∀ t ∈ Irrational.W a ω ∩ Set.range (Irrational.sInternal a), t + τ ∈ Irrational.W a ω) :
+    τ = 0 := sorry
+
+/-- **Proof of Proposition `prop:irrational`, Step 3**: `τ = 0` means `n = a m`, and for
+irrational `a` this forces `m = n = 0`.  For irrational `a`, the internal coordinate
+`s(v) = n − a m` of a lattice vector `v = (m, n)` vanishes only for `v = 0`. -/
+theorem sInternal_eq_zero_iff (a : ℝ) (ha : Irrational a) (v : ℤ × ℤ) :
+    Irrational.sInternal a v = 0 ↔ v = 0 := sorry
 
 /-- **Proposition `prop:irrational` for every enumeration.**  For irrational slope, the gap
 sequence of every increasing enumeration of the projected set has no period. -/
@@ -2160,6 +2480,89 @@ theorem example_gapvalues_gaps_multiset
       ptilde 2 3 (e (i + 4)) - ptilde 2 3 (e (i + 3)) = 3 ∧
       ptilde 2 3 (e (i + 5)) - ptilde 2 3 (e (i + 4)) = 2 ∧
       ptilde 2 3 (e (i + 6)) - ptilde 2 3 (e (i + 5)) = 3 := sorry
+
+/-- Figures `fig:construction` and `fig:tracks`, `(α, β, ω) = (2, 1, 1)`: `⌊ωα⌋ = 2`,
+`⌊ωβ⌋ = 1`, `N = 2 + 1 + 1 = 4` and `D = 4 + 1 = 5`. -/
+theorem figure_tracks_levelNumber :
+    ⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 2 ∧ ⌊(1 : ℝ) * ((1 : ℕ) : ℝ)⌋ = 1 ∧
+      (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 4 ∧
+      2 ^ 2 + 1 ^ 2 = 5 := sorry
+
+/-- Figure `fig:tracks`: the admissible values of the invariant are `r ∈ {−1, 0, 1, 2}`,
+which give the `N = 4` tracks. -/
+theorem figure_tracks_levels (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 2 1 1 ↔ invariant 2 1 z ∈ Finset.Icc (-1) 2 := sorry
+
+/-- Figure `fig:construction`: for `(α, β, ω) = (2, 1, 1)` the closed strip is
+`l(x) = 2x − 2 ≤ y ≤ 2x + 1 = u(x)`. -/
+theorem figure_construction_strip (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 2 1 1 ↔ 2 * z.1 - 2 ≤ z.2 ∧ z.2 ≤ 2 * z.1 + 1 := sorry
+
+/-- Figure `fig:construction`: the accepted lattice points with `0 ≤ x ≤ 3` are the sixteen
+points drawn in the figure. -/
+theorem figure_construction_points (z : ℤ × ℤ) (h0 : 0 ≤ z.1) (h3 : z.1 ≤ 3) :
+    z ∈ acceptedPoints 2 1 1 ↔
+      z ∈ ({(0, -2), (0, -1), (0, 0), (0, 1), (1, 0), (1, 1), (1, 2), (1, 3),
+        (2, 2), (2, 3), (2, 4), (2, 5), (3, 4), (3, 5), (3, 6), (3, 7)} : Set (ℤ × ℤ)) := sorry
+
+/-- Figure `fig:multiset-vs-set`, `(α, β) = (1, 2)` and `ω ∈ [2, 5/2)`: `⌊ωα⌋ = 2`,
+`⌊ωβ⌋ = 4`, `N = 2 + 4 + 1 = 7` and `D = 1 + 4 = 5`. -/
+theorem figure_conventions_levelNumber (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2) :
+    ⌊ω * ((1 : ℕ) : ℝ)⌋ = 2 ∧ ⌊ω * ((2 : ℕ) : ℝ)⌋ = 4 ∧
+      (⌊ω * ((1 : ℕ) : ℝ)⌋ + ⌊ω * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 7 ∧ 1 ^ 2 + 2 ^ 2 = 5 := sorry
+
+/-- Figure `fig:multiset-vs-set`: the strip consists of the lattice points with level
+`r = −4, …, 2`; these are the `N = 7` levels. -/
+theorem figure_conventions_levels (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2) (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 1 2 ω ↔ invariant 1 2 z ∈ Finset.Icc (-4) 2 := sorry
+
+/-- Figure `fig:multiset-vs-set`: `m = 2`. -/
+theorem figure_conventions_m : mRep 1 2 (by decide) = 2 := sorry
+
+/-- Figure `fig:multiset-vs-set`: the residue classes `0, 1, 2, 3, 4` are hit
+`1, 1, 2, 1, 2` times. -/
+theorem figure_conventions_multiplicities (c : ZMod (1 ^ 2 + 2 ^ 2)) :
+    ((Finset.Icc (-4 : ℤ) 2).filter (fun r => c_r 1 2 (by decide) r = c)).card =
+      if c = 2 ∨ c = 4 then 2 else 1 := sorry
+
+/-- Figure `fig:multiset-vs-set`, top (multiset convention): every block of `N = 7` gaps has
+two zero gaps and five gaps `1`. -/
+theorem figure_conventions_block (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 1 2 ω})
+    (he : Monotone (fun i => ptilde 1 2 (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde 1 2 (e j)) i 7 =
+      Multiset.replicate 5 1 + Multiset.replicate 2 0 := sorry
+
+/-- Figure `fig:multiset-vs-set`, bottom (set convention): every class is hit, so all gaps
+equal `1`.  The hypotheses on `ω` are the parameter set of the figure; the conclusion uses
+only `N ≥ D` (Corollary `cor:gapvalues`). -/
+theorem figure_conventions_set_gaps (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2) (s : ℤ → ℤ)
+    (hs : StrictMono s) (hrange : Set.range s = ptilde 1 2 '' acceptedPoints 1 2 ω) (i : ℤ) :
+    s (i + 1) - s i = 1 := sorry
+
+/-- Figure `fig:heavy-set`, `(α, β, ω) = (3, 2, 17/3)`: `⌊ωα⌋ = 17`, `⌊ωβ⌋ = ⌊34/3⌋ = 11`,
+`N = 17 + 11 + 1 = 29`, `D = 9 + 4 = 13` and `N = qD + s` with `q = 2`, `s = 3`. -/
+theorem figure_heavy_levelNumber :
+    ⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ = 17 ∧ ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 11 ∧
+      (⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 29 ∧
+      3 ^ 2 + 2 ^ 2 = 13 ∧
+      (⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat =
+        2 * (3 ^ 2 + 2 ^ 2) + 3 := sorry
+
+/-- Figure `fig:heavy-set`: the strip consists of the lattice points with level
+`r = −11, …, 17`; these are the `N = 29` levels. -/
+theorem figure_heavy_levels (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 3 2 (17 / 3) ↔ invariant 3 2 z ∈ Finset.Icc (-11) 17 := sorry
+
+/-- Figure `fig:heavy-set`: `m = 5`. -/
+theorem figure_heavy_m : mRep 3 2 (by decide) = 5 := sorry
+
+/-- Figure `fig:heavy-set`: in the `m`-stepping parametrization `μ̂(x) = μ(m x)` the heavy
+set is `H = {2, 3, 4}`: these classes are hit `q + 1 = 3` times, the other ten `q = 2`
+times. -/
+theorem figure_heavy_set (x : ZMod (3 ^ 2 + 2 ^ 2)) :
+    ((Finset.Icc (-11 : ℤ) 17).filter (fun r => c_r 3 2 (by decide) r = 5 * x)).card =
+      if x = 2 ∨ x = 3 ∨ x = 4 then 3 else 2 := sorry
 
 end Examples
 -- @end examples

@@ -8,11 +8,19 @@ The paper accompanies its theorems with remarks that interpret the quantities
 `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² + β²` and settle the boundary cases.  This
 file states them in the notation of the paper: levels `r`, residues `c_r`,
 accepted lattice points.  The statements of the first part are about the strip
-of Section 2 and its levels; those of Remark `rem:offset` are about windows of
-levels, the lattice points on them, and the numbers `N` and `N_t` of levels
-they contain.
+of Section 2, its levels and the residues `c_r`.  Some of them are more general
+than the strip: those for Lemmas `lem:nonuniform` and `lem:uniform` hold for
+every interval of levels, those for Section 2.3 for every set of lattice points
+with a nondecreasing enumeration, and `invariant_add_direction` and
+`ptilde_mul_direction` are identities for all lattice points and all integers
+`k`.  The statements of Remark `rem:offset` are about windows of levels, the
+lattice points on them, and the numbers `N` and `N_t` of levels they contain.
 
-## Remarks 3.2, 3.3 and 5.4, Section 2.5, Lemmas 4.3 and 4.4
+## Sections 2 to 6
+
+Remarks 3.2, 3.3 and 5.4, statements of Sections 2.3 to 2.5, 4.1, 4.2 and 6.1,
+Corollary 4.2, Lemmas 4.3 and 4.4, and the multiplicities in the proofs of Theorems 5.1
+and 6.1.
 
 * `card_levels`, `invariant_image_acceptedPoints` -- Remark `rem:N`: `N` is the
   number of integers in `[−ωβ, ωα]`, and every one of these levels is the
@@ -20,13 +28,35 @@ they contain.
 * `ptilde_image_level` -- equation `eq:Pr` and Remark `rem:D`: the projected
   values on the level `r` form the arithmetic progression `P_r = {c_r + k D}`
   with common difference `D`.
-* `residue_distribution_levels`, `uniform_residue_distribution_levels` --
-  Lemmas `lem:nonuniform` and `lem:uniform`, as statements about the residues
-  `c_r` of an interval `[a, b]` of levels instead of the hit counter of
-  `Basic.lean`.
-* `acceptedPoints_zero`, `gap_omega_zero`, `isMultisetPeriodOf_omega_zero` --
-  Section 2.5 (the case `ω = 0`): the accepted lattice points are the multiples
-  of `(β, α)`, all gaps equal `D`, and the period length is `1`.
+* `dvd_iff_intCast_eq_c_r` -- equation `eq:residue`: `D` divides `βp̃ + αr` if and
+  only if `p̃ ≡ c_r (mod D)`.
+* `invariant_add_direction` -- Section 4.1: the invariant `r` is constant along
+  each track, since the step `(β, α)` does not change it.
+* `c_r_eq_residue_bijection` -- Corollary `cor:inverse`: on the classes modulo
+  `D`, the map `r ↦ c_r` is the bijection `residue_bijection` of `Basic.lean`.
+* `residue_distribution_levels`, `non_uniform_residue_distribution_levels`,
+  `uniform_residue_distribution_levels` -- Lemmas `lem:nonuniform` and
+  `lem:uniform`, as statements about the residues `c_r` of an interval `[a, b]`
+  of levels instead of the hit counter of `Basic.lean`; the second one is the
+  case `D ∤ N`: `0 < s < D`, and both numbers of hits occur.
+* `acceptedPoints_zero`, `ptilde_mul_direction`, `gap_omega_zero`,
+  `isMultisetPeriodOf_omega_zero` -- Section 2.5 (the case `ω = 0`): the accepted
+  lattice points are the multiples `k (β, α)`, their projected values are `k D`,
+  all gaps equal `D`, and the period length is `1`.
+* `two_le_sq_add_sq`, `levelNumber_omega_zero` -- Section 2.5: `D ≥ 2`, and for
+  `ω = 0` we have `N = 1` and `D ∤ N`, so formula `eq:formula` gives `λ = N = 1`.
+* `ptilde_acceptedPoints_unbounded` -- Sections 2.4 and 6.1: the projected values
+  are unbounded in both directions.
+* `exists_zero_gap_iff`, `enumeration_fibre_ordConnected`,
+  `ncard_enumeration_fibre`, `ncard_zero_gaps_add_one` -- Section 2.3 (multiset
+  convention): a zero gap occurs exactly when two distinct points have the same
+  projected value; `k` points with the same value give `k` consecutive entries
+  and `k − 1` zero gaps.
+* `card_accepted_fibre_of_dvd`, `accepted_fibre_subsingleton_of_lt`,
+  `image_ptilde_acceptedPoints_of_ge` -- the multiplicities in the proofs of
+  Theorems `thm:degenerate` and `thm:setperiod`: if `D ∣ N`, every integer is a
+  projected value with multiplicity `N / D`; if `N < D`, no integer has
+  multiplicity greater than one; if `N ≥ D`, every integer is a projected value.
 * `boundary_existsUnique`, `boundary_gap` -- Remark `rem:boundary` (the case
   `N = D`): every integer is a projected value with multiplicity `1`, and all
   gaps equal `1`.
@@ -133,7 +163,46 @@ theorem ptilde_image_level (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2
           mul_zero, add_zero])
     exact ⟨z, hz, hp⟩
 
-/-! ### Lemmas `lem:nonuniform` and `lem:uniform` in the notation of the paper -/
+/-- **Equation `eq:residue`.**  The integrality condition on `x` in equation `eq:solution`
+is the congruence `p̃ ≡ c_r (mod D)`: for integers `p` and `r`, `D` divides `βp + αr` if and
+only if the residue of `p` modulo `D` is `c_r`. -/
+theorem dvd_iff_intCast_eq_c_r (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (p r : ℤ) :
+    ((α ^ 2 + β ^ 2 : ℕ) : ℤ) ∣ β * p + α * r ↔ (p : ZMod (α ^ 2 + β ^ 2)) = c_r α β h r := by
+  have hb : ((beta_unit α β h : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)) = (β : ℕ) :=
+    ZMod.coe_unitOfCoprime β _
+  have ha : ((alpha_unit α β h : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)) = (α : ℕ) :=
+    ZMod.coe_unitOfCoprime α _
+  have hbb : (β : ZMod (α ^ 2 + β ^ 2)) *
+      (((beta_unit α β h)⁻¹ : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)) = 1 := by
+    rw [← hb, Units.mul_inv]
+  rw [← ZMod.intCast_zmod_eq_zero_iff_dvd, c_r_eq_multiplier_mul_r, ha]
+  push_cast
+  constructor
+  · intro h0
+    linear_combination
+      (((beta_unit α β h)⁻¹ : (ZMod (α ^ 2 + β ^ 2))ˣ) : ZMod (α ^ 2 + β ^ 2)) * h0 -
+        (p : ZMod (α ^ 2 + β ^ 2)) * hbb
+  · intro hp
+    linear_combination (β : ZMod (α ^ 2 + β ^ 2)) * hp -
+      (α : ZMod (α ^ 2 + β ^ 2)) * (r : ZMod (α ^ 2 + β ^ 2)) * hbb
+
+/-- **Section 4.1.**  The invariant `r = αx − βy` is constant along each track: the step
+`(β, α)` does not change it, `α (x + β) − β (y + α) = αx − βy`. -/
+lemma invariant_add_direction (α β : ℕ) (z : ℤ × ℤ) :
+    invariant α β (z.1 + β, z.2 + α) = invariant α β z := by
+  simp only [invariant]
+  ring
+
+/-! ### Corollary `cor:inverse`, Lemmas `lem:nonuniform` and `lem:uniform` in the notation of
+the paper -/
+
+/-- **Corollary `cor:inverse` in the notation of the paper.**  The residue `c_r` depends only
+on the class of `r` modulo `D`, and on these classes the map `r ↦ c_r` is the bijection
+`residue_bijection` of `ℤ/Dℤ` (`Basic.lean`). -/
+theorem c_r_eq_residue_bijection (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
+    (r : ℤ) :
+    c_r α β h r = residue_bijection α β h (r : ZMod (α ^ 2 + β ^ 2)) := rfl
 
 /-- **Lemma `lem:nonuniform` in the notation of the paper**, for an interval `[a, b]` of
 levels: with `N = qD + s`, exactly `s` residue classes are hit `q + 1` times by
@@ -151,6 +220,33 @@ theorem residue_distribution_levels (α β : ℕ) (h : Nat.Coprime α β) [NeZer
   simp only [card_filter_Icc_c_r]
   exact residue_distribution_unit (α ^ 2 + β ^ 2) (multiplier α β h)
     (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat
+
+/-- **Lemma `lem:nonuniform` in the notation of the paper, the case `D ∤ N`**, for an
+interval `[a, b]` of `N` levels: with `N = qD + s` we have `0 < s < D`, some residue class is
+hit `q + 1` times by `r ↦ c_r` and some class is hit `q` times.  So the residues are not
+uniformly distributed; `residue_distribution_levels` counts the classes of both kinds. -/
+theorem non_uniform_residue_distribution_levels (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ) (hnd : ¬ (α ^ 2 + β ^ 2) ∣ (b + 1 - a).toNat) :
+    0 < (b + 1 - a).toNat % (α ^ 2 + β ^ 2) ∧
+    (b + 1 - a).toNat % (α ^ 2 + β ^ 2) < α ^ 2 + β ^ 2 ∧
+    (∃ c : ZMod (α ^ 2 + β ^ 2),
+      ((Finset.Icc a b).filter (fun r => c_r α β h r = c)).card =
+        (b + 1 - a).toNat / (α ^ 2 + β ^ 2) + 1) ∧
+    (∃ c : ZMod (α ^ 2 + β ^ 2),
+      ((Finset.Icc a b).filter (fun r => c_r α β h r = c)).card =
+        (b + 1 - a).toNat / (α ^ 2 + β ^ 2)) := by
+  have hpos : 0 < (b + 1 - a).toNat % (α ^ 2 + β ^ 2) :=
+    Nat.pos_of_ne_zero (fun h0 => hnd (Nat.dvd_of_mod_eq_zero h0))
+  have hlt : (b + 1 - a).toNat % (α ^ 2 + β ^ 2) < α ^ 2 + β ^ 2 :=
+    Nat.mod_lt _ (NeZero.pos _)
+  obtain ⟨h1, h2⟩ := residue_distribution_levels α β h a b
+  refine ⟨hpos, hlt, ?_, ?_⟩
+  · -- there are `s > 0` classes with `q + 1` hits
+    obtain ⟨c, hc⟩ := Finset.card_pos.mp (by rw [h1]; exact hpos)
+    exact ⟨c, (Finset.mem_filter.mp hc).2⟩
+  · -- there are `D − s > 0` classes with `q` hits
+    obtain ⟨c, hc⟩ := Finset.card_pos.mp (by rw [h2]; exact Nat.sub_pos_of_lt hlt)
+    exact ⟨c, (Finset.mem_filter.mp hc).2⟩
 
 /-- **Lemma `lem:uniform` in the notation of the paper.** -/
 theorem uniform_residue_distribution_levels (α β : ℕ) (h : Nat.Coprime α β)
@@ -192,6 +288,13 @@ theorem acceptedPoints_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj hk
     ring
 
+/-- **Section 2.5.**  `p̃ (k (β, α)) = k (α² + β²)`. -/
+lemma ptilde_mul_direction (α β : ℕ) (k : ℤ) :
+    ptilde α β (k * (β : ℤ), k * (α : ℤ)) = k * ((α ^ 2 + β ^ 2 : ℕ) : ℤ) := by
+  simp only [ptilde]
+  push_cast
+  ring
+
 /-- Section 2.5: for `ω = 0` all gaps equal `D`. -/
 theorem gap_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints α β 0})
@@ -214,6 +317,195 @@ theorem isMultisetPeriodOf_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ
   split_ifs with hD
   · rw [Nat.dvd_one.mp hD, Nat.div_one]
   · rfl
+
+/-- **Section 2.5.**  `D = α² + β² ≥ 2` for positive `α` and `β`. -/
+lemma two_le_sq_add_sq (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) : 2 ≤ α ^ 2 + β ^ 2 := by
+  have h1 := pow_pos hα 2
+  have h2 := pow_pos hβ 2
+  omega
+
+/-- **Section 2.5.**  For `ω = 0`: `N = 0 + 0 + 1 = 1` and `D = α² + β² ≥ 2`, so `D ∤ N`,
+and the right-hand side of formula `eq:formula` is `N = 1`. -/
+theorem levelNumber_omega_zero (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+    (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat = 1 ∧ 2 ≤ α ^ 2 + β ^ 2 ∧
+      ¬ (α ^ 2 + β ^ 2) ∣ (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat ∧
+      multisetPeriod α β 0 = 1 := by
+  have hN : (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat = 1 := by
+    rw [zero_mul, zero_mul, Int.floor_zero]
+    rfl
+  have hD := two_le_sq_add_sq α β hα hβ
+  have hnd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat := by
+    rw [hN, Nat.dvd_one]
+    omega
+  exact ⟨hN, hD, hnd, by rw [multisetPeriod, if_neg hnd, hN]⟩
+
+/-! ### Sections 2.3, 2.4 and 6.1: the multiset convention, unboundedness -/
+
+/-- The multiples `k (β, α)` of the direction vector are accepted for every `ω ≥ 0`. -/
+private lemma mul_direction_mem_acceptedPoints (α β : ℕ) (hβ : 0 < β) (ω : ℝ) (hω : 0 ≤ ω)
+    (k : ℤ) : (k * (β : ℤ), k * (α : ℤ)) ∈ acceptedPoints α β ω := by
+  have h0 : invariant α β (k * (β : ℤ), k * (α : ℤ)) = 0 := by
+    simp only [invariant]
+    ring
+  have h1 : 0 ≤ ⌊ω * α⌋ := Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg α))
+  have h2 : 0 ≤ ⌊ω * β⌋ := Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg β))
+  rw [mem_acceptedPoints_iff_levels α β hβ, h0, Finset.mem_Icc]
+  omega
+
+/-- **Sections 2.4 and 6.1.**  The projected values of the accepted lattice points are
+unbounded in both directions: for every integer `M` some accepted lattice point has `p̃ > M`
+and some has `p̃ < M`.  The multiset and the set of the projected values have the same
+values, so this holds in both conventions. -/
+theorem ptilde_acceptedPoints_unbounded (α β : ℕ) (hβ : 0 < β) (ω : ℝ) (hω : 0 ≤ ω) (M : ℤ) :
+    (∃ z ∈ acceptedPoints α β ω, M < ptilde α β z) ∧
+      (∃ z ∈ acceptedPoints α β ω, ptilde α β z < M) := by
+  have hD : (1 : ℤ) ≤ ((α ^ 2 + β ^ 2 : ℕ) : ℤ) := by
+    have h := pow_pos hβ 2
+    omega
+  have hM1 := le_abs_self M
+  have hM2 := neg_abs_le M
+  refine ⟨⟨_, mul_direction_mem_acceptedPoints α β hβ ω hω (|M| + 1), ?_⟩,
+    ⟨_, mul_direction_mem_acceptedPoints α β hβ ω hω (-(|M| + 1)), ?_⟩⟩
+  · rw [ptilde_mul_direction]
+    nlinarith
+  · rw [ptilde_mul_direction]
+    nlinarith
+
+/-- **Section 2.3 (multiset convention).**  In a nondecreasing enumeration of a set `S` of
+lattice points, a zero gap occurs if and only if two distinct points of `S` have the same
+projected value. -/
+theorem exists_zero_gap_iff (α β : ℕ) (S : Set (ℤ × ℤ)) (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S})
+    (he : Monotone (fun i => ptilde α β (e i))) :
+    (∃ i, ptilde α β (e (i + 1)) - ptilde α β (e i) = 0) ↔
+      ∃ z ∈ S, ∃ w ∈ S, z ≠ w ∧ ptilde α β z = ptilde α β w := by
+  constructor
+  · rintro ⟨i, hi⟩
+    refine ⟨e i, (e i).2, e (i + 1), (e (i + 1)).2, fun h => ?_, by omega⟩
+    have := e.injective (Subtype.ext h)
+    omega
+  · rintro ⟨z, hz, w, hw, hne, hp⟩
+    obtain ⟨i, hi⟩ := e.surjective ⟨z, hz⟩
+    obtain ⟨j, hj⟩ := e.surjective ⟨w, hw⟩
+    have hij : i ≠ j := by
+      rintro rfl
+      exact hne (congrArg Subtype.val (hi.symm.trans hj))
+    -- between two indices with the same value the sequence is constant
+    have key : ∀ a b : ℤ, a < b → ptilde α β (e a) = ptilde α β (e b) →
+        ptilde α β (e (a + 1)) - ptilde α β (e a) = 0 := by
+      intro a b hab hpab
+      have h1 : ptilde α β (e a) ≤ ptilde α β (e (a + 1)) := he (by omega)
+      have h2 : ptilde α β (e (a + 1)) ≤ ptilde α β (e b) := he (by omega)
+      omega
+    rcases lt_or_gt_of_ne hij with h | h
+    · exact ⟨i, key i j h (by rw [hi, hj]; exact hp)⟩
+    · exact ⟨j, key j i h (by rw [hi, hj]; exact hp.symm)⟩
+
+/-- **Section 2.3 (multiset convention).**  In a nondecreasing enumeration of a set `S` of
+lattice points the entries with a given projected value `p` are consecutive. -/
+theorem enumeration_fibre_ordConnected (α β : ℕ) (S : Set (ℤ × ℤ))
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) (p : ℤ) :
+    {i : ℤ | ptilde α β (e i) = p}.OrdConnected := by
+  refine ⟨fun i hi k hk j hj => ?_⟩
+  have h1 : ptilde α β (e i) ≤ ptilde α β (e j) := he hj.1
+  have h2 : ptilde α β (e j) ≤ ptilde α β (e k) := he hj.2
+  rw [Set.mem_setOf_eq] at hi hk ⊢
+  omega
+
+/-- **Section 2.3 (multiset convention).**  If `k` points of `S` have the projected value
+`p`, an enumeration of `S` has exactly `k` entries with this value. -/
+theorem ncard_enumeration_fibre (α β : ℕ) (S : Set (ℤ × ℤ)) (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S})
+    (p : ℤ) :
+    {i : ℤ | ptilde α β (e i) = p}.ncard = {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p}.ncard := by
+  have hinj : Function.Injective (fun i : ℤ => ((e i : {z : ℤ × ℤ // z ∈ S}) : ℤ × ℤ)) :=
+    Subtype.val_injective.comp e.injective
+  have himage : (fun i : ℤ => ((e i : {z : ℤ × ℤ // z ∈ S}) : ℤ × ℤ)) ''
+      {i : ℤ | ptilde α β (e i) = p} = {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p} := by
+    ext z
+    constructor
+    · rintro ⟨i, hi, rfl⟩
+      exact ⟨(e i).2, hi⟩
+    · rintro ⟨hz, hp⟩
+      refine ⟨e.symm ⟨z, hz⟩, ?_, ?_⟩
+      · rw [Set.mem_setOf_eq, Equiv.apply_symm_apply]
+        exact hp
+      · exact congrArg Subtype.val (e.apply_symm_apply ⟨z, hz⟩)
+  rw [← himage, Set.ncard_image_of_injective _ hinj]
+
+/-- **Section 2.3 (multiset convention).**  If `k ≥ 1` points of `S` have the projected
+value `p`, a nondecreasing enumeration of `S` has exactly `k − 1` zero gaps between entries
+with this value. -/
+theorem ncard_zero_gaps_add_one (α β : ℕ) (S : Set (ℤ × ℤ)) (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S})
+    (he : Monotone (fun i => ptilde α β (e i))) (p : ℤ)
+    (hfin : {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p}.Finite)
+    (hne : ∃ z ∈ S, ptilde α β z = p) :
+    {i : ℤ | ptilde α β (e i) = p ∧ ptilde α β (e (i + 1)) = p}.ncard + 1 =
+      {z : ℤ × ℤ | z ∈ S ∧ ptilde α β z = p}.ncard := by
+  -- the set `I` of the indices with value `p` is finite and not empty
+  have hI : {i : ℤ | ptilde α β (e i) = p}.Finite := by
+    refine Set.finite_of_ncard_pos ?_
+    rw [ncard_enumeration_fibre]
+    obtain ⟨z, hz, hp⟩ := hne
+    exact (Set.ncard_pos hfin).mpr ⟨z, hz, hp⟩
+  obtain ⟨z, hz, hp⟩ := hne
+  have hIne : {i : ℤ | ptilde α β (e i) = p}.Nonempty :=
+    ⟨e.symm ⟨z, hz⟩, by rw [Set.mem_setOf_eq, Equiv.apply_symm_apply]; exact hp⟩
+  -- its largest element `m` is the only index of `I` not followed by a zero gap
+  obtain ⟨m, hm, hmax⟩ := Set.exists_max_image _ id hI hIne
+  have hZ : {i : ℤ | ptilde α β (e i) = p ∧ ptilde α β (e (i + 1)) = p} =
+      {i : ℤ | ptilde α β (e i) = p} \ {m} := by
+    ext i
+    simp only [Set.mem_setOf_eq, Set.mem_diff, Set.mem_singleton_iff]
+    constructor
+    · rintro ⟨h1, h2⟩
+      have := hmax (i + 1) h2
+      simp only [id] at this
+      exact ⟨h1, by omega⟩
+    · rintro ⟨h1, h2⟩
+      have hle := hmax i h1
+      simp only [id] at hle
+      have h3 : ptilde α β (e i) ≤ ptilde α β (e (i + 1)) := he (by omega)
+      have h4 : ptilde α β (e (i + 1)) ≤ ptilde α β (e m) := he (by omega)
+      rw [Set.mem_setOf_eq] at hm
+      exact ⟨h1, by omega⟩
+  rw [hZ, Set.ncard_diff_singleton_add_one hm hI, ncard_enumeration_fibre]
+
+/-! ### Proofs of Theorems `thm:degenerate` and `thm:setperiod`: multiplicities -/
+
+/-- **Proof of Theorem `thm:degenerate`** ("every integer `p̃` is achieved with multiplicity
+`N / D`").  If `D ∣ N`, the number of accepted lattice points with the projected value `p` is
+`N / D`, for every integer `p`.  The set of these points is finite (`accepted_fibre_finite` of
+`Strip.lean`), so `Nat.card` counts them. -/
+theorem card_accepted_fibre_of_dvd (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hdvd : (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (p : ℤ) :
+    Nat.card {z : ℤ × ℤ // z ∈ acceptedPoints α β ω ∧ ptilde α β z = p} =
+      (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat / (α ^ 2 + β ^ 2) := by
+  haveI := neZero_sq_add_sq α β h
+  rw [card_accepted_fibre α β h hβ ω p, uniform_residue_distribution_unit _ _ _ _ hdvd]
+
+/-- **Proof of Theorem `thm:setperiod`, case `N < D`** ("no integer occurs with multiplicity
+greater than one").  If `N < D`, at most one accepted lattice point has the projected value
+`p`, for every integer `p`. -/
+theorem accepted_fibre_subsingleton_of_lt (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (p : ℤ) :
+    {z : ℤ × ℤ | z ∈ acceptedPoints α β ω ∧ ptilde α β z = p}.Subsingleton := by
+  haveI := neZero_sq_add_sq α β h
+  haveI := (accepted_fibre_finite α β h hβ ω p).to_subtype
+  have hcard : Nat.card {z : ℤ × ℤ // z ∈ acceptedPoints α β ω ∧ ptilde α β z = p} ≤ 1 := by
+    rw [card_accepted_fibre α β h hβ ω p]
+    exact count_hits_unit_le_one _ _ _ _ hND _
+  exact (Set.subsingleton_coe _).mp (Finite.card_le_one_iff_subsingleton.mp hcard)
+
+/-- **Proof of Theorem `thm:setperiod`, case `N ≥ D`** ("every integer is a projected
+value").  If `N ≥ D`, the set of the projected values of the accepted lattice points is all of
+`ℤ`. -/
+theorem image_ptilde_acceptedPoints_of_ge (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) :
+    ptilde α β '' acceptedPoints α β ω = Set.univ := by
+  haveI := neZero_sq_add_sq α β h
+  rw [image_ptilde_acceptedPoints α β h hβ ω]
+  ext p
+  simp only [Set.mem_setOf_eq, Set.mem_univ, iff_true]
+  exact one_le_count_hits_unit _ _ _ _ hDN _
 
 /-! ### Remark `rem:boundary`: the case `N = D` -/
 

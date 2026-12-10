@@ -9,6 +9,8 @@ General facts about periods of `ℤ`-indexed sequences that the later files use.
   paper: the minimal period divides every period, for sequences with values in an
   arbitrary type.  `hasPeriodLength_dvd_of_isPeriod` is the same for integer
   sequences.  `hasPeriodLength_unique`: a sequence has at most one period length.
+* `exists_addSubgroup_shift_fixes` -- from the proof of that lemma: the integers `k`
+  for which the index shift by `k` fixes a sequence form a subgroup of `ℤ`.
 * `IsPeriodOf`, `HasPeriodLengthOf` -- periods and the period length of
   Definition `def:period` for sequences with values in an arbitrary type (the
   Euclidean gaps are real numbers).  For integer sequences they are `IsPeriod`
@@ -16,10 +18,11 @@ General facts about periods of `ℤ`-indexed sequences that the later files use.
   `hasPeriodLengthOf_iff_hasPeriodLength`).  A shift of the index and an injective
   map of the values do not change them (`isPeriodOf_shift`,
   `isPeriodOf_comp_injective`, `hasPeriodLengthOf_comp_injective`).
-* `exists_shift_eq_ediv`, `hasPeriodLength_gap_ediv` -- the sequence "each
-  integer repeated `q` times" of the proof of Theorem `thm:degenerate`: up to a
-  shift of the index it is `i ↦ ⌊i / q⌋`, and its gap sequence `0, …, 0, 1` has
-  minimal period `q`.
+* `exists_shift_eq_ediv`, `gap_ediv_eq_ite`, `hasPeriodLength_gap_ediv` -- the
+  sequence that lists each integer `q` times, from the proof of Theorem
+  `thm:degenerate` (`q = N / D`): up to a shift of the index it is `i ↦ ⌊i / q⌋`; its gap after
+  the index `i` is `1` if `q ∣ i + 1` and `0` otherwise, which is the gap sequence
+  `0, …, 0, 1`; and this gap sequence has minimal period `q`.
 -/
 
 namespace CutAndProject
@@ -50,6 +53,19 @@ private lemma isPeriodOf_add_mul {γ : Type*} {f : ℤ → γ} {L : ℕ} (hL : I
     congr 1
     push_cast
     ring
+
+/-- Proof of Lemma `lem:minperiod_divides_periods`: the integers `k` for which the index shift
+by `k` fixes the sequence form a subgroup of `ℤ`.  Every period `L` of the sequence is such a
+`k`, by the definition of `IsPeriodOf`. -/
+theorem exists_addSubgroup_shift_fixes {γ : Type*} (f : ℤ → γ) :
+    ∃ H : AddSubgroup ℤ, ∀ k : ℤ, k ∈ H ↔ ∀ i : ℤ, f (i + k) = f i := by
+  refine ⟨{ carrier := {k | ∀ i, f (i + k) = f i}
+            zero_mem' := fun i => by rw [add_zero]
+            add_mem' := fun {a b} ha hb i => by rw [← add_assoc, hb, ha]
+            neg_mem' := fun {a} ha i => ?_ }, fun k => Iff.rfl⟩
+  have h := ha (i + -a)
+  rw [neg_add_cancel_right] at h
+  exact h.symm
 
 /-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
 divides every period.  The values of the sequence may lie in an arbitrary type. -/
@@ -141,6 +157,25 @@ lemma exists_shift_eq_ediv {s : ℤ → ℤ} (hs : Monotone s) {q : ℕ} (hq : 0
     rw [ediv_fibre_eq_Ico hq p, Set.ncard_coe_finset, Int.card_Ico]
     simp
   exact exists_shift_of_monotone hs ht hfin htfin fun p => (hcard p).trans (htcard p).symm
+
+/-- The gap sequence of the sequence that lists each integer `q` times is `0, …, 0, 1` with
+`q − 1` zeros (the displayed gap pattern in the proof of Theorem `thm:degenerate`, where
+`q = N / D`): the gap after the index `i` is `1` if `q` divides `i + 1`, and `0` otherwise. -/
+lemma gap_ediv_eq_ite (q : ℕ) (hq : 0 < q) (i : ℤ) :
+    (i + 1) / (q : ℤ) - i / (q : ℤ) = if (q : ℤ) ∣ i + 1 then 1 else 0 := by
+  have hq' : (0 : ℤ) < q := by exact_mod_cast hq
+  have h1 := Int.emod_add_mul_ediv i q
+  have h2 := Int.emod_add_mul_ediv (i + 1) q
+  have h3 := Int.emod_nonneg i hq'.ne'
+  have h4 := Int.emod_lt_of_pos i hq'
+  have h5 := Int.emod_nonneg (i + 1) hq'.ne'
+  have h6 := Int.emod_lt_of_pos (i + 1) hq'
+  split_ifs with hd
+  · have h0 : (i + 1) % (q : ℤ) = 0 := Int.emod_eq_zero_of_dvd hd
+    nlinarith
+  · have h0 : (i + 1) % (q : ℤ) ≠ 0 := fun h => hd (Int.dvd_of_emod_eq_zero h)
+    have h7 : 0 < (i + 1) % (q : ℤ) := lt_of_le_of_ne h5 (Ne.symm h0)
+    nlinarith
 
 /-- The gap sequence `0, …, 0, 1` (with `q − 1` zeros) has minimal period `q`. -/
 lemma hasPeriodLength_gap_ediv (q : ℕ) (hq : 0 < q) :

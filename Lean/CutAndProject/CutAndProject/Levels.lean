@@ -15,6 +15,7 @@ Every statement takes the set as `S` together with
 Section 2 (`mem_acceptedPoints_iff_levels`) and a shifted strip (Corollary
 `cor:offset`) can be plugged in as they are.
 
+* `neZero_sq_add_sq` -- `D = α² + β²` is positive for coprime `α`, `β`.
 * `levels_fibre_finite`, `levels_fibre_ncard`, `image_ptilde_levels` -- Steps 1
   and 2 of the paper (equations `eq:r_range`, `eq:solution`, `eq:residue`): the
   number of points of `S` with projection `p̃ = p` is the hit counter at the
@@ -33,6 +34,14 @@ Section 2 (`mem_acceptedPoints_iff_levels`) and a shifted strip (Corollary
   behind the periods: `p̃_s^{(i+N)} = p̃_s^{(i)} + D` (proof of Proposition
   `prop:generic_period`), and for `D ∣ N` every integer is listed `N / D` times
   (proof of Theorem `thm:degenerate`).
+* `ptilde_enumeration_gap_of_dvd` -- hence, for `D ∣ N`, the gap sequence is
+  `0, …, 0, 1` with `N / D − 1` zeros, repeated (proof of Theorem
+  `thm:degenerate`).
+* `ptilde_enumeration_eq_windowSeq`, `isPeriod_gap_levels` -- proof of
+  Proposition `prop:generic_period`: up to a translation of the index, the
+  enumerated projected values are the model sequence
+  `p̃_s^{(kN + j)} = kD + v_j` of `Window.lean`, and `N` is a period of the gap
+  sequence, whether `D` divides `N` or not.
 
 The period theorems need no hypothesis `a ≤ b`: an enumeration by `ℤ` makes the
 set `S` nonempty.
@@ -220,6 +229,38 @@ theorem ptilde_enumeration_eq_ediv (α β : ℕ) (h : Nat.Coprime α β) (a b : 
       (i + k) / (((b + 1 - a).toNat / (α ^ 2 + β ^ 2) : ℕ) : ℤ) := by
   haveI := neZero_sq_add_sq α β h
   exact (isWindowEnum_of_enumeration α β h a b S hS e he).exists_shift_eq_ediv hdvd
+
+/-- Proof of Theorem `thm:degenerate`: if `D ∣ N`, the gap sequence is `0, …, 0, 1` with
+`N / D − 1` zeros, repeated: after a translation of the index by some `c`, the gap after the
+index `i` is `1` if `N / D` divides `i + c + 1`, and `0` otherwise. -/
+theorem ptilde_enumeration_gap_of_dvd (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (hdvd : (α ^ 2 + β ^ 2) ∣ (b + 1 - a).toNat)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
+    ∃ c : ℤ, ∀ i, ptilde α β (e (i + 1)) - ptilde α β (e i) =
+      if (((b + 1 - a).toNat / (α ^ 2 + β ^ 2) : ℕ) : ℤ) ∣ i + c + 1 then 1 else 0 := by
+  haveI := neZero_sq_add_sq α β h
+  exact (isWindowEnum_of_enumeration α β h a b S hS e he).exists_shift_gap_eq_ite hdvd
+
+/-- Proof of Proposition `prop:generic_period`: after a translation of the index, the
+enumerated projected values are the model sequence `p̃_s^{(kN + j)} = kD + v_j` of the window
+(`windowSeq_mul_add`). -/
+theorem ptilde_enumeration_eq_windowSeq (α β : ℕ) (h : Nat.Coprime α β)
+    [NeZero (α ^ 2 + β ^ 2)] (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
+    ∃ c : ℤ, ∀ i, ptilde α β (e i) = windowSeq (α ^ 2 + β ^ 2) (multiplier α β h)
+      (a : ZMod (α ^ 2 + β ^ 2)).val (b + 1 - a).toNat (i + c) :=
+  (isWindowEnum_of_enumeration α β h a b S hS e he).exists_shift_eq_windowSeq
+
+/-- Proof of Proposition `prop:generic_period`: `N = b + 1 − a` is a period of the gap
+sequence, whether `D` divides `N` or not. -/
+theorem isPeriod_gap_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+    (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
+    IsPeriod (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) (b + 1 - a).toNat := by
+  haveI := neZero_sq_add_sq α β h
+  exact (isWindowEnum_of_enumeration α β h a b S hS e he).isPeriod_gap
 
 /-- The strip of Section 2 is the set of lattice points with level in `[−⌊ωβ⌋, ⌊ωα⌋]`
 (equation `eq:r_range`). -/

@@ -244,7 +244,7 @@ The set of \emph{accepted lattice points} is
 The interval is closed: lattice points lying on either bounding line are
 accepted.  This closed-boundary convention underlies the count
 \(N = \lfloor\omega\alpha\rfloor + \lfloor\omega\beta\rfloor + 1\) of
-admissible levels derived in Section~\ref{sec:mainresult}.
+admissible levels derived in Section~\ref{subsec:step1}.
 Figure~\ref{fig:construction} illustrates the construction for
 \((\alpha, \beta, \omega) = (2, 1, 1)\).
 
@@ -356,9 +356,9 @@ line, and we treat both in this paper.
 
 \begin{description}
     \item[Multiset convention.]  Projected values are counted with
-    multiplicity.  Thus, if two distinct accepted lattice points have the
-    same projected coordinate, they contribute two consecutive entries to
-    the sorted sequence and produce a zero gap.  Equivalently, we study the
+    multiplicity.  Thus, if \(k \ge 2\) distinct accepted lattice points have
+    the same projected coordinate, they contribute \(k\) consecutive entries to
+    the sorted sequence and produce \(k - 1\) zero gaps.  Equivalently, we study the
     gap sequence of the projected lattice-point \emph{multiset}.
 
     \item[Set convention.]  Coincident projected values are identified, so
@@ -513,8 +513,9 @@ The quantity \(N\) equals
 \]
 the number of integers in the range of the invariant
 \(r = \alpha x - \beta y\) (see Section~\ref{subsec:step1}).
-Geometrically, \(N\) counts the number of tracks, namely the parallel arithmetic progressions of
-projected values counted with multiplicity (see Figure~\ref{fig:tracks}).
+Geometrically, \(N\) counts the number of tracks, i.e.\ the sets of accepted lattice points
+sharing one value of \(r\); the \(\tilde{p}\)-values of each track form an arithmetic
+progression with common difference \(D\) (see Figure~\ref{fig:tracks}).
 \end{remark}
 
 \begin{remark}[Interpretation of \(D\)]\label{rem:D}
@@ -661,7 +662,7 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
   invariant \(r = \alpha x - \beta y\).  Each coloured line is a \emph{track}:
   the set of accepted lattice points sharing one value of \(r\).  The four
   admissible values \(r \in \{-1, 0, 1, 2\}\) give \(N = 4\) tracks, all
-  parallel to the projection direction \((\beta, \alpha) = (1, 2)\) (purple
+  parallel to the direction \((\beta, \alpha) = (1, 2)\) of the line~\(f\) (purple
   arrow).  Step~2 of the proof shows that the projected
   \(\tilde{p}\)-values along a single track form an arithmetic progression
   with common difference \(D = \alpha^2 + \beta^2 = 5\).}
@@ -695,7 +696,7 @@ automatic: from~\eqref{eq:residue},
     \alpha\tilde{p} - \beta r
     \;\equiv\;
     -\alpha^2\beta^{-1}r - \beta r
-    \;=\;
+    \;\equiv\;
     -(\alpha^2 + \beta^2)\beta^{-1}r
     \;\equiv\; 0 \pmod{D},
 \]
@@ -884,7 +885,7 @@ by Lemma~\ref{lem:minperiod_divides_periods} the minimal period
 
 \medskip
 \noindent\textbf{Minimality.}
-We now prove that no proper divisor of \(N\) is a period, using a
+We now prove that the minimal period is not smaller than \(N\), using a
 multiplicity-function argument on \(\mathbb{Z}/D\mathbb{Z}\).  Since the
 multiset of residues comes from \(N\) consecutive integers under
 multiplication by the unit \(m\), it is convenient to relabel coordinates
@@ -1029,16 +1030,16 @@ Equivalently, the relabeled function \(\hat{\mu}\) satisfies
 \[
     \hat{\mu}(x+\tau)=\hat{\mu}(x), \qquad \tau := m^{-1}\sigma \pmod D.
 \]
-Since \(m\) is invertible modulo~\(D\) and \(0<\sigma<D\), we have
-\(\tau\not\equiv 0\pmod D\).
-Therefore its heavy set \(H\) must satisfy \(H+\tau = H\).
+By this invariance, the heavy set \(H\) of \(\hat{\mu}\) satisfies
+\(H+\tau = H\).  Since \(m\) is invertible modulo~\(D\) and
+\(0<\sigma<D\), we have \(\tau\not\equiv 0\pmod D\).
 
 But \(H\) is a cyclic interval of length \(s\) with \(0 < s < D\), so
 by Lemma~\ref{lem:cyclic_interval_stabilizer} the equality
 \(H + \tau = H\) forces \(\tau \equiv 0 \pmod{D}\).
 
-This contradiction shows that no proper divisor \(\lambda_0 < N\) can be a
-period.  Since \(N\) is a period, it follows that the minimal period is
+This contradiction shows that the minimal period is not smaller than
+\(N\).  Since \(N\) is a period, it follows that the minimal period is
 \[
     \lambda = N.
 \]
@@ -1056,7 +1057,7 @@ If \(D \mid N\), then \(\lambda = N/D\).
 By Lemma~\ref{lem:uniform}, every residue class
 \(c \in \mathbb{Z}/D\mathbb{Z}\) is hit exactly \(N/D\) times.  Consequently,
 each residue class contributes \(N/D\) projected multiset entries per
-interval of length~\(D\) on the \(\tilde{p}\)-axis, and every integer
+half-open interval of length~\(D\) on the \(\tilde{p}\)-axis, and every integer
 \(\tilde{p}\) is achieved with multiplicity~\(N/D\).
 
 The sorted sequence of \(\tilde{p}\)-values, counted with multiplicity, thus
@@ -1161,13 +1162,14 @@ has minimal period
 \end{theorem}
 
 \begin{proof}
-Write \(N = qD + s\) with \(0 \le s < D\) as in
-Section~\ref{subsec:step5}, and
+Write \(N = qD + s\) with \(0 \le s < D\) (the notation of
+Section~\ref{subsec:step5}, where \(s > 0\)), and
 let \(\mu \colon \mathbb{Z}/D\mathbb{Z} \to \mathbb{N}_0\) be the
 multiplicity function defined there.
 
 \smallskip
-\noindent\emph{Case \(N < D\).}  Then \(q = 0\), so by
+\noindent\emph{Case \(N < D\).}  Then \(q = 0\) and \(D \nmid N\)
+(as \(0 < N < D\)), so by
 Lemma~\ref{lem:nonuniform} the function \(\mu\) takes values in
 \(\{0, 1\}\): exactly \(N\) residue classes are hit once, and the
 remaining \(D - N\) are hit zero times.  Hence in the bi-infinite multiset
@@ -1175,7 +1177,7 @@ no integer occurs with multiplicity greater than one, and the underlying
 set coincides with the multiset (as \(\mathbb{Z}\)-indexed sequences,
 after a possible translation of the index).  In particular
 \(\lambda_{\mathrm{set}} = \lambda_{\mathrm{multiset}}\).  Since
-\(0 < N < D\) implies \(D \nmid N\), Theorem~\ref{thm:main} gives
+\(D \nmid N\), Theorem~\ref{thm:main} gives
 \(\lambda_{\mathrm{multiset}} = N\).  Thus
 \(\lambda_{\mathrm{set}} = N\).
 
@@ -1254,7 +1256,7 @@ multiplicity \(2\) and the remaining \(21\) classes with
 multiplicity \(1\).
 
 \medskip
-\noindent\emph{Multiset side.}  Within each length-\(D\) window of the
+\noindent\emph{Multiset side.}  Within each half-open window of length~\(D\) on the
 \(\tilde{p}\)-axis, the \(N = 29\) projected entries (counted with
 multiplicity) include four duplicated values: each of the four
 heavy residue classes contributes a coincident pair, hence a zero
@@ -1897,7 +1899,7 @@ the strip~\eqref{eq:points} and mention neither residues nor the residue
 model (see Section~\ref{subsec:lean_scope} for the precise scope).
 The irrational case (Proposition~\ref{prop:irrational}) is formalized
 in \texttt{Irrational.lean}.  With eleven further files for the
-corollaries, remarks and examples, the formalization comprises about 10{,}500
+corollaries, remarks and examples, the formalization comprises about 11{,}400
 lines of verified code with no \texttt{sorry} axioms, available in
 the accompanying code repository~\cite{Kunert2026} under
 \texttt{Lean/CutAndProject/}.

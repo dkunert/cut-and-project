@@ -2,13 +2,13 @@ import CutAndProject.GapValues
 import CutAndProject.Remarks
 
 /-!
-# The worked examples of the paper
+# The worked examples and the figures of the paper
 
 Every example of the paper is evaluated here on the numbers that the paper
-prints.  The statements use the definitions of the other files
-(`acceptedPoints`, `acceptedPointsShifted`, `levelCount`, `mRep`, `c_r`,
-`FareyConsecutive`, `fareyGamma`, `gapBlock`, …), so each of them checks that
-the Lean definition is the object of the paper.
+prints, and so are the parameter sets of its four figures.  The statements use
+the definitions of the other files (`acceptedPoints`, `acceptedPointsShifted`,
+`levelCount`, `mRep`, `c_r`, `FareyConsecutive`, `fareyGamma`, `gapBlock`, …),
+so each of them checks that the Lean definition is the object of the paper.
 
 * Examples `ex:degenerate` and `ex:degenerate2` (Section 5):
   `example_degenerate_levelNumber`, `example_degenerate`,
@@ -37,6 +37,16 @@ the Lean definition is the object of the paper.
   `example_gapvalues_order`, `example_gapvalues_order_zero`,
   `example_gapvalues_gaps`, `example_gapvalues_order_zero_multiset`,
   `example_gapvalues_gaps_multiset`.
+* Figures `fig:construction` and `fig:tracks` (both for
+  `(α, β, ω) = (2, 1, 1)`): `figure_tracks_levelNumber`, `figure_tracks_levels`,
+  `figure_construction_strip`, `figure_construction_points`.
+* Figure `fig:multiset-vs-set` (`(α, β) = (1, 2)` and `ω ∈ [2, 5/2)`):
+  `figure_conventions_levelNumber`, `figure_conventions_levels`,
+  `figure_conventions_m`, `figure_conventions_multiplicities`,
+  `figure_conventions_block`, `figure_conventions_set_gaps`.
+* Figure `fig:heavy-set` (`(α, β, ω) = (3, 2, 17/3)`):
+  `figure_heavy_levelNumber`, `figure_heavy_levels`, `figure_heavy_m`,
+  `figure_heavy_set`.
 
 In the names, `_block` marks a statement on the multiset of the gaps of a
 block, and `_gaps` a statement on the gap sequence itself.
@@ -717,6 +727,143 @@ theorem example_gapvalues_gaps_multiset
       ptilde 2 3 (e (i + 5)) - ptilde 2 3 (e (i + 4)) = 2 ∧
       ptilde 2 3 (e (i + 6)) - ptilde 2 3 (e (i + 5)) = 3 :=
   example_gapvalues_gaps _ (gapvalues_strictMono e he) (range_ptilde_enumeration e) i hi
+
+/-! ### The figures -/
+
+/-- Figures `fig:construction` and `fig:tracks`, `(α, β, ω) = (2, 1, 1)`: `⌊ωα⌋ = 2`,
+`⌊ωβ⌋ = 1`, `N = 2 + 1 + 1 = 4` and `D = 4 + 1 = 5`. -/
+theorem figure_tracks_levelNumber :
+    ⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 2 ∧ ⌊(1 : ℝ) * ((1 : ℕ) : ℝ)⌋ = 1 ∧
+      (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 4 ∧
+      2 ^ 2 + 1 ^ 2 = 5 := by
+  have h2 : ⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 2 := by norm_num
+  have h1 : ⌊(1 : ℝ) * ((1 : ℕ) : ℝ)⌋ = 1 := by norm_num
+  exact ⟨h2, h1, levelNumber_eq h2 h1 (by decide), by decide⟩
+
+/-- Figure `fig:tracks`: the admissible values of the invariant are `r ∈ {−1, 0, 1, 2}`,
+which give the `N = 4` tracks. -/
+theorem figure_tracks_levels (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 2 1 1 ↔ invariant 2 1 z ∈ Finset.Icc (-1) 2 :=
+  mem_acceptedPoints_iff_Icc one_pos (by norm_num) (by norm_num) z
+
+/-- Figure `fig:construction`: for `(α, β, ω) = (2, 1, 1)` the closed strip is
+`l(x) = 2x − 2 ≤ y ≤ 2x + 1 = u(x)`. -/
+theorem figure_construction_strip (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 2 1 1 ↔ 2 * z.1 - 2 ≤ z.2 ∧ z.2 ≤ 2 * z.1 + 1 := by
+  rw [figure_tracks_levels, Finset.mem_Icc]
+  simp only [invariant]
+  push_cast
+  omega
+
+/-- Figure `fig:construction`: the accepted lattice points with `0 ≤ x ≤ 3` are the sixteen
+points drawn in the figure. -/
+theorem figure_construction_points (z : ℤ × ℤ) (h0 : 0 ≤ z.1) (h3 : z.1 ≤ 3) :
+    z ∈ acceptedPoints 2 1 1 ↔
+      z ∈ ({(0, -2), (0, -1), (0, 0), (0, 1), (1, 0), (1, 1), (1, 2), (1, 3),
+        (2, 2), (2, 3), (2, 4), (2, 5), (3, 4), (3, 5), (3, 6), (3, 7)} : Set (ℤ × ℤ)) := by
+  obtain ⟨x, y⟩ := z
+  rw [figure_construction_strip]
+  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Prod.mk.injEq]
+  dsimp only at h0 h3 ⊢
+  constructor
+  · -- four values of `x`, and four values of `y` for each
+    rintro ⟨h1, h2⟩
+    interval_cases x <;> interval_cases y <;> decide
+  · intro h
+    omega
+
+/-- Figure `fig:multiset-vs-set`, `(α, β) = (1, 2)` and `ω ∈ [2, 5/2)`: `⌊ωα⌋ = 2`,
+`⌊ωβ⌋ = 4`, `N = 2 + 4 + 1 = 7` and `D = 1 + 4 = 5`. -/
+theorem figure_conventions_levelNumber (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2) :
+    ⌊ω * ((1 : ℕ) : ℝ)⌋ = 2 ∧ ⌊ω * ((2 : ℕ) : ℝ)⌋ = 4 ∧
+      (⌊ω * ((1 : ℕ) : ℝ)⌋ + ⌊ω * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 7 ∧ 1 ^ 2 + 2 ^ 2 = 5 := by
+  have h1 : ⌊ω * ((1 : ℕ) : ℝ)⌋ = 2 := by
+    rw [Int.floor_eq_iff]
+    push_cast
+    constructor <;> linarith
+  have h4 : ⌊ω * ((2 : ℕ) : ℝ)⌋ = 4 := by
+    rw [Int.floor_eq_iff]
+    push_cast
+    constructor <;> linarith
+  exact ⟨h1, h4, levelNumber_eq h1 h4 (by decide), by decide⟩
+
+/-- Figure `fig:multiset-vs-set`: the strip consists of the lattice points with level
+`r = −4, …, 2`; these are the `N = 7` levels. -/
+theorem figure_conventions_levels (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2) (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 1 2 ω ↔ invariant 1 2 z ∈ Finset.Icc (-4) 2 :=
+  mem_acceptedPoints_iff_Icc two_pos (figure_conventions_levelNumber ω h2 h52).2.1
+    (figure_conventions_levelNumber ω h2 h52).1 z
+
+/-- Figure `fig:multiset-vs-set`: `m = 2`. -/
+theorem figure_conventions_m : mRep 1 2 (by decide) = 2 :=
+  mRep_eq_of_mul_beta 1 2 _ 2 (by norm_num) (by decide)
+
+/-- Figure `fig:multiset-vs-set`: the residue classes `0, 1, 2, 3, 4` are hit
+`1, 1, 2, 1, 2` times. -/
+theorem figure_conventions_multiplicities (c : ZMod (1 ^ 2 + 2 ^ 2)) :
+    ((Finset.Icc (-4 : ℤ) 2).filter (fun r => c_r 1 2 (by decide) r = c)).card =
+      if c = 2 ∨ c = 4 then 2 else 1 := by
+  simp only [c_r_eq_mRep_mul, figure_conventions_m]
+  revert c
+  decide
+
+/-- Figure `fig:multiset-vs-set`, top (multiset convention): every block of `N = 7` gaps has
+two zero gaps and five gaps `1`. -/
+theorem figure_conventions_block (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2)
+    (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 1 2 ω})
+    (he : Monotone (fun i => ptilde 1 2 (e i))) (i : ℤ) :
+    gapBlock (fun j => ptilde 1 2 (e j)) i 7 =
+      Multiset.replicate 5 1 + Multiset.replicate 2 0 := by
+  have hN := (figure_conventions_levelNumber ω h2 h52).2.2.1
+  have key := cor_gapvalues_ge_multiset 1 2 (by decide) two_pos ω (by rw [hN]; decide) e he i
+  rw [hN] at key
+  exact key
+
+/-- Figure `fig:multiset-vs-set`, bottom (set convention): every class is hit, so all gaps
+equal `1`.  The hypotheses on `ω` are the parameter set of the figure; the conclusion uses
+only `N ≥ D` (Corollary `cor:gapvalues`). -/
+theorem figure_conventions_set_gaps (ω : ℝ) (h2 : 2 ≤ ω) (h52 : ω < 5 / 2) (s : ℤ → ℤ)
+    (hs : StrictMono s) (hrange : Set.range s = ptilde 1 2 '' acceptedPoints 1 2 ω) (i : ℤ) :
+    s (i + 1) - s i = 1 :=
+  cor_gapvalues_ge_set 1 2 (by decide) two_pos ω
+    (by rw [(figure_conventions_levelNumber ω h2 h52).2.2.1]; decide) s hs hrange i
+
+/-- Figure `fig:heavy-set`, `(α, β, ω) = (3, 2, 17/3)`: `⌊ωα⌋ = 17`, `⌊ωβ⌋ = ⌊34/3⌋ = 11`,
+`N = 17 + 11 + 1 = 29`, `D = 9 + 4 = 13` and `N = qD + s` with `q = 2`, `s = 3`. -/
+theorem figure_heavy_levelNumber :
+    ⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ = 17 ∧ ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 11 ∧
+      (⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 29 ∧
+      3 ^ 2 + 2 ^ 2 = 13 ∧
+      (⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat =
+        2 * (3 ^ 2 + 2 ^ 2) + 3 := by
+  have h17 : ⌊(17 / 3 : ℝ) * ((3 : ℕ) : ℝ)⌋ = 17 := by
+    rw [Int.floor_eq_iff]
+    constructor <;> norm_num
+  have h11 : ⌊(17 / 3 : ℝ) * ((2 : ℕ) : ℝ)⌋ = 11 := by
+    rw [Int.floor_eq_iff]
+    constructor <;> norm_num
+  have hN := levelNumber_eq (n := 29) h17 h11 (by decide)
+  exact ⟨h17, h11, hN, by decide, hN.trans (by decide)⟩
+
+/-- Figure `fig:heavy-set`: the strip consists of the lattice points with level
+`r = −11, …, 17`; these are the `N = 29` levels. -/
+theorem figure_heavy_levels (z : ℤ × ℤ) :
+    z ∈ acceptedPoints 3 2 (17 / 3) ↔ invariant 3 2 z ∈ Finset.Icc (-11) 17 :=
+  mem_acceptedPoints_iff_Icc two_pos figure_heavy_levelNumber.2.1 figure_heavy_levelNumber.1 z
+
+/-- Figure `fig:heavy-set`: `m = 5`. -/
+theorem figure_heavy_m : mRep 3 2 (by decide) = 5 :=
+  mRep_eq_of_mul_beta 3 2 _ 5 (by norm_num) (by decide)
+
+/-- Figure `fig:heavy-set`: in the `m`-stepping parametrization `μ̂(x) = μ(m x)` the heavy
+set is `H = {2, 3, 4}`: these classes are hit `q + 1 = 3` times, the other ten `q = 2`
+times. -/
+theorem figure_heavy_set (x : ZMod (3 ^ 2 + 2 ^ 2)) :
+    ((Finset.Icc (-11 : ℤ) 17).filter (fun r => c_r 3 2 (by decide) r = 5 * x)).card =
+      if x = 2 ∨ x = 3 ∨ x = 4 then 3 else 2 := by
+  simp only [c_r_eq_mRep_mul, figure_heavy_m]
+  revert x
+  decide
 
 end Examples
 

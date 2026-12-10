@@ -38,6 +38,9 @@ a rational `q` is read as the fraction `a/b` with `a = q.num` and `b = q.den`.
   `2γ`.
 * `exists_farey_of_unit` -- Corollary `cor:gapvalues` (a), first sentence: for
   `0 < N < D` the two Farey neighbours of `m / D` exist.
+* `sum_gapBlock` -- the `N` gaps of a block sum to `D`, for every number `N` of
+  levels ("`N` consecutive gaps always sum to `D`", proof of Proposition
+  `prop:generic_period`; used for both parts of Corollary `cor:gapvalues`).
 * `window_gap_values_ge`, `window_set_gap_eq_one` -- Corollary
   `cor:gapvalues` (b) for an arbitrary window: for `N ≥ D` every block of `N`
   consecutive multiset gaps consists of `D` ones and `N − D` zeros, and every
@@ -321,7 +324,7 @@ private lemma exists_eq_replicate_one_add_replicate_zero (M : Multiset ℤ)
 
 /-- The `N` gaps of a block sum to `s (i + N) − s i = D`: the sum telescopes, and
 `s (i + N) = s i + D` for every number `N` of levels (`IsWindowEnum.add_N`). -/
-private lemma sum_gapBlock {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
+lemma sum_gapBlock {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowEnum D u r0 N s) (i : ℤ) : (gapBlock s i N).sum = D := by
   have htel := Finset.sum_range_sub (fun k : ℕ => s (i + k)) N
   simp only [Nat.cast_add, Nat.cast_one, Nat.cast_zero, add_zero, ← add_assoc] at htel

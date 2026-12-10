@@ -16,9 +16,11 @@ this sequence is the integer gap sequence of `Strip.lean`, divided by `√D` wit
 * `orthProj_on_line`, `orthProj_residual_orthogonal`,
   `eq_orthProj_of_on_line_of_orthogonal` -- `orthProj` is the orthogonal projection
   onto `f`: the only point of the line whose residual is orthogonal to the line.
+* `orthProj_fst` -- Section 2.2: the first coordinate of the projection of a point
+  `(x, y)` of the plane is the paper's `p_x = β (βx + αy) / (α² + β²)`.
 * `orthProj_toPlane_fst`, `orthProj_toPlane` -- Section 2.2: the projection of a
   lattice point is `(p̃ / D) · (β, α)` with `p̃ = βx + αy`; its first coordinate is
-  the paper's `p_x`.
+  `β p̃ / D`.
 * `euclidDist_direction_sq` -- Remark `rem:D`: `D` is the squared length of the
   direction vector `(β, α)`.
 * `euclidDist_orthProj` -- Section 2.4 and the last part of Remark `rem:gapvalues`:
@@ -26,6 +28,8 @@ this sequence is the integer gap sequence of `Strip.lean`, divided by `√D` wit
   of their values `p̃`, divided by `√D`.
 * `monotone_orthProj_fst_iff` -- Section 2.2: the order along the line is the order
   of `p̃`.
+* `intCast_div_injective` -- dividing by a nonzero constant is injective on the
+  integers, so the passage from integer gaps to Euclidean gaps keeps the periods.
 * `main_theorem_euclidean`, `set_main_theorem_euclidean` -- Theorems `thm:main` and
   `thm:setperiod` for the Euclidean gap sequence.
 * `exists_euclidean_enumeration`, `exists_euclidean_set_enumeration` -- the
@@ -96,7 +100,14 @@ lemma eq_orthProj_of_on_line_of_orthogonal (α β : ℕ) (hβ : 0 < β) (v w : �
   simp only [orthProj]
   field_simp
 
-/-- Section 2.2: `p_x = β (βx + αy) / (α² + β²)`. -/
+/-- Section 2.2: `p_x = β (βx + αy) / (α² + β²)`, for every point `(x, y)` of the plane. -/
+lemma orthProj_fst (α β : ℕ) (v : ℝ × ℝ) :
+    (orthProj α β v).1 =
+      (β : ℝ) * ((β : ℝ) * v.1 + (α : ℝ) * v.2) / ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := by
+  simp only [orthProj]
+  ring
+
+/-- Section 2.2: for a lattice point, `p_x = β p̃ / (α² + β²)` with `p̃ = βx + αy`. -/
 lemma orthProj_toPlane_fst (α β : ℕ) (z : ℤ × ℤ) :
     (orthProj α β (toPlane z)).1 =
       (β : ℝ) * (ptilde α β z : ℝ) / ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := by

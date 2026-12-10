@@ -26,6 +26,8 @@ the two formulas.  Throughout, `N = ⌊ωα⌋ + ⌊ωβ⌋ + 1` and `D = α² +
   `λ = N / D = 1` (Remarks `rem:boundary` and `rem:degenerate_small`).
 * `cor_setlemultiset` -- Corollary `cor:setlemultiset`:
   `λ_set ∣ λ_multiset`, with equality if and only if `N ≤ D`.
+* `set_period_eq_one_or_eq_multiset` -- from the proof of that corollary:
+  `λ_set ∈ {1, λ_multiset}`.
 * `cor_finite`, `cor_finite_set` -- Corollary `cor:finite`: the period length
   exists and is at most `N`.
 * `cor_omega1`, `cor_small_omega`, `cor_medium_omega`, `cor_large_omega` --
@@ -200,6 +202,17 @@ theorem cor_setlemultiset (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (
   subst hm hs
   exact setFormula_dvd_le_eq_multisetFormula _ _ (N_pos_concrete α β ω h_ω)
     (by have := pow_pos hβ 2; omega)
+
+/-- **Proof of Corollary `cor:setlemultiset`** ("In every case
+`λ_set ∈ {1, λ_multiset}`").  For `ω ≥ 0`, the set period length of the strip is `1` or the
+multiset period length. -/
+theorem set_period_eq_one_or_eq_multiset (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
+    (h_ω : 0 ≤ ω) (Lm Ls : ℕ) (hm : IsMultisetPeriodOf α β (acceptedPoints α β ω) Lm)
+    (hs : IsSetPeriodOf α β (acceptedPoints α β ω) Ls) : Ls = 1 ∨ Ls = Lm := by
+  rcases Nat.lt_or_ge (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat (α ^ 2 + β ^ 2) with hlt | hge
+  · exact Or.inr ((cor_setlemultiset α β h hβ ω h_ω Lm Ls hm hs).2.2.mpr hlt.le)
+  · rw [isSetPeriodOf_iff α β h hβ ω h_ω, setPeriod, if_neg (not_lt.mpr hge)] at hs
+    exact Or.inl hs
 
 /-- Formula `eq:formula` gives at most `N`. -/
 private lemma multisetPeriod_le (α β : ℕ) (ω : ℝ) :

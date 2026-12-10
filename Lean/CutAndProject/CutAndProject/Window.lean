@@ -16,13 +16,22 @@ has multiplicity `count_hits_unit D u r0 N p`.
   `v_0 ≤ … ≤ v_{N−1}` of the residues `u · (r0 + i)` and the model sequence
   `p̃_s^{(kN + j)} = kD + v_j` from the proof of Proposition
   `prop:generic_period`.
+* `residueList_length`, `windowV_lt`, `windowV_le_windowV`, `windowSeq_mul_add` --
+  the list has `N` entries, the values `v_j` lie below `D` and are
+  nondecreasing, and the model sequence takes the value `kD + v_j` at the index
+  `kN + j`, `0 ≤ j < N`.
+* `blockSeq_add_N` -- a block sequence (`Strip.lean`) advances by `D` after `N`
+  steps.
 * `isWindowEnum_windowSeq` -- the model sequence is an enumeration of the
   window.  Hence a statement about every enumeration of a window with at least
   one level is not vacuous.
 * `IsWindowEnum.N_pos`, `IsWindowSetEnum.N_pos` -- a window without levels has
   no enumeration.
-* `IsWindowEnum.add_N` -- every enumeration satisfies
-  `p̃_s^{(i+N)} = p̃_s^{(i)} + D` (proof of Proposition `prop:generic_period`).
+* `IsWindowEnum.exists_shift_eq_windowSeq`, `IsWindowEnum.add_N`,
+  `IsWindowEnum.isPeriod_gap` -- proof of Proposition `prop:generic_period`:
+  every enumeration is the model sequence up to a translation of the index; it
+  satisfies `p̃_s^{(i+N)} = p̃_s^{(i)} + D`; hence `N` is a period of its gap
+  sequence, whether `D` divides `N` or not.
 * `exists_equiv_of_fibre_ncard` -- a type whose fibres over `ℤ` are finite and
   as large as the fibres of a sequence `t` can be enumerated along `t`
   (Section 2.4 of the paper).
@@ -30,20 +39,28 @@ has multiplicity `count_hits_unit D u r0 N p`.
 The second part proves both period theorems for every enumeration of such a
 window.
 
+* `cyclic_interval_left_end`, `eq_left_end_of_pred_not_mem` -- proof of Lemma
+  `lem:cyclic_interval_stabilizer`: for `0 < s < D` the left end `x₀` of the
+  cyclic interval `H` lies in `H` and its predecessor does not; and an element
+  of `H` whose predecessor is not in `H` is `x₀`.
 * `eq_zero_of_count_hits_unit_invariant` -- if `D ∤ N`, the multiplicity
   function is invariant under no nonzero translation (the heavy residues form
   a cyclic interval, Lemma `lem:cyclic_interval_stabilizer`).
 * `IsWindowEnum.sigma_of_period` -- a period `L` of the gap sequence
   translates the multiset by some `σ` with `σ N = L D` (the minimality part of
   the proof of Proposition `prop:generic_period`).
-* `IsWindowEnum.exists_shift_eq_ediv` -- if `D ∣ N`, the enumeration lists
-  every integer `N / D` times (proof of Theorem `thm:degenerate`).
+* `IsWindowEnum.exists_shift_eq_ediv`, `IsWindowEnum.exists_shift_gap_eq_ite` --
+  if `D ∣ N`, the enumeration lists every integer `N / D` times, so its gap
+  sequence is `0, …, 0, 1` with `N / D − 1` zeros, repeated (proof of Theorem
+  `thm:degenerate`).
 * `window_main_theorem` -- Theorem `thm:main` for an arbitrary window: the gap
   sequence has minimal period `N / D` if `D ∣ N` (Theorem `thm:degenerate`),
   and `N` otherwise (Proposition `prop:generic_period`).
 * `IsWindowSetEnum.isWindowEnum`, `IsWindowEnum.isWindowSetEnum` -- below `D`
   levels the set enumerations are the multiset enumerations (case `N < D` in
   the proof of Theorem `thm:setperiod`).
+* `IsWindowSetEnum.surjective_of_le` -- with at least `D` levels a set
+  enumeration takes every integer (case `N ≥ D` in that proof).
 * `window_set_main_theorem` -- Theorem `thm:setperiod` for an arbitrary
   window: the set-valued gap sequence has minimal period `N` if `N < D`, and
   `1` otherwise.
@@ -97,7 +114,7 @@ def windowSeq (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) : ℤ → ℤ :
   blockSeq N D (windowV D u r0 N)
 
 /-- The residue list has one entry for every level of the window. -/
-private lemma residueList_length (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) :
+lemma residueList_length (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) :
     (residueList D u r0 N).length = N := by
   unfold residueList
   rw [Multiset.length_sort, Multiset.card_map, Multiset.card_range]
@@ -122,7 +139,7 @@ private lemma residueList_count (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : �
   exact congrArg _ (Multiset.filter_congr fun _ _ => eq_comm)
 
 /-- The values of one block lie below `D`. -/
-private lemma windowV_lt (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℕ) (hk : k < N) :
+lemma windowV_lt (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℕ) (hk : k < N) :
     windowV D u r0 N k < D := by
   have hk' : k < (residueList D u r0 N).length := by rwa [residueList_length]
   unfold windowV
@@ -130,7 +147,7 @@ private lemma windowV_lt (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k :
   exact residueList_lt D u r0 N (List.getElem_mem hk')
 
 /-- The values of one block are nondecreasing: `v_0 ≤ … ≤ v_{N−1}`. -/
-private lemma windowV_le_windowV (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k k' : ℕ)
+lemma windowV_le_windowV (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k k' : ℕ)
     (hkk' : k ≤ k') (hk' : k' < N) : windowV D u r0 N k ≤ windowV D u r0 N k' := by
   rcases hkk'.eq_or_lt with rfl | hlt
   · exact le_rfl
@@ -140,6 +157,22 @@ private lemma windowV_le_windowV (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : �
     unfold windowV
     rw [List.getD_eq_getElem _ _ hl, List.getD_eq_getElem _ _ hl']
     exact List.pairwise_iff_getElem.mp hsorted k k' hl hl' hlt
+
+/-- The model sequence in the notation of the paper: `p̃_s^{(kN + j)} = kD + v_j` for
+`0 ≤ j < N`. -/
+lemma windowSeq_mul_add (D : ℕ) [NeZero D] (u : (ZMod D)ˣ) (r0 N : ℕ) (k : ℤ) (j : ℕ)
+    (hj : j < N) :
+    windowSeq D u r0 N (k * (N : ℤ) + (j : ℤ)) = k * (D : ℤ) + (windowV D u r0 N j : ℤ) := by
+  have hj0 : (0 : ℤ) ≤ (j : ℤ) := Int.natCast_nonneg j
+  have hjN : (j : ℤ) < (N : ℤ) := by exact_mod_cast hj
+  have hmod : (k * (N : ℤ) + (j : ℤ)) % (N : ℤ) = (j : ℤ) := by
+    rw [add_comm, Int.add_mul_emod_self_right, Int.emod_eq_of_lt hj0 hjN]
+  have hdiv : (k * (N : ℤ) + (j : ℤ)) / (N : ℤ) = k := by
+    rw [add_comm, Int.add_mul_ediv_right _ _ (by omega), Int.ediv_eq_zero_of_lt hj0 hjN,
+      zero_add]
+  unfold windowSeq blockSeq
+  rw [hmod, hdiv, Int.toNat_natCast]
+  ring
 
 /-- The number of positions of a list that carry the value `v` is the multiplicity of `v` in
 the list. -/
@@ -222,6 +255,16 @@ lemma IsWindowSetEnum.N_pos {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {
   rw [hs.range_eq] at hmem
   simp [count_hits_unit] at hmem
 
+/-- Proof of Proposition `prop:generic_period`: after a translation of the index, every
+enumeration of the window is the model sequence `p̃_s^{(kN + j)} = kD + v_j`
+(`windowSeq_mul_add`). -/
+theorem IsWindowEnum.exists_shift_eq_windowSeq {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) :
+    ∃ c : ℤ, ∀ i, s i = windowSeq D u r0 N (i + c) := by
+  have hmodel := isWindowEnum_windowSeq D u r0 N hs.N_pos
+  exact exists_shift_of_monotone hs.mono hmodel.mono hs.fibre_finite
+    hmodel.fibre_finite fun p => (hs.fibre_ncard p).trans (hmodel.fibre_ncard p).symm
+
 /-- `p̃_s^{(i+N)} = p̃_s^{(i)} + D` (proof of Proposition `prop:generic_period`). -/
 theorem IsWindowEnum.add_N {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s : ℤ → ℤ}
     (hs : IsWindowEnum D u r0 N s) (i : ℤ) : s (i + N) = s i + D := by
@@ -232,6 +275,15 @@ theorem IsWindowEnum.add_N {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s
     hmodel.fibre_finite fun p => (hs.fibre_ncard p).trans (hmodel.fibre_ncard p).symm
   rw [hk (i + N), hk i, add_right_comm]
   exact blockSeq_add_N N D _ hN (i + k)
+
+/-- Proof of Proposition `prop:generic_period`: `N` is a period of the gap sequence of every
+enumeration of the window, whether `D` divides `N` or not. -/
+theorem IsWindowEnum.isPeriod_gap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) : IsPeriod (fun i => s (i + 1) - s i) N := by
+  refine ⟨hs.N_pos, fun i => ?_⟩
+  change s (i + N + 1) - s (i + N) = s (i + 1) - s i
+  rw [add_right_comm, hs.add_N, hs.add_N]
+  ring
 
 /-- A type whose fibres over `ℤ` are finite and have the cardinalities of the fibres of the
 sequence `t` can be enumerated along `t` (Section 2.4: "it therefore admits a nondecreasing
@@ -259,6 +311,41 @@ end WindowModel
 section WindowPeriod
 
 /-! ### The period theorems for an arbitrary window -/
+
+/-- Proof of Lemma `lem:cyclic_interval_stabilizer`: for `0 < s < D`, the left end `x₀` of the
+cyclic interval `H = {x₀, x₀ + 1, …, x₀ + s − 1}` lies in `H`, and its predecessor `x₀ − 1`
+does not. -/
+lemma cyclic_interval_left_end (D s : ℕ) [NeZero D] (x0 : ZMod D) (h_s_pos : 0 < s)
+    (h_s_lt : s < D) : x0 ∈ cyclic_interval D s x0 ∧ x0 - 1 ∉ cyclic_interval D s x0 := by
+  constructor
+  · rw [cyclic_interval_mem]
+    exact ⟨0, h_s_pos, by rw [Nat.cast_zero, add_zero]⟩
+  · intro hmem
+    rw [cyclic_interval_mem] at hmem
+    obtain ⟨i, hi, heq⟩ := hmem
+    -- `x₀ − 1 = x₀ + i` gives `i + 1 ≡ 0 (mod D)` with `0 < i + 1 ≤ s < D`
+    have h1 : ((i + 1 : ℕ) : ZMod D) = 0 := by
+      push_cast
+      linear_combination -heq
+    have h2 : D ∣ i + 1 := (ZMod.natCast_eq_zero_iff _ _).mp h1
+    have := Nat.le_of_dvd (Nat.succ_pos i) h2
+    omega
+
+/-- Proof of Lemma `lem:cyclic_interval_stabilizer`: an element of the cyclic interval `H`
+whose predecessor is not in `H` is the left end `x₀`.  With `cyclic_interval_left_end`: for
+`0 < s < D`, the left end is the only element of `H` whose predecessor is not in `H`. -/
+lemma eq_left_end_of_pred_not_mem (D s : ℕ) [NeZero D] (x0 y : ZMod D)
+    (hy : y ∈ cyclic_interval D s x0) (hy' : y - 1 ∉ cyclic_interval D s x0) : y = x0 := by
+  rw [cyclic_interval_mem] at hy
+  obtain ⟨i, hi, rfl⟩ := hy
+  rcases Nat.eq_zero_or_pos i with rfl | hpos
+  · rw [Nat.cast_zero, add_zero]
+  · exfalso
+    apply hy'
+    rw [cyclic_interval_mem]
+    refine ⟨i - 1, by omega, ?_⟩
+    rw [Nat.cast_sub hpos, Nat.cast_one]
+    ring
 
 /-- If `D ∤ N`, the multiplicity function is invariant under no nonzero translation
 (heavy set = cyclic interval, Lemma `lem:cyclic_interval_stabilizer`). -/
@@ -362,6 +449,19 @@ theorem IsWindowEnum.exists_shift_eq_ediv {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} 
   have hq : 0 < N / D := hs.div_pos hdvd
   exact CutAndProject.exists_shift_eq_ediv hs.mono hq hs.fibre_finite fun p => by
     rw [hs.fibre_ncard, uniform_residue_distribution_unit D u r0 N hdvd]
+
+/-- Proof of Theorem `thm:degenerate`: if `D ∣ N`, the gap sequence of every enumeration of
+the window is `0, …, 0, 1` with `N / D − 1` zeros, repeated: after a translation of the index
+by some `c`, the gap after the index `i` is `1` if `N / D` divides `i + c + 1`, and `0`
+otherwise. -/
+theorem IsWindowEnum.exists_shift_gap_eq_ite {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (hdvd : D ∣ N) :
+    ∃ c : ℤ, ∀ i, s (i + 1) - s i = if ((N / D : ℕ) : ℤ) ∣ i + c + 1 then 1 else 0 := by
+  have hq : 0 < N / D := Nat.div_pos (Nat.le_of_dvd hs.N_pos hdvd) (NeZero.pos D)
+  obtain ⟨c, hc⟩ := hs.exists_shift_eq_ediv hdvd
+  refine ⟨c, fun i => ?_⟩
+  rw [hc (i + 1), hc i, add_right_comm]
+  exact gap_ediv_eq_ite (N / D) hq (i + c)
 
 /-- **Multiset period theorem for an arbitrary window of levels.**  For every modulus `D`,
 every unit `u`, every first level `r0` and every number `N ≥ 1` of levels, the gap sequence
