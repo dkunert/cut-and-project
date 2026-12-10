@@ -200,10 +200,11 @@ theorem isMultisetPeriodOf_omega_zero (α β : ℕ) (h : Nat.Coprime α β) (hβ
     IsMultisetPeriodOf α β (acceptedPoints α β 0) 1 := by
   -- formula `eq:formula` with `N = 1`: `1 / D = 1` if `D ∣ 1`, and `N = 1` otherwise
   rw [isMultisetPeriodOf_iff α β h hβ 0 le_rfl, multisetPeriod]
-  have hN : (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat = 1 := by simp
+  have hN : (⌊(0 : ℝ) * α⌋ + ⌊(0 : ℝ) * β⌋ + 1).toNat = 1 := by
+    rw [zero_mul, zero_mul, Int.floor_zero]; decide
   rw [hN]
   split_ifs with hD
-  · rw [Nat.dvd_one.mp hD]
+  · rw [Nat.dvd_one.mp hD, Nat.div_one]
   · rfl
 
 /-! ### Remark `rem:boundary`: the case `N = D` -/
@@ -763,12 +764,9 @@ theorem exists_levelNumber_eq_D (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 <
 
 /-- Remark `rem:offset`: for the slope `1` the unshifted window is never degenerate. -/
 theorem not_dvd_levelNumber_slope_one (ω : ℝ) (hω : 0 ≤ ω) :
-    ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊ω * ((1 : ℕ) : ℝ)⌋ + ⌊ω * ((1 : ℕ) : ℝ)⌋ + 1).toNat := by
+    ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊ω * ((1 : ℕ) : ℝ)⌋ + ⌊ω * ((1 : ℕ) : ℝ)⌋ + 1).toNat :=
   -- `N = 2⌊ω⌋ + 1` is odd and `D = 2`
-  have hfl : 0 ≤ ⌊ω * ((1 : ℕ) : ℝ)⌋ :=
-    Int.floor_nonneg.mpr (mul_nonneg hω (Nat.cast_nonneg 1))
-  rw [show (1 ^ 2 + 1 ^ 2 : ℕ) = 2 by norm_num]
-  omega
+  (levelNumber_slope_one ω hω).2.1
 
 /-- Remark `rem:offset`: for the slope `1` a shifted window can be degenerate. -/
 theorem exists_dvd_levelCount_slope_one :

@@ -335,13 +335,21 @@ theorem exists_shifted_set_enumeration (α β : ℕ) (h : Nat.Coprime α β) (ω
 
 -- @begin corollaries
 /-- `L` is the multiset period length `λ_multiset` of the set `S` of lattice points: the
-minimal period of the gap sequence of every nondecreasing enumeration of `S`. -/
+minimal period of the gap sequence of every nondecreasing enumeration of `S`.  If `S` has no
+such enumeration (for example `S = ∅`), the predicate holds for every `L`, so it says
+something only together with an existence theorem for the enumeration:
+`exists_strip_enumeration` for the strip, `exists_levels_enumeration` (`Levels.lean`) and
+`exists_shifted_enumeration` (`Shifted.lean`). -/
 def IsMultisetPeriodOf (α β : ℕ) (S : Set (ℤ × ℤ)) (L : ℕ) : Prop :=
   ∀ e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}, Monotone (fun i => ptilde α β (e i)) →
     HasPeriodLength (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) L
 
 /-- `L` is the set period length `λ_set` of `S`: the minimal period of the gap sequence of
-every increasing enumeration of the set of projected values of `S`. -/
+every increasing enumeration of the set of projected values of `S`.  If this set has no such
+enumeration (for example `S = ∅`), the predicate holds for every `L`, so it says something
+only together with an existence theorem for the enumeration:
+`exists_strip_set_enumeration` for the strip, `exists_levels_set_enumeration` (`Levels.lean`)
+and `exists_shifted_set_enumeration` (`Shifted.lean`). -/
 def IsSetPeriodOf (α β : ℕ) (S : Set (ℤ × ℤ)) (L : ℕ) : Prop :=
   ∀ s : ℤ → ℤ, StrictMono s → Set.range s = ptilde α β '' S →
     HasPeriodLength (fun i => s (i + 1) - s i) L
@@ -398,9 +406,9 @@ theorem cor_finite_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω 
 theorem cor_omega1 (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) :
     IsMultisetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := sorry
 
-/-- **Corollary `cor:small_omega`.**  If `0 < ω < 1`, then `λ < Λ`. -/
+/-- **Corollary `cor:small_omega`.**  If `0 ≤ ω < 1`, then `λ < Λ`. -/
 theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
-    (h0 : 0 < ω) (h1 : ω < 1) (L : ℕ)
+    (h0 : 0 ≤ ω) (h1 : ω < 1) (L : ℕ)
     (hL : IsMultisetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := sorry
 
 /-- **Corollary `cor:medium_omega`.**  If `1 ≤ ω` and `D ∤ N`, then `λ ≥ Λ`.  (The paper
@@ -420,74 +428,108 @@ theorem cor_large_omega (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω
     (hdvd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
     (hL : IsMultisetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 < L := sorry
 
-/-- **Section 7.1, preamble, case `N < D`** ("one has `λ_set = λ_multiset`, so the statements
-below hold verbatim for `λ_set`"), in general form: for `N < D` a number is the set period
-length if and only if it is the multiset period length.  Hence a statement about
+/-- **Section 7.1, preamble, case `N ≤ D`** ("For `N ≤ D` one has `λ_set = λ_multiset`, so
+the statements below hold verbatim for `λ_set`"), in general form: for `N ≤ D` a number is
+the set period length if and only if it is the multiset period length.  Hence a statement about
 `λ_multiset` at such parameters is the same statement about `λ_set`.  Both predicates are
 not vacuous (`exists_strip_enumeration`, `exists_strip_set_enumeration`). -/
 theorem isSetPeriodOf_iff_isMultisetPeriodOf (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
-    (ω : ℝ) (h_ω : 0 ≤ ω) (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ) :
+    (ω : ℝ) (h_ω : 0 ≤ ω) (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α ^ 2 + β ^ 2) (L : ℕ) :
     IsSetPeriodOf α β (acceptedPoints α β ω) L ↔
       IsMultisetPeriodOf α β (acceptedPoints α β ω) L := sorry
 
-/-- **Corollary `cor:omega1` for the set convention** (Section 7.1, preamble, case `N < D`).
-For `ω = 1` and `N < D`, `λ_set = Λ = α + β + 1`.  At `ω = 1` one has `N = α + β + 1`, and
-`N < D` excludes only the slope `α = β = 1`, where the statement fails
-(`cor_omega1_set_fails`). -/
-theorem cor_omega1_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β)
-    (hND : (⌊(1 : ℝ) * α⌋ + ⌊(1 : ℝ) * β⌋ + 1).toNat < α ^ 2 + β ^ 2) :
-    IsSetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := sorry
-
-/-- **Corollary `cor:small_omega` for the set convention** (Section 7.1, preamble, case
-`N < D`).  If `0 < ω < 1`, then `λ_set < Λ`.  The condition `N < D` is not a hypothesis: it
-holds for all `0 < ω < 1` (proof of Corollary `cor:small_omega`). -/
-theorem cor_small_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
-    (h0 : 0 < ω) (h1 : ω < 1) (L : ℕ)
-    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := sorry
-
-/-- **Corollary `cor:medium_omega` for the set convention** (Section 7.1, preamble, case
-`N < D`).  If `1 ≤ ω` and `N < D`, then `λ_set ≥ Λ`.  The hypothesis `D ∤ N` of the corollary
-follows from `N < D`. -/
-theorem cor_medium_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h1 : 1 ≤ ω)
-    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
-    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 ≤ L := sorry
-
-/-- **Corollary `cor:large_omega` for the set convention** (Section 7.1, preamble, case
-`N < D`).  If `ω ≥ 2` and `N < D`, then `λ_set > Λ`.  The hypothesis `D ∤ N` of the corollary
-follows from `N < D`. -/
-theorem cor_large_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h2 : 2 ≤ ω)
-    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
-    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 < L := sorry
-
-/-- **Section 7.1, preamble, case `N ≥ D`** ("the set-valued period collapses to `1`, so
-apart from the finiteness statement the statements below do not transfer to `λ_set`").  If
-`N ≥ D`, then `λ_set = 1 < Λ`.  Hence, wherever `N ≥ D`, none of the conclusions `λ = Λ`
-(Corollary `cor:omega1`), `λ ≥ Λ` (Corollary `cor:medium_omega`) and `λ > Λ` (Corollary
-`cor:large_omega`) holds for `λ_set`; `cor_omega1_set_fails`, `cor_medium_omega_set_fails`
-and `cor_large_omega_set_fails` give parameters with `N ≥ D` for each of the three.  The
-finiteness statement holds in both conventions (`cor_finite_set`). -/
+/-- **Section 7.1, preamble, case `N > D`** ("For `N > D` one has `λ_set = 1 < Λ`, so the
+finiteness statement (Corollary `cor:finite`) still holds, but the conclusions of Corollaries
+`cor:omega1`, `cor:medium_omega` and `cor:large_omega` fail for `λ_set`").  If `N ≥ D`, then
+`λ_set = 1 < Λ`; the statement includes the boundary `N = D`.  Hence, wherever `N > D`, none
+of the conclusions `λ = Λ` (Corollary `cor:omega1`), `λ ≥ Λ` (Corollary `cor:medium_omega`)
+and `λ > Λ` (Corollary `cor:large_omega`) holds for `λ_set`.  The finiteness statement holds
+in both conventions (`cor_finite_set`). -/
 theorem set_period_eq_one_of_ge (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ)
     (h_ω : 0 ≤ ω) (hDN : α ^ 2 + β ^ 2 ≤ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
     (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L = 1 ∧ L < α + β + 1 := sorry
 
-/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:omega1` fails for `λ_set`.**
-For `α = β = 1` and `ω = 1` one has `N = 3 ≥ D = 2`, so `λ_set = 1`, and `λ_set` is not
+/-- **Section 7.1, preamble** ("For `ω < 2` one has `⌊ωα⌋ ≤ 2α − 1` and `⌊ωβ⌋ ≤ 2β − 1`, so
+`N ≤ 2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`"). -/
+theorem levelNumber_le_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ) (h2 : ω < 2) :
+    ⌊ω * α⌋ ≤ 2 * (α : ℤ) - 1 ∧ ⌊ω * β⌋ ≤ 2 * (β : ℤ) - 1 ∧
+      ((⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat : ℤ) ≤ 2 * α + 2 * β - 1 ∧
+      (2 * α + 2 * β - 1 : ℤ) =
+        ((α ^ 2 + β ^ 2 : ℕ) : ℤ) + 1 - ((α : ℤ) - 1) ^ 2 - ((β : ℤ) - 1) ^ 2 := sorry
+
+/-- **Section 7.1, preamble** ("which is at most `D` unless `α = β = 1`").  For `ω < 2` and
+`(α, β) ≠ (1, 1)` one has `N ≤ D`. -/
+theorem levelNumber_le_sq_add_sq_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β)
+    (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h2 : ω < 2) :
+    (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α ^ 2 + β ^ 2 := sorry
+
+/-- **Section 7.1, preamble** ("For `α = β = 1` one has `N = 2⌊ω⌋ + 1` and `D = 2`, so
+`D ∤ N`, and `N > D` exactly when `ω ≥ 1`"). -/
+theorem levelNumber_slope_one (ω : ℝ) (h_ω : 0 ≤ ω) :
+    ((⌊ω * (1 : ℕ)⌋ + ⌊ω * (1 : ℕ)⌋ + 1).toNat : ℤ) = 2 * ⌊ω⌋ + 1 ∧
+      ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊ω * (1 : ℕ)⌋ + ⌊ω * (1 : ℕ)⌋ + 1).toNat ∧
+      (1 ^ 2 + 1 ^ 2 < (⌊ω * (1 : ℕ)⌋ + ⌊ω * (1 : ℕ)⌋ + 1).toNat ↔ 1 ≤ ω) := sorry
+
+/-- **Corollary `cor:small_omega` for the set convention** (Section 7.1, preamble:
+"Corollary `cor:small_omega` holds for `λ_set` without exception").  If `0 ≤ ω < 1`, then
+`λ_set < Λ`.  The condition `N ≤ D` is not a hypothesis: `N < D` holds for all `0 ≤ ω < 1`
+(proof of Corollary `cor:small_omega`). -/
+theorem cor_small_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
+    (h0 : 0 ≤ ω) (h1 : ω < 1) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := sorry
+
+/-- **Corollary `cor:omega1` for the set convention** (Section 7.1, preamble: "Corollaries
+`cor:omega1` and `cor:medium_omega` hold for `λ_set` exactly when `(α, β) ≠ (1, 1)`").  For
+`ω = 1` and `(α, β) ≠ (1, 1)`, `λ_set = Λ = α + β + 1`.  For `α = β = 1` the statement fails
+(`cor_omega1_set_fails`). -/
+theorem cor_omega1_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β)
+    (hne : ¬ (α = 1 ∧ β = 1)) :
+    IsSetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := sorry
+
+/-- **Section 7.1, preamble: Corollary `cor:omega1` fails for `λ_set` if `α = β = 1`.**
+For `α = β = 1` and `ω = 1` one has `N = 3 > D = 2`, so `λ_set = 1`, and `λ_set` is not
 `Λ = 3` (whereas `λ_multiset = 3` by `cor_omega1`). -/
 theorem cor_omega1_set_fails :
     IsSetPeriodOf 1 1 (acceptedPoints 1 1 1) 1 ∧
       ¬ IsSetPeriodOf 1 1 (acceptedPoints 1 1 1) (1 + 1 + 1) := sorry
 
-/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:medium_omega` fails for
-`λ_set`.**  For `α = β = 1` and `ω = 3/2` one has `1 < ω < 2`, `N = 3` and `D = 2`, so
-`D ∤ N`; but `N ≥ D` and `λ_set = 1 < 3 = Λ` (whereas `λ_multiset = 3 ≥ Λ` by
+/-- **Corollary `cor:medium_omega` for the set convention, case `N ≤ D`** (Section 7.1,
+preamble: "the statements below hold verbatim for `λ_set`").  If `1 ≤ ω` and `N < D`, then
+`λ_set ≥ Λ`.  The hypothesis `N < D` says `N ≤ D` and `D ∤ N`; as in `cor_medium_omega`,
+the upper bound `ω < 2` is not needed. -/
+theorem cor_medium_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h1 : 1 ≤ ω)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 ≤ L := sorry
+
+/-- **Corollary `cor:medium_omega` for the set convention, for `ω < 2`** (Section 7.1,
+preamble: "Corollaries `cor:omega1` and `cor:medium_omega` hold for `λ_set` exactly when
+`(α, β) ≠ (1, 1)`").  If `1 ≤ ω < 2`, `(α, β) ≠ (1, 1)` and `D ∤ N`, then `λ_set ≥ Λ`.  For
+`α = β = 1` the statement fails (`cor_medium_omega_set_fails`). -/
+theorem cor_medium_omega_set_of_lt_two (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α)
+    (hβ : 0 < β) (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h1 : 1 ≤ ω) (h2 : ω < 2)
+    (hdvd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 ≤ L := sorry
+
+/-- **Section 7.1, preamble: Corollary `cor:medium_omega` fails for `λ_set` if
+`α = β = 1`.**  For `α = β = 1` and `ω = 3/2` one has `1 < ω < 2`, `N = 3` and `D = 2`, so
+`D ∤ N`; but `N > D` and `λ_set = 1 < 3 = Λ` (whereas `λ_multiset = 3 ≥ Λ` by
 `cor_medium_omega`). -/
 theorem cor_medium_omega_set_fails :
     ¬ (1 ^ 2 + 1 ^ 2) ∣ (⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + ⌊(3 / 2 : ℝ) * (1 : ℕ)⌋ + 1).toNat ∧
       IsSetPeriodOf 1 1 (acceptedPoints 1 1 (3 / 2)) 1 := sorry
 
-/-- **Section 7.1, preamble, "do not transfer": Corollary `cor:large_omega` fails for
-`λ_set`.**  For `(α, β, ω) = (3, 4, 4)`, the parameters of Example `ex:set_gt`, one has
-`ω ≥ 2`, `N = 29` and `D = 25`, so `D ∤ N`; but `N ≥ D` and `λ_set = 1 < 8 = Λ` (whereas
+/-- **Corollary `cor:large_omega` for the set convention** (Section 7.1, preamble:
+"Corollary `cor:large_omega` holds for `λ_set` only under the stronger hypothesis `N < D` in
+place of `D ∤ N`").  If `ω ≥ 2` and `N < D`, then `λ_set > Λ`.  The hypothesis `D ∤ N` of
+the corollary follows from `N < D`; without `N < D` the statement fails
+(`cor_large_omega_set_fails`). -/
+theorem cor_large_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω : ℝ) (h2 : 2 ≤ ω)
+    (hND : (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2) (L : ℕ)
+    (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : α + β + 1 < L := sorry
+
+/-- **Section 7.1, preamble: Corollary `cor:large_omega` fails for `λ_set` without
+`N < D`.**  For `(α, β, ω) = (3, 4, 4)`, the parameters of Example `ex:set_gt`, one has
+`ω ≥ 2`, `N = 29` and `D = 25`, so `D ∤ N`; but `N > D` and `λ_set = 1 < 8 = Λ` (whereas
 `λ_multiset = 29 > Λ` by `cor_large_omega`). -/
 theorem cor_large_omega_set_fails :
     ¬ (3 ^ 2 + 4 ^ 2) ∣ (⌊(4 : ℝ) * (3 : ℕ)⌋ + ⌊(4 : ℝ) * (4 : ℕ)⌋ + 1).toNat ∧
@@ -1224,15 +1266,33 @@ theorem example_degenerate_gaps (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPo
 /-- **Example `ex:degenerate2`.**  `(3, 2, 5)`: `N = 26`, `D = 13`, `λ = 2`. -/
 theorem example_degenerate2 : IsMultisetPeriodOf 3 2 (acceptedPoints 3 2 5) 2 := sorry
 
+/-- Example `ex:set_lt`, the case `N < D`: `N = 4 + 6 + 1 = 11` and `D = 13`. -/
+theorem example_set_lt_levelNumber :
+    (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 ∧
+      (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat < 2 ^ 2 + 3 ^ 2 := sorry
+
 /-- **Example `ex:set_lt`.**  `(2, 3, 2)`: `N = 11 < D = 13`, both periods are `11`. -/
 theorem example_set_lt :
     IsMultisetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 ∧
       IsSetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 := sorry
 
+/-- Example `ex:set_eq`, the boundary `N = D`: `N = 3 + 1 + 1 = 5` and `D = 5`. -/
+theorem example_set_eq_levelNumber :
+    (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 5 ∧
+      (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat =
+        2 ^ 2 + 1 ^ 2 := sorry
+
 /-- **Example `ex:set_eq`.**  `(2, 1, 3/2)`: `N = 5 = D`, both periods are `1`. -/
 theorem example_set_eq :
     IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 ∧
       IsSetPeriodOf 2 1 (acceptedPoints 2 1 (3 / 2)) 1 := sorry
+
+/-- Example `ex:set_gt`, the case `N > D` with `D ∤ N`: `N = 12 + 16 + 1 = 29` and
+`D = 25`. -/
+theorem example_set_gt_levelNumber :
+    (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 ∧
+      3 ^ 2 + 4 ^ 2 < (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat ∧
+      ¬ (3 ^ 2 + 4 ^ 2) ∣ (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat := sorry
 
 /-- **Example `ex:set_gt`.**  `(3, 4, 4)`: `N = 29`, `D = 25`, `λ_multiset = 29`,
 `λ_set = 1`. -/

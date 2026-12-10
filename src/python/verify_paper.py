@@ -11,7 +11,7 @@ Checks, for every row:
                    = 1             if N >= D
   * Corollary 7.1 (finiteness):    lambda_multiset > 0  and  lambda_set > 0
   * Corollary 7.2 (omega = 1):     lambda_multiset = alpha + beta + 1
-  * Corollary 7.3 (0 < omega < 1): lambda_multiset < alpha + beta + 1
+  * Corollary 7.3 (0 <= omega < 1): lambda_multiset < alpha + beta + 1
   * Corollary 7.4 (1 < omega < 2,  D nmid N): lambda_multiset >= alpha + beta + 1
   * Corollary 7.6 (omega >= 2,     D nmid N): lambda_multiset >  alpha + beta + 1
 
@@ -105,7 +105,7 @@ def verify_csv(path: str) -> dict:
                 cor_omega1_tested += 1
                 if period_multi == Lambda:
                     cor_omega1_pass += 1
-            if 0 < omega < 1:
+            if 0 <= omega < 1:
                 cor_small_tested += 1
                 if period_multi < Lambda:
                     cor_small_pass += 1
@@ -136,7 +136,7 @@ def verify_csv(path: str) -> dict:
 
     print(f"--- Corollaries ---")
     report("7.2 (omega=1)            ", cor_omega1_pass, cor_omega1_tested)
-    report("7.3 (0<omega<1)          ", cor_small_pass, cor_small_tested)
+    report("7.3 (0<=omega<1)         ", cor_small_pass, cor_small_tested)
     report("7.4 (1<omega<2, D nmid N)", cor_medium_pass, cor_medium_tested)
     report("7.6 (omega>=2,  D nmid N)", cor_large_pass, cor_large_tested)
 

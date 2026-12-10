@@ -13,6 +13,8 @@ the Lean definition is the object of the paper.
 * Examples `ex:degenerate` and `ex:degenerate2` (Section 5):
   `example_degenerate`, `example_degenerate_gaps`, `example_degenerate2`.
 * Examples `ex:set_lt`, `ex:set_eq` and `ex:set_gt` (Section 6):
+  `example_set_lt_levelNumber`, `example_set_eq_levelNumber`,
+  `example_set_gt_levelNumber` (the three cases `N < D`, `N = D`, `N > D`),
   `example_set_lt`, `example_set_eq`, `example_set_gt`, `example_set_gt_values`,
   `example_set_gt_set_gaps`, `example_set_gt_m`, `example_set_gt_heavy`,
   `example_set_gt_light`, `example_set_gt_preimages`, `example_set_gt_block`.
@@ -94,17 +96,28 @@ theorem example_degenerate2 : IsMultisetPeriodOf 3 2 (acceptedPoints 3 2 5) 2 :=
 
 /-! ### Examples `ex:set_lt`, `ex:set_eq` and `ex:set_gt` -/
 
+/-- `N = ⌊4⌋ + ⌊6⌋ + 1 = 11` for `(α, β, ω) = (2, 3, 2)`. -/
+private lemma levelNumber_set_lt :
+    (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 :=
+  levelNumber_eq (a := 4) (b := 6) (by norm_num) (by norm_num) (by decide)
+
+/-- Example `ex:set_lt`, the case `N < D`: `N = 4 + 6 + 1 = 11` and `D = 13`. -/
+theorem example_set_lt_levelNumber :
+    (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 ∧
+      (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat < 2 ^ 2 + 3 ^ 2 := by
+  rw [levelNumber_set_lt]
+  decide
+
 /-- **Example `ex:set_lt`.**  `(2, 3, 2)`: `N = 11 < D = 13`, both periods are `11`. -/
 theorem example_set_lt :
     IsMultisetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 ∧
       IsSetPeriodOf 2 3 (acceptedPoints 2 3 2) 11 := by
-  -- `N = 4 + 6 + 1 = 11`
-  have hN : (⌊(2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(2 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 11 :=
-    levelNumber_eq (a := 4) (b := 6) (by norm_num) (by norm_num) (by decide)
   constructor
-  · rw [isMultisetPeriodOf_iff 2 3 (by decide) three_pos 2 (by norm_num), multisetPeriod, hN]
+  · rw [isMultisetPeriodOf_iff 2 3 (by decide) three_pos 2 (by norm_num), multisetPeriod,
+      levelNumber_set_lt]
     decide
-  · rw [isSetPeriodOf_iff 2 3 (by decide) three_pos 2 (by norm_num), setPeriod, hN]
+  · rw [isSetPeriodOf_iff 2 3 (by decide) three_pos 2 (by norm_num), setPeriod,
+      levelNumber_set_lt]
     decide
 
 /-- `N = ⌊3⌋ + ⌊3/2⌋ + 1 = 5` for `(α, β, ω) = (2, 1, 3/2)`, the parameters of Examples
@@ -113,6 +126,14 @@ private lemma levelNumber_set_eq :
     (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 5 :=
   levelNumber_eq (a := 3) (b := 1) (by rw [Int.floor_eq_iff]; norm_num)
     (by rw [Int.floor_eq_iff]; norm_num) (by decide)
+
+/-- Example `ex:set_eq`, the boundary `N = D`: `N = 3 + 1 + 1 = 5` and `D = 5`. -/
+theorem example_set_eq_levelNumber :
+    (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 5 ∧
+      (⌊(3 / 2 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 / 2 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat =
+        2 ^ 2 + 1 ^ 2 := by
+  rw [levelNumber_set_eq]
+  decide
 
 /-- **Example `ex:set_eq`.**  `(2, 1, 3/2)`: `N = 5 = D`, both periods are `1`. -/
 theorem example_set_eq :
@@ -130,6 +151,15 @@ theorem example_set_eq :
 private lemma levelNumber_set_gt :
     (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 :=
   levelNumber_eq (a := 12) (b := 16) (by norm_num) (by norm_num) (by decide)
+
+/-- Example `ex:set_gt`, the case `N > D` with `D ∤ N`: `N = 12 + 16 + 1 = 29` and
+`D = 25`. -/
+theorem example_set_gt_levelNumber :
+    (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat = 29 ∧
+      3 ^ 2 + 4 ^ 2 < (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat ∧
+      ¬ (3 ^ 2 + 4 ^ 2) ∣ (⌊(4 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(4 : ℝ) * ((4 : ℕ) : ℝ)⌋ + 1).toNat := by
+  rw [levelNumber_set_gt]
+  decide
 
 /-- **Example `ex:set_gt`.**  `(3, 4, 4)`: `N = 29`, `D = 25`, `λ_multiset = 29`,
 `λ_set = 1`. -/

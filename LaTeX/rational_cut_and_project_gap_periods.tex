@@ -1293,15 +1293,33 @@ All 51{,}729 cases match formula~\eqref{eq:setformula} with zero failures.
 \subsection{Dependence on the window parameter}\label{subsec:omega_corollaries}
 
 Throughout this subsection, \(\lambda\) denotes the multiset period
-\(\lambda_{\mathrm{multiset}}\) of Theorem~\ref{thm:main}.  Set-valued
-versions can be read off from Theorem~\ref{thm:setperiod}: for
-\(N < D\) one has \(\lambda_{\mathrm{set}} = \lambda_{\mathrm{multiset}}\)
-(Corollary~\ref{cor:setlemultiset}), so the statements below hold
-verbatim for \(\lambda_{\mathrm{set}}\); for \(N \ge D\) the set-valued
-period collapses to \(1\), so apart from the finiteness statement
-(Corollary~\ref{cor:finite}) the statements below do \emph{not}
-transfer to \(\lambda_{\mathrm{set}}\).  Define
-\(\Lambda_{\alpha,\beta} := \alpha + \beta + 1\).
+\(\lambda_{\mathrm{multiset}}\) of Theorem~\ref{thm:main}, and we set
+\(\Lambda_{\alpha,\beta} := \alpha + \beta + 1\).  Set-valued versions can
+be read off from Theorem~\ref{thm:setperiod} and
+Corollary~\ref{cor:setlemultiset}.  For \(N \le D\) one has
+\(\lambda_{\mathrm{set}} = \lambda_{\mathrm{multiset}}\), so the statements
+below hold verbatim for \(\lambda_{\mathrm{set}}\).  For \(N > D\) one has
+\(\lambda_{\mathrm{set}} = 1 < \Lambda_{\alpha,\beta}\), so the finiteness
+statement (Corollary~\ref{cor:finite}) still holds, but the conclusions of
+Corollaries~\ref{cor:omega1}, \ref{cor:medium_omega}
+and~\ref{cor:large_omega} fail for \(\lambda_{\mathrm{set}}\).
+
+For \(\omega < 2\) one has \(\lfloor\omega\alpha\rfloor \le 2\alpha - 1\) and
+\(\lfloor\omega\beta\rfloor \le 2\beta - 1\), so
+\[
+    N \le 2\alpha + 2\beta - 1 = D + 1 - (\alpha-1)^2 - (\beta-1)^2,
+\]
+which is at most \(D\) unless \(\alpha = \beta = 1\).  For
+\(\alpha = \beta = 1\) one has \(N = 2\lfloor\omega\rfloor + 1\) and
+\(D = 2\), so \(D \nmid N\), and \(N > D\) exactly when \(\omega \ge 1\).
+Hence Corollary~\ref{cor:small_omega} holds for \(\lambda_{\mathrm{set}}\)
+without exception, and Corollaries~\ref{cor:omega1}
+and~\ref{cor:medium_omega} hold for \(\lambda_{\mathrm{set}}\) exactly when
+\((\alpha,\beta) \ne (1,1)\).  For \(\omega \ge 2\) both cases occur,
+\(N < D\) (Example~\ref{ex:set_lt}) and \(N > D\) with \(D \nmid N\)
+(Example~\ref{ex:set_gt}), so Corollary~\ref{cor:large_omega} holds for
+\(\lambda_{\mathrm{set}}\) only under the stronger hypothesis \(N < D\) in
+place of \(D \nmid N\).
 
 \begin{corollary}[Finiteness]\label{cor:finite}
 For all \(\alpha, \beta \in \mathbb{N}\) with \(\gcd(\alpha,\beta)=1\) and
@@ -1329,8 +1347,8 @@ For \((\alpha,\beta) = (1,1)\), \(N = 3\), \(D = 2\), and again
 \(D \nmid N\), so \(\lambda = 3 = \Lambda_{1,1}\).
 \end{proof}
 
-\begin{corollary}[\(0 < \omega < 1\)]\label{cor:small_omega}
-If \(0 < \omega < 1\), then
+\begin{corollary}[\(0 \le \omega < 1\)]\label{cor:small_omega}
+If \(0 \le \omega < 1\), then
 \[
     \lambda < \Lambda_{\alpha,\beta}.
 \]

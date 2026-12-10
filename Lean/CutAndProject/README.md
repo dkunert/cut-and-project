@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 9,130 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 9,242 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,19 +10,19 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (4,509 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (4,621 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
 * `Periods.lean` (173 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
 * `Window.lean` (487 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
 * `Levels.lean` (232 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
 * `Shifted.lean` (189 lines) — Corollary 7.8 (shifted window).
-* `Corollaries.lean` (407 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them, and the set-convention versions announced in the preamble of Section 7.1.
+* `Corollaries.lean` (491 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1 and Corollaries 6.2, 7.1–7.4 and 7.6 as statements about them, and the account of the set convention in the preamble of Section 7.1.
 * `Farey.lean` (188 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
 * `GapValues.lean` (925 lines) — Corollary 7.11 (gap values and their frequencies) and Remark 7.12.
-* `Remarks.lean` (796 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
+* `Remarks.lean` (794 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, Section 2.5, and Lemmas 4.3 and 4.4 in the notation of the paper.
 * `Euclidean.lean` (299 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
 * `Dichotomy.lean` (407 lines) — Remark 8.2 (period dichotomy), and Proposition 8.1 for every enumeration, together with the existence of these enumerations.
-* `Examples.lean` (406 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
+* `Examples.lean` (436 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -122,8 +122,13 @@ Section 7.2 of the paper moves the window of levels. For an offset `t : ℝ`, `a
 * `cor_omega1`, `cor_small_omega`, `cor_medium_omega`, `cor_large_omega` — Corollaries 7.2, 7.3, 7.4 and 7.6, which compare `λ_multiset` with `Λ`. `cor_medium_omega` assumes `1 ≤ ω` where the paper has `1 < ω < 2`.
 * `cor_medium_omega_sharp` — Remark 7.5: for `(α, β, ω) = (2, 1, 3/2)` one has `D ∣ N` and `λ_multiset = 1`.
 * The preamble of Section 7.1, which says what these corollaries mean for `λ_set`:
-  * `isSetPeriodOf_iff_isMultisetPeriodOf` — for `N < D` a number is the set period length if and only if it is the multiset period length, so the statements hold verbatim for `λ_set`. `cor_omega1_set`, `cor_small_omega_set`, `cor_medium_omega_set` and `cor_large_omega_set` are Corollaries 7.2, 7.3, 7.4 and 7.6 for `λ_set` (Corollary 7.1 is `cor_finite_set`). They assume `N < D`, except `cor_small_omega_set`, where `N < D` holds for all `0 < ω < 1`; the hypothesis `D ∤ N` of Corollaries 7.4 and 7.6 follows from `N < D`.
-  * `set_period_eq_one_of_ge` — for `N ≥ D` the set period length is `1 < Λ`, so none of the conclusions `λ = Λ`, `λ ≥ Λ`, `λ > Λ` of Corollaries 7.2, 7.4 and 7.6 holds for `λ_set`. `cor_omega1_set_fails` (`(α, β, ω) = (1, 1, 1)`), `cor_medium_omega_set_fails` (`(1, 1, 3/2)`) and `cor_large_omega_set_fails` (`(3, 4, 4)`, Example 6.5) are parameters with `N ≥ D` that satisfy the hypotheses of the three corollaries and have `λ_set = 1`. Corollary 7.3 has no such parameters.
+  * `isSetPeriodOf_iff_isMultisetPeriodOf` — for `N ≤ D` a number is the set period length if and only if it is the multiset period length, so the statements hold verbatim for `λ_set` (Corollary 7.1 is `cor_finite_set`).
+  * `set_period_eq_one_of_ge` — for `N ≥ D`, in particular for `N > D`, the set period length is `1 < Λ`, so none of the conclusions `λ = Λ`, `λ ≥ Λ`, `λ > Λ` of Corollaries 7.2, 7.4 and 7.6 holds for `λ_set`.
+  * `levelNumber_le_of_lt_two`, `levelNumber_le_sq_add_sq_of_lt_two`, `levelNumber_slope_one` — where the case `N > D` occurs. For `ω < 2` one has `⌊ωα⌋ ≤ 2α − 1`, `⌊ωβ⌋ ≤ 2β − 1` and `N ≤ 2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`, hence `N ≤ D` unless `α = β = 1`. For `α = β = 1` one has `N = 2⌊ω⌋ + 1`, `D ∤ N`, and `N > D` exactly when `ω ≥ 1`.
+  * `cor_small_omega_set` — Corollary 7.3 holds for `λ_set` without exception.
+  * `cor_omega1_set`, `cor_medium_omega_set_of_lt_two` — Corollaries 7.2 and 7.4 hold for `λ_set` if `(α, β) ≠ (1, 1)`; the second assumes `1 ≤ ω < 2`. `cor_omega1_set_fails` (`(α, β, ω) = (1, 1, 1)`) and `cor_medium_omega_set_fails` (`(1, 1, 3/2)`) show that both corollaries fail for `λ_set` if `α = β = 1`.
+  * `cor_medium_omega_set` — Corollary 7.4 for `λ_set` in the case `N ≤ D`, for all `ω ≥ 1`: its hypothesis `N < D` says `N ≤ D` and `D ∤ N`.
+  * `cor_large_omega_set` — Corollary 7.6 holds for `λ_set` under the stronger hypothesis `N < D` in place of `D ∤ N`. `cor_large_omega_set_fails` (`(3, 4, 4)`, Example 6.5) shows that it fails for `λ_set` without it. For `ω ≥ 2` both cases occur: `example_set_lt_levelNumber` (Example 6.3, `N = 11 < 13 = D`) and `example_set_gt_levelNumber` (Example 6.5, `N = 29 > 25 = D` and `D ∤ N`) in `Examples.lean`.
 
 ## Scope: consecutive Farey fractions (`Farey.lean`)
 
@@ -195,9 +200,9 @@ Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) 
 
 * Example 5.2, `(α, β, ω) = (2, 1, 3)`: `example_degenerate` (`λ_multiset = 2`), `example_degenerate_gaps` (the gap sequence is `0, 1, 0, 1, …`).
 * Example 5.3, `(3, 2, 5)`: `example_degenerate2` (`λ_multiset = 2`).
-* Example 6.3, `(2, 3, 2)`: `example_set_lt` (both period lengths are `11`).
-* Example 6.4, `(2, 1, 3/2)`: `example_set_eq` (both period lengths are `1`).
-* Example 6.5, `(3, 4, 4)`: `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
+* Example 6.3, `(2, 3, 2)`: `example_set_lt_levelNumber` (`N = 11 < 13 = D`), `example_set_lt` (both period lengths are `11`).
+* Example 6.4, `(2, 1, 3/2)`: `example_set_eq_levelNumber` (`N = 5 = D`), `example_set_eq` (both period lengths are `1`).
+* Example 6.5, `(3, 4, 4)`: `example_set_gt_levelNumber` (`N = 29 > 25 = D` and `D ∤ N`), `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
 * Example 7.10, `(2, 1, 3/2)` with `t = −1/4`: `example_offset_levelCount` (`N_0 = 5`, `N_t = 4`), `example_offset_m` (`m = 3`), `example_offset_residues` (`2, 0, 3, 1`), `example_offset_values` (the projected values are the integers not congruent to `4` modulo `5`), `example_offset_periods` (both period lengths are `4`), `example_offset_gaps` (every block of four gaps is `{1, 1, 1, 2}`).
 * Example 7.13, `(2, 3, 1)`: `example_gapvalues_m` (`m = 8`), `example_gapvalues_farey` (`3/5` and `2/3` are consecutive in the Farey sequence of order `6`), `example_gapvalues_gammas` (`γ = 1`, `γ' = 2`), `example_gapvalues_block` (one gap `1`, three gaps `2`, two gaps `3`), `example_gapvalues_residues` (`2, 10, 5, 0, 8, 3`), `example_gapvalues_order` (the sorted values `0, 2, 3, 5, 8, 10, 13`).
 
@@ -240,13 +245,13 @@ Lean/CutAndProject/
 │   ├── Window.lean              # period theorems for arbitrary windows (487 lines)
 │   ├── Levels.lean              # period theorems for level intervals (232 lines)
 │   ├── Shifted.lean             # shifted window, Corollary 7.8 (189 lines)
-│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (407 lines)
+│   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (491 lines)
 │   ├── Farey.lean               # consecutive Farey fractions (188 lines)
 │   ├── GapValues.lean           # gap values, Corollary 7.11 (925 lines)
-│   ├── Remarks.lean             # remarks of the paper (796 lines)
+│   ├── Remarks.lean             # remarks of the paper (794 lines)
 │   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (299 lines)
 │   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (407 lines)
-│   └── Examples.lean            # worked examples (406 lines)
+│   └── Examples.lean            # worked examples (436 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version
