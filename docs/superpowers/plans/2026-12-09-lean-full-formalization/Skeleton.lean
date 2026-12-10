@@ -34,8 +34,10 @@ arbitrary type. -/
 def HasPeriodLengthOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
   IsPeriodOf f L ∧ ∀ L' > 0, IsPeriodOf f L' → L ≤ L'
 
+/-- For an integer sequence, `IsPeriodOf` is `IsPeriod` (Definition `def:period`). -/
 lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ IsPeriod f L := Iff.rfl
 
+/-- For an integer sequence, `HasPeriodLengthOf` is `HasPeriodLength` (Definition `def:period`). -/
 lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
     HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
 
@@ -215,7 +217,11 @@ theorem isWindowSetEnum_of_range (α β : ℕ) (h : Nat.Coprime α β) [NeZero (
     IsWindowSetEnum (α ^ 2 + β ^ 2) (multiplier α β h) (a : ZMod (α ^ 2 + β ^ 2)).val
       (b + 1 - a).toNat s := sorry
 
-/-- **Multiset period theorem for an arbitrary interval `[a, b]` of levels.** -/
+/-- **Multiset period theorem for an arbitrary interval `[a, b]` of levels.**  Theorem
+`thm:main` of the paper for the lattice points with level in `[a, b]`: enumerate them by `ℤ`,
+each exactly once, in nondecreasing order of the projection `p̃ = βx + αy`.  Then the gap
+sequence has minimal period `N / D` if `D ∣ N`, and `N` otherwise, where `N = b + 1 − a` and
+`D = α² + β²`. -/
 theorem main_theorem_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
     (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
@@ -223,7 +229,10 @@ theorem main_theorem_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
       (if (α ^ 2 + β ^ 2) ∣ (b + 1 - a).toNat then (b + 1 - a).toNat / (α ^ 2 + β ^ 2)
        else (b + 1 - a).toNat) := sorry
 
-/-- **Set period theorem for an arbitrary interval `[a, b]` of levels.** -/
+/-- **Set period theorem for an arbitrary interval `[a, b]` of levels.**  Theorem
+`thm:setperiod` of the paper for the lattice points with level in `[a, b]`: let `s` enumerate
+the set of their projected values in increasing order.  Then the gap sequence has minimal
+period `N` if `N < D`, and `1` otherwise. -/
 theorem set_main_theorem_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
     (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
     (s : ℤ → ℤ) (hs : StrictMono s) (hrange : Set.range s = ptilde α β '' S) :
@@ -240,7 +249,8 @@ theorem exists_levels_set_enumeration (α β : ℕ) (h : Nat.Coprime α β) (a b
     (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b) :
     ∃ s : ℤ → ℤ, StrictMono s ∧ Set.range s = ptilde α β '' S := sorry
 
-/-- `p̃_s^{(i+N)} = p̃_s^{(i)} + D` for the enumerated lattice points. -/
+/-- `p̃_s^{(i+N)} = p̃_s^{(i)} + D` for the enumerated lattice points (proof of Proposition
+`prop:generic_period`). -/
 theorem ptilde_enumeration_add_N (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
     (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) (i : ℤ) :
@@ -255,7 +265,8 @@ theorem ptilde_enumeration_eq_ediv (α β : ℕ) (h : Nat.Coprime α β) (a b : 
     ∃ k : ℤ, ∀ i, ptilde α β (e i) =
       (i + k) / (((b + 1 - a).toNat / (α ^ 2 + β ^ 2) : ℕ) : ℤ) := sorry
 
-/-- The strip of Section 2 is the set of lattice points with level in `[−⌊ωβ⌋, ⌊ωα⌋]`. -/
+/-- The strip of Section 2 is the set of lattice points with level in `[−⌊ωβ⌋, ⌊ωα⌋]`
+(equation `eq:r_range`). -/
 lemma mem_acceptedPoints_iff_levels (α β : ℕ) (hβ : 0 < β) (ω : ℝ) (z : ℤ × ℤ) :
     z ∈ acceptedPoints α β ω ↔ invariant α β z ∈ Finset.Icc (-⌊ω * β⌋) ⌊ω * α⌋ := sorry
 -- @end levels
@@ -275,6 +286,8 @@ last level `b = ⌊t + ωα⌋`: the form in which `Levels.lean` states the numb
 lemma levelCount_eq (α β : ℕ) (ω t : ℝ) :
     levelCount α β ω t = ⌊t + ω * α⌋ + 1 - ⌈t - ω * β⌉ := sorry
 
+/-- `C_t` is the set of lattice points with level in `[⌈t − ωβ⌉, ⌊t + ωα⌋]`: the invariant is
+an integer, so it lies in `I_t` if and only if it lies between these two integers. -/
 lemma mem_acceptedPointsShifted_iff_levels (α β : ℕ) (ω t : ℝ) (z : ℤ × ℤ) :
     z ∈ acceptedPointsShifted α β ω t ↔
       invariant α β z ∈ Finset.Icc ⌈t - ω * β⌉ ⌊t + ω * α⌋ := sorry
@@ -292,6 +305,7 @@ lemma acceptedPointsShifted_zero (α β : ℕ) (hβ : 0 < β) (ω : ℝ) :
 /-- `N_0 = N`. -/
 lemma levelCount_zero (α β : ℕ) (ω : ℝ) : levelCount α β ω 0 = ⌊ω * α⌋ + ⌊ω * β⌋ + 1 := sorry
 
+/-- `N_t ≥ 0` for `ω ≥ 0`: the chain `⌈t − ωβ⌉ ≤ ⌈t⌉ ≤ ⌊t⌋ + 1 ≤ ⌊t + ωα⌋ + 1`. -/
 lemma levelCount_nonneg (α β : ℕ) (ω t : ℝ) (hω : 0 ≤ ω) : 0 ≤ levelCount α β ω t := sorry
 
 /-- Equation `eq:Nt`: `N_t` is the number of integers in `I_t`. -/
@@ -322,11 +336,13 @@ theorem set_main_theorem_shifted (α β : ℕ) (h : Nat.Coprime α β) (ω t : �
       (if (levelCount α β ω t).toNat < α ^ 2 + β ^ 2 then (levelCount α β ω t).toNat
        else 1) := sorry
 
+/-- An enumeration as in `main_theorem_shifted` exists if `N_t ≥ 1`. -/
 theorem exists_shifted_enumeration (α β : ℕ) (h : Nat.Coprime α β) (ω t : ℝ)
     (hN : 1 ≤ levelCount α β ω t) :
     ∃ e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPointsShifted α β ω t},
       Monotone (fun i => ptilde α β (e i)) := sorry
 
+/-- An enumeration as in `set_main_theorem_shifted` exists if `N_t ≥ 1`. -/
 theorem exists_shifted_set_enumeration (α β : ℕ) (h : Nat.Coprime α β) (ω t : ℝ)
     (hN : 1 ≤ levelCount α β ω t) :
     ∃ s : ℤ → ℤ, StrictMono s ∧
@@ -406,6 +422,14 @@ theorem cor_finite_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β) (ω 
 theorem cor_omega1 (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) :
     IsMultisetPeriodOf α β (acceptedPoints α β 1) (α + β + 1) := sorry
 
+/-- **Proof of Corollary `cor:small_omega`** ("`⌊ωα⌋ ≤ α − 1` and `⌊ωβ⌋ ≤ β − 1`, so
+`N ≤ α + β − 1 < Λ`.  Since `α + β − 1 < α² + β² = D` for all `α, β ≥ 1`, we have
+`N < D`").  The hypothesis is `ω < 1`; no lower bound on `ω` is needed. -/
+theorem levelNumber_lt_of_lt_one (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ) (h1 : ω < 1) :
+    ⌊ω * α⌋ ≤ (α : ℤ) - 1 ∧ ⌊ω * β⌋ ≤ (β : ℤ) - 1 ∧
+      (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α + β - 1 ∧ α + β - 1 < α + β + 1 ∧
+      α + β - 1 < α ^ 2 + β ^ 2 ∧ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2 := sorry
+
 /-- **Corollary `cor:small_omega`.**  If `0 ≤ ω < 1`, then `λ < Λ`. -/
 theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
     (h0 : 0 ≤ ω) (h1 : ω < 1) (L : ℕ)
@@ -457,8 +481,14 @@ theorem levelNumber_le_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω
       (2 * α + 2 * β - 1 : ℤ) =
         ((α ^ 2 + β ^ 2 : ℕ) : ℤ) + 1 - ((α : ℤ) - 1) ^ 2 - ((β : ℤ) - 1) ^ 2 := sorry
 
-/-- **Section 7.1, preamble** ("which is at most `D` unless `α = β = 1`").  For `ω < 2` and
-`(α, β) ≠ (1, 1)` one has `N ≤ D`. -/
+/-- **Section 7.1, preamble** ("which is at most `D` unless `α = β = 1`").  The bound
+`2α + 2β − 1` of `levelNumber_le_of_lt_two` is at most `D` if and only if
+`(α, β) ≠ (1, 1)`. -/
+theorem two_mul_add_two_mul_sub_one_le_sq_add_sq_iff (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+    2 * (α : ℤ) + 2 * β - 1 ≤ ((α ^ 2 + β ^ 2 : ℕ) : ℤ) ↔ ¬ (α = 1 ∧ β = 1) := sorry
+
+/-- **Section 7.1, preamble.**  Hence, for `ω < 2` and `(α, β) ≠ (1, 1)`, one has
+`N ≤ D`. -/
 theorem levelNumber_le_sq_add_sq_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β)
     (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h2 : ω < 2) :
     (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α ^ 2 + β ^ 2 := sorry
@@ -473,7 +503,7 @@ theorem levelNumber_slope_one (ω : ℝ) (h_ω : 0 ≤ ω) :
 /-- **Corollary `cor:small_omega` for the set convention** (Section 7.1, preamble:
 "Corollary `cor:small_omega` holds for `λ_set` without exception").  If `0 ≤ ω < 1`, then
 `λ_set < Λ`.  The condition `N ≤ D` is not a hypothesis: `N < D` holds for all `0 ≤ ω < 1`
-(proof of Corollary `cor:small_omega`). -/
+(`levelNumber_lt_of_lt_one`, from the proof of Corollary `cor:small_omega`). -/
 theorem cor_small_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
     (h0 : 0 ≤ ω) (h1 : ω < 1) (L : ℕ)
     (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := sorry
@@ -504,7 +534,8 @@ theorem cor_medium_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β
 /-- **Corollary `cor:medium_omega` for the set convention, for `ω < 2`** (Section 7.1,
 preamble: "Corollaries `cor:omega1` and `cor:medium_omega` hold for `λ_set` exactly when
 `(α, β) ≠ (1, 1)`").  If `1 ≤ ω < 2`, `(α, β) ≠ (1, 1)` and `D ∤ N`, then `λ_set ≥ Λ`.  For
-`α = β = 1` the statement fails (`cor_medium_omega_set_fails`). -/
+`α = β = 1` the statement fails (`cor_medium_omega_set_fails`).  (The paper states Corollary
+`cor:medium_omega` for `1 < ω < 2`; the strictness of the lower bound is not needed.) -/
 theorem cor_medium_omega_set_of_lt_two (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α)
     (hβ : 0 < β) (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h1 : 1 ≤ ω) (h2 : ω < 2)
     (hdvd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)
@@ -591,9 +622,11 @@ def gapBlockLt (N m D : ℕ) (q q' : ℚ) : Multiset ℤ :=
   Multiset.replicate (N - q'.den) (fareyGamma' m D q') +
   Multiset.replicate (q.den + q'.den - N) (fareyGamma m D q + fareyGamma' m D q')
 
+/-- Corollary `cor:gapvalues` (a): `γ > 0`, because `a / b < m / D`. -/
 lemma fareyGamma_pos {m D : ℕ} (hD : 0 < D) {q : ℚ} (hq : q < (m : ℚ) / D) :
     0 < fareyGamma m D q := sorry
 
+/-- Corollary `cor:gapvalues` (a): `γ' > 0`, because `m / D < a' / b'`. -/
 lemma fareyGamma'_pos {m D : ℕ} (hD : 0 < D) {q' : ℚ} (hq' : (m : ℚ) / D < q') :
     0 < fareyGamma' m D q' := sorry
 
@@ -698,7 +731,9 @@ theorem mRep_eq_of_mul_beta (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 
     (hmul : ((m : ℕ) : ZMod (α ^ 2 + β ^ 2)) * (β : ZMod (α ^ 2 + β ^ 2)) =
       -(α : ZMod (α ^ 2 + β ^ 2))) : mRep α β h = m := sorry
 
-/-- Corollary `cor:gapvalues` (a), first sentence, for an interval of levels. -/
+/-- Corollary `cor:gapvalues` (a), first sentence, for the lattice of the paper: for
+`0 < N < D` the fraction `m / D` with `m = mRep α β h` lies strictly between two consecutive
+terms of the Farey sequence of order `N`. -/
 theorem cor_gapvalues_exists_farey (α β : ℕ) (h : Nat.Coprime α β) [NeZero (α ^ 2 + β ^ 2)]
     {N : ℕ} (hN : 0 < N) (hND : N < α ^ 2 + β ^ 2) :
     ∃ q q' : ℚ, FareyConsecutive N q q' ∧
@@ -1254,6 +1289,11 @@ theorem exists_euclidean_enumeration_of_irrational (a ω : ℝ) (ha : Irrational
 -- @begin examples
 namespace Examples
 
+/-- Example `ex:degenerate`: `N = 6 + 3 + 1 = 10`, and `D = 5` divides `N`. -/
+theorem example_degenerate_levelNumber :
+    (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 ∧
+      (2 ^ 2 + 1 ^ 2) ∣ (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat := sorry
+
 /-- **Example `ex:degenerate`.**  `(α, β, ω) = (2, 1, 3)`: `N = 10`, `D = 5`, `λ = 2`. -/
 theorem example_degenerate : IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 3) 2 := sorry
 
@@ -1262,6 +1302,11 @@ theorem example_degenerate_gaps (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPo
     (he : Monotone (fun i => ptilde 2 1 (e i))) :
     ∃ k : ℤ, ∀ i : ℤ,
       ptilde 2 1 (e (i + 1)) - ptilde 2 1 (e i) = if (2 : ℤ) ∣ i + k then 1 else 0 := sorry
+
+/-- Example `ex:degenerate2`: `N = 15 + 10 + 1 = 26`, and `D = 13` divides `N`. -/
+theorem example_degenerate2_levelNumber :
+    (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 ∧
+      (3 ^ 2 + 2 ^ 2) ∣ (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat := sorry
 
 /-- **Example `ex:degenerate2`.**  `(3, 2, 5)`: `N = 26`, `D = 13`, `λ = 2`. -/
 theorem example_degenerate2 : IsMultisetPeriodOf 3 2 (acceptedPoints 3 2 5) 2 := sorry
@@ -1334,6 +1379,14 @@ theorem example_set_gt_block (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoint
     gapBlock (fun j => ptilde 3 4 (e j)) i 29 =
       Multiset.replicate 25 1 + Multiset.replicate 4 0 := sorry
 
+/-- Example `ex:offset`: for `t = 0` the window `[−3/2, 3]` contains the five levels
+`−1, …, 3`, and for `t = −1/4` the window `[−7/4, 11/4]` contains only the four levels
+`−1, 0, 1, 2`. -/
+theorem example_offset_levels (z : ℤ × ℤ) :
+    (z ∈ acceptedPoints 2 1 (3 / 2) ↔ invariant 2 1 z ∈ Finset.Icc (-1) 3) ∧
+      (z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4) ↔
+        invariant 2 1 z ∈ Finset.Icc (-1) 2) := sorry
+
 /-- **Example `ex:offset`.**  `(2, 1, 3/2)`: `N_0 = 5` and `N_{−1/4} = 4`. -/
 theorem example_offset_levelCount :
     levelCount 2 1 (3 / 2) 0 = 5 ∧ levelCount 2 1 (3 / 2) (-1 / 4) = 4 := sorry
@@ -1365,13 +1418,24 @@ theorem example_offset_gaps (s : ℤ → ℤ) (hs : StrictMono s)
 /-- **Example `ex:gapvalues`.**  `(2, 3, 1)`: `m = 8`. -/
 theorem example_gapvalues_m : mRep 2 3 (by decide) = 8 := sorry
 
-/-- Example `ex:gapvalues`: `3/5 < 8/13 < 2/3` are neighbours in the Farey sequence of
+/-- Example `ex:gapvalues`: `3/5` and `2/3` are neighbours in the Farey sequence of
 order `6`. -/
 theorem example_gapvalues_farey : FareyConsecutive 6 (3 / 5) (2 / 3) := sorry
+
+/-- Example `ex:gapvalues`: the two neighbours enclose `m/D`, that is,
+`3/5 < 8/13 < 2/3`. -/
+theorem example_gapvalues_between :
+    (3 / 5 : ℚ) < (mRep 2 3 (by decide) : ℚ) / ((2 ^ 2 + 3 ^ 2 : ℕ) : ℚ) ∧
+      (mRep 2 3 (by decide) : ℚ) / ((2 ^ 2 + 3 ^ 2 : ℕ) : ℚ) < 2 / 3 := sorry
 
 /-- Example `ex:gapvalues`: `γ = 1` and `γ' = 2`. -/
 theorem example_gapvalues_gammas :
     fareyGamma 8 13 (3 / 5) = 1 ∧ fareyGamma' 8 13 (2 / 3) = 2 := sorry
+
+/-- Example `ex:gapvalues`: `N = 2 + 3 + 1 = 6` and `D = 13`, so `N < D`. -/
+theorem example_gapvalues_levelNumber :
+    (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 6 ∧
+      (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat < 2 ^ 2 + 3 ^ 2 := sorry
 
 /-- Example `ex:gapvalues`: one gap `1`, three gaps `2`, two gaps `3`. -/
 theorem example_gapvalues_block (s : ℤ → ℤ) (hs : StrictMono s)

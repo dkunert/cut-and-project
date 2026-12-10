@@ -63,12 +63,22 @@ private lemma succ_eq_add_of_mem_range {s : ℤ → ℤ} (hs : StrictMono s) {i 
 
 /-! ### Examples `ex:degenerate` and `ex:degenerate2` -/
 
+/-- `N = ⌊6⌋ + ⌊3⌋ + 1 = 10` for `(α, β, ω) = (2, 1, 3)`. -/
+private lemma levelNumber_degenerate :
+    (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 :=
+  levelNumber_eq (a := 6) (b := 3) (by norm_num) (by norm_num) (by decide)
+
+/-- Example `ex:degenerate`: `N = 6 + 3 + 1 = 10`, and `D = 5` divides `N`. -/
+theorem example_degenerate_levelNumber :
+    (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 ∧
+      (2 ^ 2 + 1 ^ 2) ∣ (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat := by
+  rw [levelNumber_degenerate]
+  decide
+
 /-- **Example `ex:degenerate`.**  `(α, β, ω) = (2, 1, 3)`: `N = 10`, `D = 5`, `λ = 2`. -/
 theorem example_degenerate : IsMultisetPeriodOf 2 1 (acceptedPoints 2 1 3) 2 := by
-  -- `N = ⌊6⌋ + ⌊3⌋ + 1 = 10`
-  have hN : (⌊(3 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(3 : ℝ) * ((1 : ℕ) : ℝ)⌋ + 1).toNat = 10 :=
-    levelNumber_eq (a := 6) (b := 3) (by norm_num) (by norm_num) (by decide)
-  rw [isMultisetPeriodOf_iff 2 1 (by decide) one_pos 3 (by norm_num), multisetPeriod, hN]
+  rw [isMultisetPeriodOf_iff 2 1 (by decide) one_pos 3 (by norm_num), multisetPeriod,
+    levelNumber_degenerate]
   decide
 
 /-- Example `ex:degenerate`: the gap sequence is `(0, 1, 0, 1, …)`. -/
@@ -86,12 +96,22 @@ theorem example_degenerate_gaps (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPo
   rw [hk, hk]
   split_ifs <;> omega
 
+/-- `N = ⌊15⌋ + ⌊10⌋ + 1 = 26` for `(α, β, ω) = (3, 2, 5)`. -/
+private lemma levelNumber_degenerate2 :
+    (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 :=
+  levelNumber_eq (a := 15) (b := 10) (by norm_num) (by norm_num) (by decide)
+
+/-- Example `ex:degenerate2`: `N = 15 + 10 + 1 = 26`, and `D = 13` divides `N`. -/
+theorem example_degenerate2_levelNumber :
+    (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 ∧
+      (3 ^ 2 + 2 ^ 2) ∣ (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat := by
+  rw [levelNumber_degenerate2]
+  decide
+
 /-- **Example `ex:degenerate2`.**  `(3, 2, 5)`: `N = 26`, `D = 13`, `λ = 2`. -/
 theorem example_degenerate2 : IsMultisetPeriodOf 3 2 (acceptedPoints 3 2 5) 2 := by
-  -- `N = ⌊15⌋ + ⌊10⌋ + 1 = 26`
-  have hN : (⌊(5 : ℝ) * ((3 : ℕ) : ℝ)⌋ + ⌊(5 : ℝ) * ((2 : ℕ) : ℝ)⌋ + 1).toNat = 26 :=
-    levelNumber_eq (a := 15) (b := 10) (by norm_num) (by norm_num) (by decide)
-  rw [isMultisetPeriodOf_iff 3 2 (by decide) two_pos 5 (by norm_num), multisetPeriod, hN]
+  rw [isMultisetPeriodOf_iff 3 2 (by decide) two_pos 5 (by norm_num), multisetPeriod,
+    levelNumber_degenerate2]
   decide
 
 /-! ### Examples `ex:set_lt`, `ex:set_eq` and `ex:set_gt` -/
@@ -245,6 +265,16 @@ private lemma mem_offset_iff (z : ℤ × ℤ) :
     z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4) ↔ invariant 2 1 z ∈ Finset.Icc (-1) 2 := by
   rw [mem_acceptedPointsShifted_iff_levels, ceil_offset, floor_offset]
 
+/-- Example `ex:offset`: for `t = 0` the window `[−3/2, 3]` contains the five levels
+`−1, …, 3`, and for `t = −1/4` the window `[−7/4, 11/4]` contains only the four levels
+`−1, 0, 1, 2`. -/
+theorem example_offset_levels (z : ℤ × ℤ) :
+    (z ∈ acceptedPoints 2 1 (3 / 2) ↔ invariant 2 1 z ∈ Finset.Icc (-1) 3) ∧
+      (z ∈ acceptedPointsShifted 2 1 (3 / 2) (-1 / 4) ↔
+        invariant 2 1 z ∈ Finset.Icc (-1) 2) :=
+  ⟨mem_acceptedPoints_iff_Icc one_pos (by rw [Int.floor_eq_iff]; norm_num)
+    (by rw [Int.floor_eq_iff]; norm_num) z, mem_offset_iff z⟩
+
 /-- **Example `ex:offset`.**  `(2, 1, 3/2)`: `N_0 = 5` and `N_{−1/4} = 4`. -/
 theorem example_offset_levelCount :
     levelCount 2 1 (3 / 2) 0 = 5 ∧ levelCount 2 1 (3 / 2) (-1 / 4) = 4 := by
@@ -331,11 +361,19 @@ theorem example_offset_gaps (s : ℤ → ℤ) (hs : StrictMono s)
 theorem example_gapvalues_m : mRep 2 3 (by decide) = 8 :=
   mRep_eq_of_mul_beta 2 3 _ 8 (by norm_num) (by decide)
 
-/-- Example `ex:gapvalues`: `3/5 < 8/13 < 2/3` are neighbours in the Farey sequence of
+/-- Example `ex:gapvalues`: `3/5` and `2/3` are neighbours in the Farey sequence of
 order `6`. -/
 theorem example_gapvalues_farey : FareyConsecutive 6 (3 / 5) (2 / 3) :=
   fareyConsecutive_of_det ⟨by norm_num, by norm_num, by norm_num⟩
     ⟨by norm_num, by norm_num, by norm_num⟩ (by norm_num) (by norm_num)
+
+/-- Example `ex:gapvalues`: the two neighbours enclose `m/D`, that is,
+`3/5 < 8/13 < 2/3`. -/
+theorem example_gapvalues_between :
+    (3 / 5 : ℚ) < (mRep 2 3 (by decide) : ℚ) / ((2 ^ 2 + 3 ^ 2 : ℕ) : ℚ) ∧
+      (mRep 2 3 (by decide) : ℚ) / ((2 ^ 2 + 3 ^ 2 : ℕ) : ℚ) < 2 / 3 := by
+  rw [example_gapvalues_m]
+  constructor <;> norm_num
 
 /-- Example `ex:gapvalues`: `γ = 1` and `γ' = 2`. -/
 theorem example_gapvalues_gammas :
@@ -349,6 +387,13 @@ private lemma levelNumber_gapvalues :
     (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 6 :=
   levelNumber_eq (a := 2) (b := 3) (by norm_num) (by norm_num) (by decide)
 
+/-- Example `ex:gapvalues`: `N = 2 + 3 + 1 = 6` and `D = 13`, so `N < D`. -/
+theorem example_gapvalues_levelNumber :
+    (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat = 6 ∧
+      (⌊(1 : ℝ) * ((2 : ℕ) : ℝ)⌋ + ⌊(1 : ℝ) * ((3 : ℕ) : ℝ)⌋ + 1).toNat < 2 ^ 2 + 3 ^ 2 := by
+  rw [levelNumber_gapvalues]
+  decide
+
 /-- Example `ex:gapvalues`: one gap `1`, three gaps `2`, two gaps `3`. -/
 theorem example_gapvalues_block (s : ℤ → ℤ) (hs : StrictMono s)
     (hrange : Set.range s = ptilde 2 3 '' acceptedPoints 2 3 1) (i : ℤ) :
@@ -356,8 +401,7 @@ theorem example_gapvalues_block (s : ℤ → ℤ) (hs : StrictMono s)
   have key := cor_gapvalues_lt_set 2 3 (by decide) three_pos 1
     (by rw [levelNumber_gapvalues]; decide) (q := 3 / 5) (q' := 2 / 3)
     (by rw [levelNumber_gapvalues]; exact example_gapvalues_farey)
-    (by rw [example_gapvalues_m]; norm_num) (by rw [example_gapvalues_m]; norm_num)
-    s hs hrange i
+    example_gapvalues_between.1 example_gapvalues_between.2 s hs hrange i
   rw [levelNumber_gapvalues, example_gapvalues_m] at key
   rw [key]
   -- `γ = 1`, `γ' = 2`, `b = 5`, `b' = 3`

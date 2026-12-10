@@ -2,7 +2,8 @@
 """Checks for the plan `2026-12-09-lean-full-formalization.md`.
 
     check.py statements [SECTION ...]   every statement of the skeleton is in its Lean file,
-                                        word for word (default: sections whose file exists)
+                                        word for word and with the same docstring
+                                        (default: sections whose file exists)
     check.py axioms [SECTION ...]       `#print axioms` for every theorem of the sections;
                                         only propext, Classical.choice, Quot.sound may occur
     check.py pins                       Basic.lean, Irrational.lean, Strip.lean are unchanged
@@ -51,7 +52,7 @@ def norm(text):
 
 
 def parse_skeleton():
-    """Returns {section: [(kind, qualified_name, text_to_find)]}."""
+    """Returns {section: [(kind, qualified_name, text_to_find, docstring)]}."""
     sections, section, namespaces = {}, None, []
     lines = SKELETON.read_text(encoding="utf-8").split("\n")
     i = 0
@@ -77,7 +78,12 @@ def parse_skeleton():
             if text.endswith(":= sorry"):
                 text = text[: -len("sorry")].rstrip()      # keep the final ":="
             qualified = None if name is None else ".".join(namespaces + [name])
-            sections[section].append((kind, qualified, text))
+            k = i
+            if i > 0 and lines[i - 1].rstrip().endswith("-/"):
+                k = i - 1
+                while not lines[k].startswith("/--"):
+                    k -= 1
+            sections[section].append((kind, qualified, text, norm("\n".join(lines[k:i]))))
             i = j
             continue
         i += 1
@@ -104,16 +110,27 @@ def check_statements(sections, names):
             bad += 1
             continue
         target = norm(path.read_text(encoding="utf-8"))
-        missing = [q or text[:60] for _, q, text in sections[s] if text not in target]
+        missing = [q or text[:60] for _, q, text, _ in sections[s] if text not in target]
         for m in missing:
             print(f"STATEMENT DIFFERS OR MISSING  {path.name}  {m}")
-        bad += len(missing)
-        print(f"statements  {s:14s} {len(sections[s]) - len(missing)}/{len(sections[s])}")
+        # the docstring directly above the statement must be the same in both places
+        docdiff = []
+        for _, q, text, doc in sections[s]:
+            if text not in target:
+                continue
+            before = target[: target.index(text)].rstrip()
+            if (doc and not before.endswith(doc)) or (not doc and before.endswith("-/")):
+                docdiff.append(q or text[:60])
+        for m in docdiff:
+            print(f"DOCSTRING DIFFERS  {path.name}  {m}")
+        bad += len(missing) + len(docdiff)
+        good = len(sections[s]) - len(missing) - len(docdiff)
+        print(f"statements  {s:14s} {good}/{len(sections[s])}")
     return bad
 
 
 def check_axioms(sections, names):
-    decls = [q for s in names for kind, q, _ in sections[s] if kind in ("theorem", "lemma")]
+    decls = [q for s in names for kind, q, _, _ in sections[s] if kind in ("theorem", "lemma")]
     src = "import CutAndProject\n" + "".join(f"#print axioms {q}\n" for q in decls)
     with tempfile.NamedTemporaryFile("w", suffix=".lean", delete=False, encoding="utf-8") as f:
         f.write(src)

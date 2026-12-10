@@ -103,8 +103,8 @@ with larger multiplicity form a proper cyclic interval after passing to the
 invertible multiplier \(m \equiv -\alpha\beta^{-1} \pmod{D}\)); its only
 translational symmetry is the identity,
 which rules out any smaller period.  Lean~4 verifies both period length
-formulas for the integer projection coordinate
-\(\tilde p = \beta x + \alpha y\) of the accepted lattice points.
+formulas for the accepted lattice points of the strip, and all corollaries
+of the paper.
 \end{abstract}
 
 \maketitle
@@ -192,10 +192,10 @@ the geometric residue map
 \(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) threaded through on both the
 multiset and set sides, and it verifies the strip-to-residue reduction of
 Sections~\ref{subsec:step1} and~\ref{subsec:step2}.  Both theorems
-are thereby machine-checked, in the coordinate~\(\tilde p\), as statements
-about the accepted lattice points of the strip.  The two layers, and what
-remains outside the formalization, are documented in
-Section~\ref{subsec:lean_scope}.
+are thereby machine-checked as statements about the accepted lattice points
+of the strip.  So are the corollaries, remarks and worked examples of
+Sections~\ref{sec:setup} to~\ref{sec:irrational}, with the exceptions
+listed in Section~\ref{subsec:lean_scope}.
 
 The paper is organized as follows.  Section~\ref{sec:setup} gives the
 construction and fixes the two multiplicity conventions.
@@ -1409,7 +1409,7 @@ If \(\omega \ge 2\) and \(D \nmid N\), then
 Since \(D \nmid N\), \(\lambda = N > \Lambda_{\alpha,\beta}\).
 \end{proof}
 
-\begin{remark}
+\begin{remark}\label{rem:degenerate_small}
 In both corollaries above, the degenerate case \(D \mid N\) can produce
 small periods: \(\lambda = N/D\) may be much less than
 \(\Lambda_{\alpha,\beta}\).  This occurs when the window parameter is tuned so
@@ -1875,9 +1875,9 @@ aperiodic side is the classical setting of model sets and aperiodic order
 % =====================================================================
 
 The main period theorems of this paper have been formalized in
-Lean~4~\cite{Moura2021} using the Mathlib library~\cite{Mathlib2020}.
+Lean~4~\cite{Moura2021} using Mathlib~\cite{Mathlib2020}.
 The rational case (Theorems~\ref{thm:main} and~\ref{thm:setperiod})
-is formalized in two files.  \texttt{Basic.lean} proves both theorems
+is proved in two files.  \texttt{Basic.lean} proves both theorems
 for the residue model, including the geometric residue
 map \(c_r \equiv -\alpha\beta^{-1}r \pmod{D}\) (the multiplier is
 threaded through to the theorems
@@ -1891,10 +1891,11 @@ which state the two period formulas for the accepted lattice points of
 the strip~\eqref{eq:points} and mention neither residues nor the residue
 model (see Section~\ref{subsec:lean_scope} for the precise scope).
 The irrational case (Proposition~\ref{prop:irrational}) is formalized
-separately in \texttt{Irrational.lean}.  The three files together
-comprise approximately 4{,}620 lines of verified code with no
-\texttt{sorry} axioms, and are available in the accompanying code
-repository~\cite{Kunert2026} under \texttt{Lean/CutAndProject/}.
+in \texttt{Irrational.lean}.  With eleven further files for the
+corollaries, remarks and examples, the three files comprise about 9{,}300
+lines of verified code with no \texttt{sorry} axioms, available in
+the accompanying code repository~\cite{Kunert2026} under
+\texttt{Lean/CutAndProject/}.
 
 \subsection{Architecture}\label{subsec:lean_arch}
 
@@ -1999,7 +2000,9 @@ Table~\ref{tab:lean} gives the correspondence between the main
 results of this paper and the Lean~4 declarations.  The rational
 case lives in \texttt{Basic.lean} (residue model) and
 \texttt{Strip.lean} (strip level); the irrational case
-(Section~\ref{sec:irrational}) lives in \texttt{Irrational.lean}.
+(Section~\ref{sec:irrational}) lives in \texttt{Irrational.lean}.  For the
+eleven further files, the \texttt{README} of the Lean directory lists the
+declarations with the results of the paper that they state.
 
 \begin{table}[ht]
 \centering
@@ -2129,8 +2132,8 @@ paper~\cite{Kunert2026}.}
 
 \subsection{Scope of the formalization}\label{subsec:lean_scope}
 
-The formalization of the rational case has two layers, both
-machine-checked, and a final step that joins them.
+The formalization of Theorems~\ref{thm:main} and~\ref{thm:setperiod} has
+two layers, both machine-checked, and a final step that joins them.
 
 \paragraph{Layer~1: strip-to-residue reduction
 (Sections~\ref{sec:setup}, \ref{subsec:step1} and~\ref{subsec:step2};
@@ -2258,22 +2261,30 @@ states the multiset theorem for an arbitrary nondecreasing sequence that
 takes every value \(p\) exactly
 \(\#\{z \in \mathbf{C} : \tilde p(z) = p\}\) times.
 
-\paragraph{Outside the formalization.} The Lean statements are formulated
-in the coordinate~\(\tilde p\); the passage from the orthogonal projection
-to~\(\tilde p\) in Sections~\ref{subsec:projection}
-and~\ref{subsec:gapseq}, a rescaling by a positive constant, is not
-formalized.  Corollary~\ref{cor:setlemultiset} and the corollaries of
-Section~\ref{sec:corollaries} are derived by hand.  In particular, the
-headline theorems are stated for the window of Section~\ref{sec:setup}, that
-is, for the first level \(r_0 = -\lfloor\omega\beta\rfloor\) and the count
-\(N\) of~\eqref{eq:ND}.  For a shifted window, only the fibre count of
-Layer~1 is formalized, for an arbitrary integer interval \([a, b]\) of levels
-(\texttt{card\_\allowbreak fibre\_\allowbreak of\_\allowbreak level\_\allowbreak interval}).
-The window \(I_t\) of Section~\ref{subsec:offsets} is the case
-\(a = \lceil t - \omega\beta \rceil\), \(b = \lfloor t + \omega\alpha \rfloor\);
-this identification, the period statement of
-Corollary~\ref{cor:offset} and the gap values of
-Corollary~\ref{cor:gapvalues} are not formalized.
+\paragraph{Corollaries, remarks and examples.} The headline theorems are
+stated in the coordinate~\(\tilde p\) and for the window of
+Section~\ref{sec:setup}; the eleven further files go beyond both.
+\texttt{Euclidean.lean} formalizes the passage from the orthogonal
+projection to~\(\tilde p\) in Sections~\ref{subsec:projection}
+and~\ref{subsec:gapseq} and proves both theorems for the Euclidean gap
+sequences
+(\texttt{main\_\allowbreak theorem\_\allowbreak euclidean},
+\texttt{set\_\allowbreak main\_\allowbreak theorem\_\allowbreak euclidean}).
+\texttt{Corollaries.lean} proves Corollary~\ref{cor:setlemultiset} and the
+corollaries of Section~\ref{subsec:omega_corollaries},
+\texttt{Shifted.lean} proves Corollary~\ref{cor:offset}
+(\texttt{main\_\allowbreak theorem\_\allowbreak shifted},
+\texttt{set\_\allowbreak main\_\allowbreak theorem\_\allowbreak shifted}),
+\texttt{GapValues.lean} proves Corollary~\ref{cor:gapvalues}, and
+\texttt{Dichotomy.lean} proves the dichotomy of
+Remark~\ref{rem:dichotomy}.  Every numbered statement of
+Sections~\ref{sec:setup} to~\ref{sec:irrational} has a Lean counterpart,
+with three exceptions that remain outside the formalization: the reports
+on the computational verification (Remarks~\ref{rem:verification}
+and~\ref{rem:verification_offsets}, and
+Section~\ref{subsec:set_empirical}), the qualitative
+Remark~\ref{rem:degenerate_small}, and the comparisons with the literature
+in Remarks~\ref{rem:gapvalues} and~\ref{rem:dichotomy}.
 
 % =====================================================================
 \section{Related Literature}\label{sec:literature}

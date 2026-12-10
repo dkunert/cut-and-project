@@ -77,9 +77,9 @@ companion project:
 
 ## Lean 4 formalization
 
-The period theorems are formalized in
-`Lean/CutAndProject/CutAndProject/` across three files, totaling
-~4,620 lines with no `sorry`, `admit`, or `axiom`:
+The paper is formalized in `Lean/CutAndProject/CutAndProject/` across
+fourteen files, totaling ~9,300 lines with no `sorry`, `admit`, or
+`axiom`. Three files (~4,620 lines) prove the period theorems:
 
 - `Basic.lean` (~2,862 lines) — both period theorems for the residue
   model of the rational case (multiset and set conventions).
@@ -88,6 +88,28 @@ The period theorems are formalized in
 - `Irrational.lean` (~896 lines) — Proposition 8.1 of the paper:
   for positive irrational slope and window parameter $\omega > 0$,
   the projected gap sequence has no finite period.
+
+Eleven further files (~4,690 lines) cover the corollaries, remarks and
+worked examples of the paper:
+
+- `Periods.lean`, `Window.lean`, `Levels.lean` — periods of sequences
+  (Lemma 4.5), and both period theorems for an arbitrary window of
+  levels and for the lattice points whose level lies in an arbitrary
+  interval.
+- `Shifted.lean` — Corollary 7.8 (shifted window).
+- `Corollaries.lean` — Proposition 4.7, Theorem 5.1 and Corollaries 6.2,
+  7.1–7.4 and 7.6 as statements about the period lengths, and the
+  account of the set convention in the preamble of Section 7.1.
+- `Farey.lean`, `GapValues.lean` — consecutive Farey fractions, and
+  Corollary 7.11 (gap values and their frequencies) with Remark 7.12.
+- `Remarks.lean` — Remarks 3.2, 3.3, 5.4 and 7.9, and Section 2.5.
+- `Euclidean.lean` — the orthogonal projection, and both period
+  theorems for the Euclidean gap sequence.
+- `Dichotomy.lean` — Remark 8.2 (period dichotomy).
+- `Examples.lean` — the worked examples.
+
+[`Lean/CutAndProject/README.md`](Lean/CutAndProject/README.md) describes
+every file and names its declarations next to the results of the paper.
 
 The headline theorems for the rational case are:
 
@@ -104,13 +126,15 @@ residue-model theorems `main_theorem_geometric_concrete` and
 `set_main_theorem_geometric_concrete` of `Basic.lean`, which thread the
 geometric residue map $c_r \equiv -\alpha\beta^{-1}r \pmod{D}$ through
 to the concrete period statement. `exists_strip_enumeration` and
-`exists_strip_set_enumeration` show that such enumerations exist. A full
-line-by-line correspondence between paper results and Lean declarations
-is given in Table 1 of the paper.
+`exists_strip_set_enumeration` show that such enumerations exist. For
+`Basic.lean`, `Strip.lean` and `Irrational.lean`, a line-by-line
+correspondence between paper results and Lean declarations is given in
+Table 1 of the paper.
 
 ### Architecture
 
-The proof has two layers, both machine-checked.
+The proof of the two period theorems has two layers, both
+machine-checked.
 
 **Layer 1 (`Strip.lean`):** The strip geometry and projection are
 reduced to a discrete enumeration of $N$ consecutive residue classes
@@ -139,11 +163,21 @@ multiset construction with multiplicities flattened to $\{0,1\}$.
 Layer 2 enumerate the projected points, and such an enumeration is
 unique up to a shift of the index, which does not change the period.
 
-Not formalized: the rescaling between the orthogonal projection and the
-coordinate $\tilde p = \beta x + \alpha y$, and the corollaries of the
-paper (Corollary 6.2 and Section 7), which are derived by hand. For
-shifted windows (Corollary 7.8) only the fibre count is formalized
-(`card_fibre_of_level_interval`).
+The eleven further files go beyond the coordinate
+$\tilde p = \beta x + \alpha y$ and the window of Section 2 of the
+paper. `Euclidean.lean` formalizes the passage from the orthogonal
+projection to $\tilde p$ and proves both theorems for the Euclidean gap
+sequences (`main_theorem_euclidean`, `set_main_theorem_euclidean`).
+`Corollaries.lean` proves Corollary 6.2 and the corollaries of
+Section 7.1, `Shifted.lean` proves Corollary 7.8 (`main_theorem_shifted`,
+`set_main_theorem_shifted`), `GapValues.lean` proves Corollary 7.11, and
+`Dichotomy.lean` proves the dichotomy of Remark 8.2.
+
+Every numbered statement of Sections 2 to 8 of the paper has a Lean
+counterpart, with three exceptions that remain outside the
+formalization: the reports on the computational verification
+(Remarks 3.4 and 7.14, and Section 6.5), the qualitative Remark 7.7, and
+the comparisons with the literature in Remarks 7.12 and 8.2.
 
 ### Relation to Mathlib
 

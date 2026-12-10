@@ -224,16 +224,20 @@ theorem cor_omega1 (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0
     (by rw [hN]; exact not_sq_add_sq_dvd_add_add_one α β hα hβ)
   rwa [hN] at key
 
-/-- For `ω < 1` the number of levels is `N ≤ α + β − 1` (proof of Corollary
-`cor:small_omega`). -/
-private lemma levelNumber_lt_add (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ) (h1 : ω < 1) :
-    (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α + β := by
-  -- `⌊ωα⌋ ≤ α − 1` and `⌊ωβ⌋ ≤ β − 1`
+/-- **Proof of Corollary `cor:small_omega`** ("`⌊ωα⌋ ≤ α − 1` and `⌊ωβ⌋ ≤ β − 1`, so
+`N ≤ α + β − 1 < Λ`.  Since `α + β − 1 < α² + β² = D` for all `α, β ≥ 1`, we have
+`N < D`").  The hypothesis is `ω < 1`; no lower bound on `ω` is needed. -/
+theorem levelNumber_lt_of_lt_one (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ) (h1 : ω < 1) :
+    ⌊ω * α⌋ ≤ (α : ℤ) - 1 ∧ ⌊ω * β⌋ ≤ (β : ℤ) - 1 ∧
+      (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α + β - 1 ∧ α + β - 1 < α + β + 1 ∧
+      α + β - 1 < α ^ 2 + β ^ 2 ∧ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat < α ^ 2 + β ^ 2 := by
   have ha : ⌊ω * α⌋ < (α : ℤ) :=
     Int.floor_lt.mpr (by push_cast; exact mul_lt_of_lt_one_left (Nat.cast_pos.mpr hα) h1)
   have hb : ⌊ω * β⌋ < (β : ℤ) :=
     Int.floor_lt.mpr (by push_cast; exact mul_lt_of_lt_one_left (Nat.cast_pos.mpr hβ) h1)
-  omega
+  have hα2 : α ≤ α ^ 2 := Nat.le_self_pow two_ne_zero α
+  have hβ2 : β ≤ β ^ 2 := Nat.le_self_pow two_ne_zero β
+  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 /-- **Corollary `cor:small_omega`.**  If `0 ≤ ω < 1`, then `λ < Λ`. -/
 theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
@@ -242,7 +246,7 @@ theorem cor_small_omega (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (h�
   rw [isMultisetPeriodOf_iff α β h hβ ω h0] at hL
   subst hL
   have hle := multisetPeriod_le α β ω
-  have hN := levelNumber_lt_add α β hα hβ ω h1
+  have hN := (levelNumber_lt_of_lt_one α β hα hβ ω h1).2.2.1
   omega
 
 /-- **Corollary `cor:medium_omega`.**  If `1 ≤ ω` and `D ∤ N`, then `λ ≥ Λ`.  (The paper
@@ -350,19 +354,35 @@ theorem levelNumber_le_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) (ω
   push_cast
   ring
 
-/-- **Section 7.1, preamble** ("which is at most `D` unless `α = β = 1`").  For `ω < 2` and
-`(α, β) ≠ (1, 1)` one has `N ≤ D`. -/
+/-- **Section 7.1, preamble** ("which is at most `D` unless `α = β = 1`").  The bound
+`2α + 2β − 1` of `levelNumber_le_of_lt_two` is at most `D` if and only if
+`(α, β) ≠ (1, 1)`. -/
+theorem two_mul_add_two_mul_sub_one_le_sq_add_sq_iff (α β : ℕ) (hα : 0 < α) (hβ : 0 < β) :
+    2 * (α : ℤ) + 2 * β - 1 ≤ ((α ^ 2 + β ^ 2 : ℕ) : ℤ) ↔ ¬ (α = 1 ∧ β = 1) := by
+  constructor
+  · rintro hle ⟨rfl, rfl⟩
+    norm_num at hle
+  · intro hne
+    -- `(α − 1)² + (β − 1)² ≥ 1`, because `α ≥ 2` or `β ≥ 2`
+    have hsq : 1 ≤ ((α : ℤ) - 1) ^ 2 + ((β : ℤ) - 1) ^ 2 := by
+      rcases Nat.lt_or_ge 1 α with h1 | h1
+      · exact le_add_of_le_of_nonneg (one_le_pow₀ (by omega)) (sq_nonneg _)
+      · exact le_add_of_nonneg_of_le (sq_nonneg _) (one_le_pow₀ (by omega))
+    -- `2α + 2β − 1 = D + 1 − (α − 1)² − (β − 1)²`
+    have hD : (2 * α + 2 * β - 1 : ℤ) =
+        ((α ^ 2 + β ^ 2 : ℕ) : ℤ) + 1 - ((α : ℤ) - 1) ^ 2 - ((β : ℤ) - 1) ^ 2 := by
+      push_cast
+      ring
+    linarith
+
+/-- **Section 7.1, preamble.**  Hence, for `ω < 2` and `(α, β) ≠ (1, 1)`, one has
+`N ≤ D`. -/
 theorem levelNumber_le_sq_add_sq_of_lt_two (α β : ℕ) (hα : 0 < α) (hβ : 0 < β)
     (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h2 : ω < 2) :
     (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ≤ α ^ 2 + β ^ 2 := by
-  obtain ⟨-, -, hN, hD⟩ := levelNumber_le_of_lt_two α β hα hβ ω h2
-  -- `(α − 1)² + (β − 1)² ≥ 1`, because `α ≥ 2` or `β ≥ 2`
-  have hsq : 1 ≤ ((α : ℤ) - 1) ^ 2 + ((β : ℤ) - 1) ^ 2 := by
-    rcases Nat.lt_or_ge 1 α with h1 | h1
-    · exact le_add_of_le_of_nonneg (one_le_pow₀ (by omega)) (sq_nonneg _)
-    · exact le_add_of_nonneg_of_le (sq_nonneg _) (one_le_pow₀ (by omega))
-  have hle : ((⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat : ℤ) ≤ ((α ^ 2 + β ^ 2 : ℕ) : ℤ) := by linarith
-  exact_mod_cast hle
+  have hN := (levelNumber_le_of_lt_two α β hα hβ ω h2).2.2.1
+  have hD := (two_mul_add_two_mul_sub_one_le_sq_add_sq_iff α β hα hβ).mpr hne
+  exact_mod_cast hN.trans hD
 
 /-- **Section 7.1, preamble** ("For `α = β = 1` one has `N = 2⌊ω⌋ + 1` and `D = 2`, so
 `D ∤ N`, and `N > D` exactly when `ω ≥ 1`"). -/
@@ -372,20 +392,20 @@ theorem levelNumber_slope_one (ω : ℝ) (h_ω : 0 ≤ ω) :
       (1 ^ 2 + 1 ^ 2 < (⌊ω * (1 : ℕ)⌋ + ⌊ω * (1 : ℕ)⌋ + 1).toNat ↔ 1 ≤ ω) := by
   have h0 : 0 ≤ ⌊ω⌋ := Int.floor_nonneg.mpr h_ω
   have hD : 1 ^ 2 + 1 ^ 2 = 2 := by norm_num
-  rw [Nat.cast_one, mul_one, hD, ← Int.floor_pos]
+  rw [Nat.cast_one, mul_one, hD, ← Int.floor_pos (a := ω)]
   omega
 
 /-- **Corollary `cor:small_omega` for the set convention** (Section 7.1, preamble:
 "Corollary `cor:small_omega` holds for `λ_set` without exception").  If `0 ≤ ω < 1`, then
 `λ_set < Λ`.  The condition `N ≤ D` is not a hypothesis: `N < D` holds for all `0 ≤ ω < 1`
-(proof of Corollary `cor:small_omega`). -/
+(`levelNumber_lt_of_lt_one`, from the proof of Corollary `cor:small_omega`). -/
 theorem cor_small_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α) (hβ : 0 < β) (ω : ℝ)
     (h0 : 0 ≤ ω) (h1 : ω < 1) (L : ℕ)
     (hL : IsSetPeriodOf α β (acceptedPoints α β ω) L) : L < α + β + 1 := by
   rw [isSetPeriodOf_iff α β h hβ ω h0] at hL
   subst hL
   have hle := setPeriod_le α β ω h0
-  have hN := levelNumber_lt_add α β hα hβ ω h1
+  have hN := (levelNumber_lt_of_lt_one α β hα hβ ω h1).2.2.1
   omega
 
 /-- **Corollary `cor:omega1` for the set convention** (Section 7.1, preamble: "Corollaries
@@ -429,7 +449,8 @@ theorem cor_medium_omega_set (α β : ℕ) (h : Nat.Coprime α β) (hβ : 0 < β
 /-- **Corollary `cor:medium_omega` for the set convention, for `ω < 2`** (Section 7.1,
 preamble: "Corollaries `cor:omega1` and `cor:medium_omega` hold for `λ_set` exactly when
 `(α, β) ≠ (1, 1)`").  If `1 ≤ ω < 2`, `(α, β) ≠ (1, 1)` and `D ∤ N`, then `λ_set ≥ Λ`.  For
-`α = β = 1` the statement fails (`cor_medium_omega_set_fails`). -/
+`α = β = 1` the statement fails (`cor_medium_omega_set_fails`).  (The paper states Corollary
+`cor:medium_omega` for `1 < ω < 2`; the strictness of the lower bound is not needed.) -/
 theorem cor_medium_omega_set_of_lt_two (α β : ℕ) (h : Nat.Coprime α β) (hα : 0 < α)
     (hβ : 0 < β) (hne : ¬ (α = 1 ∧ β = 1)) (ω : ℝ) (h1 : 1 ≤ ω) (h2 : ω < 2)
     (hdvd : ¬ (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat) (L : ℕ)

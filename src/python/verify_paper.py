@@ -9,8 +9,8 @@ Checks, for every row:
   * Theorem 6.1 (set-valued period):
         lambda_set = N             if N <  D
                    = 1             if N >= D
-  * Corollary 7.1 (finiteness):    lambda_multiset > 0  and  lambda_set > 0
-  * Corollary 7.2 (omega = 1):     lambda_multiset = alpha + beta + 1
+  * Corollary 7.1 (finiteness):     lambda_multiset > 0  and  lambda_set > 0
+  * Corollary 7.2 (omega = 1):      lambda_multiset = alpha + beta + 1
   * Corollary 7.3 (0 <= omega < 1): lambda_multiset < alpha + beta + 1
   * Corollary 7.4 (1 < omega < 2,  D nmid N): lambda_multiset >= alpha + beta + 1
   * Corollary 7.6 (omega >= 2,     D nmid N): lambda_multiset >  alpha + beta + 1
@@ -140,11 +140,19 @@ def verify_csv(path: str) -> dict:
     report("7.4 (1<omega<2, D nmid N)", cor_medium_pass, cor_medium_tested)
     report("7.6 (omega>=2,  D nmid N)", cor_large_pass, cor_large_tested)
 
+    corollary_failures = (
+        (cor_omega1_tested - cor_omega1_pass)
+        + (cor_small_tested - cor_small_pass)
+        + (cor_medium_tested - cor_medium_pass)
+        + (cor_large_tested - cor_large_pass)
+    )
     return {
         "total": total,
         "multi_mismatches": multi_mismatches,
         "set_mismatches": set_mismatches,
         "set_negative_sentinels": set_negative_sentinels,
+        "finiteness_violations": finiteness_violations,
+        "corollary_failures": corollary_failures,
     }
 
 
@@ -162,12 +170,16 @@ def main():
     grand_multi = 0
     grand_set = 0
     grand_neg = 0
+    grand_fin = 0
+    grand_cor = 0
     for p in paths:
         r = verify_csv(p)
         grand_total += r["total"]
         grand_multi += r["multi_mismatches"]
         grand_set += r["set_mismatches"]
         grand_neg += r["set_negative_sentinels"]
+        grand_fin += r["finiteness_violations"]
+        grand_cor += r["corollary_failures"]
 
     print()
     print("=" * 70)
@@ -177,8 +189,10 @@ def main():
     print(f"  Multiset mismatches:       {grand_multi}")
     print(f"  Set mismatches:            {grand_set}")
     print(f"  Set negative sentinels:    {grand_neg}")
+    print(f"  Finiteness violations:     {grand_fin}")
+    print(f"  Corollary failures:        {grand_cor}")
     print()
-    if grand_multi == 0 and grand_set == 0 and grand_neg == 0:
+    if grand_multi == 0 and grand_set == 0 and grand_neg == 0 and grand_fin == 0 and grand_cor == 0:
         print("ALL CHECKS PASSED.")
         sys.exit(0)
     else:
