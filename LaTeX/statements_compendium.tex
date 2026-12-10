@@ -57,7 +57,8 @@ This is a companion to the paper \emph{Period Length Formulas for Rational
 Cut-and-Project Strip Projections: Multiset and Set Cases} (D.\ Kunert).
 It collects, for quick reference, \emph{every} formal statement of that
 paper---definitions, theorems, propositions, lemmas, corollaries, remarks,
-and examples---reproduced \emph{verbatim} and \emph{without proofs}.
+and examples---reproduced \emph{without proofs}, with cross-references
+adapted where necessary.
 Section headings and statement numbers coincide exactly with those of the
 main paper, so any item here can be located there by its number.
 \end{abstract}
@@ -66,14 +67,16 @@ main paper, so any item here can be located there by its number.
 
 \noindent\textbf{Conventions for this compendium.}
 \begin{itemize}
-  \item Statements are quoted verbatim from the main paper; proofs, figures,
-        and connecting prose are omitted.
+  \item Statements are quoted from the main paper, with cross-references
+        adapted where necessary; proofs, figures, and connecting prose are
+        omitted.
   \item Theorem, lemma, corollary, proposition, definition, remark, and
         example numbers (e.g.\ \emph{Theorem 3.1}, \emph{Lemma 4.4}) match the main
-        paper exactly. Section numbering therefore starts at~\S2; the main
-        paper's Introduction (\S1) and its proof, formalization, literature,
-        and discussion sections contain no formal statements and are not
-        reproduced. (Equation numbers are local to this document.)
+        paper exactly. Section numbering therefore starts at~\S2: Sections~2
+        to~8 of the main paper contain all its numbered statements.  Its
+        Introduction (\S1) and its formalization, literature, and discussion
+        sections (\S\S9--11) are not reproduced. (Equation numbers are local
+        to this document.)
   \item References that point into the main paper's proofs, figures, or
         bibliography have been redirected to read ``the main paper''; every
         other cross-reference resolves within this document.
@@ -87,9 +90,10 @@ main paper, so any item here can be located there by its number.
 \section{Construction of the Sequences}\label{sec:setup}
 % =====================================================================
 
-This section fixes the minimal notation needed to read the statements; the
-full construction is given in the main paper. Fix coprime
-\(\alpha, \beta \in \mathbb{N}\) and a window parameter \(\omega \ge 0\), and
+This section fixes the notation needed to read the statements; the
+full construction is in the main paper. Fix coprime
+\(\alpha, \beta \in \mathbb{N} = \{1, 2, \ldots\}\) and a window parameter
+\(\omega \ge 0\), and
 project the accepted lattice points of the rational strip onto the line of
 slope \(\alpha/\beta\). Sorting the projected values \(\tilde{p}\) in
 nondecreasing order, \emph{with multiplicities retained}, yields
@@ -643,9 +647,8 @@ form a complete dichotomy:
     \;\;\Longleftrightarrow\;\;
     \text{the slope is rational.}
 \]
-There are no exceptional irrational slopes that produce a finite period;
-the boundary between the periodic and the aperiodic regime coincides exactly
-with the boundary \(\mathbb{Q}_{>0} \subset \mathbb{R}_{>0}\).  The
+Thus the slopes with a periodic gap sequence are exactly the positive
+rational numbers; there are no exceptional irrational slopes.  The
 aperiodic side is the classical setting of model sets and aperiodic order
 (see the related-literature section of the main paper).
 \end{remark}

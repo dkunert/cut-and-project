@@ -21,8 +21,8 @@ so each of them checks that the Lean definition is the object of the paper.
   `example_set_gt_values`, `example_set_gt_set_gaps`, `example_set_gt_m`,
   `example_set_gt_heavy`, `example_set_gt_light`, `example_set_gt_counts`,
   `example_set_gt_preimages`, `example_set_gt_stabilizer`,
-  `example_set_gt_window_count`, `example_set_gt_block`,
-  `example_set_gt_block_sum`.
+  `example_set_gt_window_count`, `example_set_gt_window_count_real`,
+  `example_set_gt_block`, `example_set_gt_block_sum`.
 * Example `ex:offset` (Section 7.2): `example_offset_window`,
   `example_offset_levels`, `example_offset_levelCount`, `example_offset_m`,
   `example_offset_residues`, `example_offset_values`,
@@ -339,6 +339,22 @@ theorem example_set_gt_window_count (e : ℤ ≃ {z : ℤ × ℤ // z ∈ accept
   have hN : (12 + 1 - -16 : ℤ).toNat = 29 := by decide
   rw [hD, hN] at key
   exact key
+
+/-- Example `ex:set_gt`, multiset side, for a window with a real left end: every window
+`[x, x + 25)` of length `D = 25` of the `p̃`-axis, `x` real, contains exactly `N = 29`
+projected entries, counted with multiplicity.  The `p̃`-values are integers, so this
+window contains the same entries as `[⌈x⌉, ⌈x⌉ + 25)`. -/
+theorem example_set_gt_window_count_real (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})
+    (he : Monotone (fun i => ptilde 3 4 (e i))) (x : ℝ) :
+    {i : ℤ | x ≤ (ptilde 3 4 (e i) : ℝ) ∧ (ptilde 3 4 (e i) : ℝ) < x + 25}.ncard = 29 := by
+  have hset : {i : ℤ | x ≤ (ptilde 3 4 (e i) : ℝ) ∧ (ptilde 3 4 (e i) : ℝ) < x + 25} =
+      {i : ℤ | ⌈x⌉ ≤ ptilde 3 4 (e i) ∧ ptilde 3 4 (e i) < ⌈x⌉ + 25} := by
+    ext i
+    have h25 : ⌈x⌉ + 25 = ⌈x + ((25 : ℤ) : ℝ)⌉ := (Int.ceil_add_intCast x 25).symm
+    simp only [Set.mem_setOf_eq, h25, Int.ceil_le, Int.lt_ceil]
+    norm_num
+  rw [hset]
+  exact example_set_gt_window_count e he ⌈x⌉
 
 /-- Example `ex:set_gt`: every block of `29` gaps has four zeros and `25` ones. -/
 theorem example_set_gt_block (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})

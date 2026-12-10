@@ -6,7 +6,8 @@
                                         (default: sections whose file exists)
     check.py axioms [SECTION ...]       `#print axioms` for every theorem of the sections;
                                         only propext, Classical.choice, Quot.sound may occur
-    check.py pins                       Basic.lean, Irrational.lean, Strip.lean are unchanged
+    check.py pins                       Basic.lean, Irrational.lean, Strip.lean are the files
+                                        of tag v1.13 (compared by git blob hash)
     check.py final                      all of the above for all sections, and no escape hatch
                                         (sorry, admit, native_decide, axiom) in the new files
 
@@ -41,7 +42,12 @@ FILE_OF_SECTION = {
     "dichotomy": "Dichotomy.lean",
     "examples": "Examples.lean",
 }
-PINNED = {"Basic.lean": 2862, "Irrational.lean": 896, "Strip.lean": 863}
+# line count and git blob hash of the three pinned files at tag v1.13
+PINNED = {
+    "Basic.lean": (2862, "0b2a160dc561769a81ee979a459608266171bb48"),
+    "Irrational.lean": (896, "3c575a1d2ccc893f78fb287e113412e90fc4db00"),
+    "Strip.lean": (863, "c60de394ee4bea9868ca9c4c466f480234306034"),
+}
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 KEYWORD = re.compile(r"^(noncomputable )?(theorem|lemma|def|structure|instance)\b")
 FORBIDDEN = re.compile(r"\b(sorry|admit|native_decide)\b|^\s*axiom\b", re.MULTILINE)
@@ -157,12 +163,13 @@ def check_axioms(sections, names):
 
 def check_pins():
     bad = 0
-    for name, count in PINNED.items():
+    for name, (count, blob) in PINNED.items():
         path = SRC / name
-        rel = str(path.relative_to(ROOT))
-        changed = subprocess.run(["git", "diff", "--quiet", "main", "--", rel], cwd=ROOT).returncode
+        # the hash of the bytes in the working tree, so a committed change is seen as well
+        found = subprocess.run(["git", "hash-object", "--no-filters", str(path)], cwd=ROOT,
+                               capture_output=True, text=True).stdout.strip()
         lines = len(path.read_text(encoding="utf-8").split("\n")) - 1
-        ok = changed == 0 and lines == count
+        ok = found == blob and lines == count
         print(f"pins        {name:16s} {'unchanged' if ok else 'CHANGED'} ({lines} lines)")
         bad += 0 if ok else 1
     return bad

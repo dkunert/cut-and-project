@@ -2306,6 +2306,14 @@ theorem example_set_gt_window_count (e : ℤ ≃ {z : ℤ × ℤ // z ∈ accept
     (he : Monotone (fun i => ptilde 3 4 (e i))) (p : ℤ) :
     {i : ℤ | p ≤ ptilde 3 4 (e i) ∧ ptilde 3 4 (e i) < p + 25}.ncard = 29 := sorry
 
+/-- Example `ex:set_gt`, multiset side, for a window with a real left end: every window
+`[x, x + 25)` of length `D = 25` of the `p̃`-axis, `x` real, contains exactly `N = 29`
+projected entries, counted with multiplicity.  The `p̃`-values are integers, so this
+window contains the same entries as `[⌈x⌉, ⌈x⌉ + 25)`. -/
+theorem example_set_gt_window_count_real (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})
+    (he : Monotone (fun i => ptilde 3 4 (e i))) (x : ℝ) :
+    {i : ℤ | x ≤ (ptilde 3 4 (e i) : ℝ) ∧ (ptilde 3 4 (e i) : ℝ) < x + 25}.ncard = 29 := sorry
+
 /-- Example `ex:set_gt`: every block of `29` gaps has four zeros and `25` ones. -/
 theorem example_set_gt_block (e : ℤ ≃ {z : ℤ × ℤ // z ∈ acceptedPoints 3 4 4})
     (he : Monotone (fun i => ptilde 3 4 (e i))) (i : ℤ) :

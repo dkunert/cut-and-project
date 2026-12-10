@@ -73,10 +73,10 @@ gap is the predicted one.
 
 ## Remark `rem:gapvalues` and the corollary for strips
 
-* `window_gap_range_lt` -- Remark `rem:gapvalues`: for `N < D` the set of the
-  gap values that occur is `{γ, γ', γ + γ'}`, where `γ` is present only if the
-  count `N − b` is positive and `γ'` only if `N − b'` is positive.  The count
-  `b + b' − N` is positive, so `γ + γ'` always occurs.
+* `window_gap_range_lt` -- Remark `rem:gapvalues`: for `N < D` the gap values
+  that occur are `γ` if the count `N − b` is positive, `γ'` if the count
+  `N − b'` is positive, and `γ + γ'`, which always occurs (`b + b' − N > 0`).
+  If `γ = γ'`, the common value occurs as soon as one of the two counts is positive.
 * `window_gap_range_ncard_le_three`,
   `window_gap_range_ncard_le_three_multiset` -- the three-distance theorem
   for the window, in both conventions: at most three distinct gap values

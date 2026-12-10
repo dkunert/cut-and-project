@@ -2,7 +2,7 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 11,391 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 11,407 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -10,7 +10,7 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (6,770 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (6,786 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
 * `Periods.lean` (208 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
 * `Window.lean` (587 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
@@ -22,7 +22,7 @@ Eleven files (6,770 lines) build on them and cover the corollaries, remarks and 
 * `Remarks.lean` (1,190 lines) — Remarks 3.2, 3.3, 5.4 and 7.9, statements of Sections 2.3–2.5, 4.1, 4.2 and 6.1, Corollary 4.2 and Lemmas 4.3 and 4.4 in the notation of the paper, and the multiplicities in the proofs of Theorems 5.1 and 6.1.
 * `Euclidean.lean` (310 lines) — the orthogonal projection and the Euclidean gap sequence (Sections 2.2 and 2.4).
 * `Dichotomy.lean` (688 lines) — Remark 8.2 (period dichotomy), Proposition 8.1 for every enumeration, together with the existence of these enumerations, and the density observation and the proof steps of Section 8.
-* `Examples.lean` (870 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13, and the parameter sets of Figures 1–4.
+* `Examples.lean` (886 lines) — Examples 5.2, 5.3, 6.3–6.5, 7.10 and 7.13, and the parameter sets of Figures 1–4.
 
 ## Scope: rational case, residue model (`Basic.lean`)
 
@@ -221,7 +221,7 @@ Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) 
 * Example 5.3, `(3, 2, 5)`: `example_degenerate2_levelNumber` (`⌊ωα⌋ = 15`, `⌊ωβ⌋ = 10`, `N = 26`, `D = 13`, `D ∣ N` and `N / D = 2`), `example_degenerate2` (`λ_multiset = 2`).
 * Example 6.3, `(2, 3, 2)`: `example_set_lt_levelNumber` (`⌊ωα⌋ = 4`, `⌊ωβ⌋ = 6`, `N = 11 < 13 = D`), `example_set_lt` (both period lengths are `11`).
 * Example 6.4, `(2, 1, 3/2)`: `example_set_eq_levelNumber` (`N = 5`, `D = 5`, hence `N = D` and `N / D = 1`), `example_set_eq` (both period lengths are `1`).
-* Example 6.5, `(3, 4, 4)`: `example_set_gt_levelNumber` (`⌊ωα⌋ = 12`, `⌊ωβ⌋ = 16`, `N = 29`, `D = 25`, `N = 1 · D + 4`, hence `N > D` and `D ∤ N`), `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_levels` (the strip consists of the lattice points with level `−16, …, 12`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_counts` (so four classes are hit twice and `21` once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_stabilizer` (this cyclic interval has no translational symmetry except the identity), `example_set_gt_window_count` (every window `[p, p + 25)` of the `p̃`-axis contains `29` projected entries, counted with multiplicity), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_block_sum` (the gaps of a block sum to `25`), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
+* Example 6.5, `(3, 4, 4)`: `example_set_gt_levelNumber` (`⌊ωα⌋ = 12`, `⌊ωβ⌋ = 16`, `N = 29`, `D = 25`, `N = 1 · D + 4`, hence `N > D` and `D ∤ N`), `example_set_gt` (`λ_multiset = 29`, `λ_set = 1`), `example_set_gt_levels` (the strip consists of the lattice points with level `−16, …, 12`), `example_set_gt_m` (`m = 18`), `example_set_gt_heavy` and `example_set_gt_light` (the residue classes `5, 12, 16, 23` are hit twice, the others once), `example_set_gt_counts` (so four classes are hit twice and `21` once), `example_set_gt_preimages` (their preimages under multiplication by `m` are `9, 10, 11, 12`), `example_set_gt_stabilizer` (this cyclic interval has no translational symmetry except the identity), `example_set_gt_window_count` (every window `[p, p + 25)` of the `p̃`-axis with an integer `p` contains `29` projected entries, counted with multiplicity), `example_set_gt_window_count_real` (the same for a window `[x, x + 25)` with a real left end `x`), `example_set_gt_block` (every block of `29` multiset gaps has four zeros and `25` ones), `example_set_gt_block_sum` (the gaps of a block sum to `25`), `example_set_gt_values` (the set of projected values is all of `ℤ`), `example_set_gt_set_gaps` (every set-valued gap equals `1`).
 * Example 7.10, `(2, 1, 3/2)` with `t = −1/4`: `example_offset_window` (the window is `[−3/2, 3]` for `t = 0` and `[−7/4, 11/4]` for `t = −1/4`, and the integers in it are `−1, …, 3` and `−1, 0, 1, 2`), `example_offset_levels` (a lattice point lies in the strip, or in the shifted strip, if and only if its level is one of these), `example_offset_levelCount` (`N_0 = 5`, `N_t = 4`), `example_offset_m` (`m = 3`; `D = 5` is in `example_set_eq_levelNumber`, which has the same `(α, β, ω)`), `example_offset_residues` (`2, 0, 3, 1`), `example_offset_values` (the projected values are the integers not congruent to `4` modulo `5`), `example_offset_periods` (both period lengths are `4`), `example_offset_block` and `example_offset_block_multiset` (in either convention every block of four gaps is `{1, 1, 1, 2}`), `example_offset_gaps` and `example_offset_gaps_multiset` (in either convention the gap sequence is `…, 1, 1, 1, 2, 1, 1, 1, 2, …`: up to a shift `k` of the index, the gap after position `i` is `2` if `4 ∣ i + k` and `1` otherwise).
 * Example 7.13, `(2, 3, 1)`: `example_gapvalues_levelNumber` (`N = 6`, `D = 13`, `N < D`), `example_gapvalues_m` (`m = 8`), `example_gapvalues_farey` (`3/5` and `2/3` are consecutive in the Farey sequence of order `6`), `example_gapvalues_between` (`3/5 < m/D = 8/13 < 2/3`), `example_gapvalues_gammas` (`γ = 1`, `γ' = 2`), `example_gapvalues_levels` (the strip consists of the lattice points with level `−3, …, 2`), `example_gapvalues_block` and `example_gapvalues_block_multiset` (in either convention every block of six gaps has one gap `1`, three gaps `2` and two gaps `3`), `example_gapvalues_residues` (`2, 10, 5, 0, 8, 3`), `example_gapvalues_order` (after a value `p` that is a multiple of `13` the next six values are `p + 2`, `p + 3`, `p + 5`, `p + 8`, `p + 10`, `p + 13`), `example_gapvalues_order_zero` (the value `0` occurs, so the sorted values `0, 2, 3, 5, 8, 10, 13` do), `example_gapvalues_gaps` (after a multiple of `13` the next six gaps are `2, 1, 2, 3, 2, 3`), `example_gapvalues_order_zero_multiset` and `example_gapvalues_gaps_multiset` (the last two statements for a multiset enumeration).
 * Figures 1 and 3, `(2, 1, 1)`: `figure_tracks_levelNumber` (`⌊ωα⌋ = 2`, `⌊ωβ⌋ = 1`, `N = 4`, `D = 5`), `figure_tracks_levels` (the levels are `r = −1, 0, 1, 2`: four tracks), `figure_construction_strip` (the strip is `2x − 2 ≤ y ≤ 2x + 1`), `figure_construction_points` (the accepted lattice points with `0 ≤ x ≤ 3` are the sixteen points drawn).
@@ -230,7 +230,7 @@ Section 8 of the paper works with a real slope `a > 0`, the strip `a (x − ω) 
 
 ## Outside the formalisation
 
-Every numbered statement of Sections 2 to 8 of the paper has a Lean counterpart, with two exceptions:
+The mathematical content of every numbered statement of Sections 2 to 8 of the paper has a Lean counterpart. Outside the formalisation remain:
 
 * the reports on the computational verification, namely Remark 3.4 and the last subsection of Section 6 (both period formulas checked against the CSV datasets in `../../tests/`, one of which was generated by an independent Python implementation) and Remark 7.14 (Corollaries 7.8 and 7.11 checked by the script `../../src/python/verify_offsets_and_gaps.py`);
 * the comparisons with the literature: in Remark 7.12 the identification with the three-distance theorem and the references for the description through Farey neighbours, and in Remark 8.2 the last sentence, which points to Section 10.
@@ -278,7 +278,7 @@ Lean/CutAndProject/
 │   ├── Remarks.lean             # remarks of the paper (1,190 lines)
 │   ├── Euclidean.lean           # orthogonal projection, Euclidean gaps (310 lines)
 │   ├── Dichotomy.lean           # period dichotomy, Remark 8.2 (688 lines)
-│   └── Examples.lean            # worked examples, figures (870 lines)
+│   └── Examples.lean            # worked examples, figures (886 lines)
 ├── lakefile.toml                # build configuration
 ├── lake-manifest.json           # exact dependency revisions
 ├── lean-toolchain               # Lean version

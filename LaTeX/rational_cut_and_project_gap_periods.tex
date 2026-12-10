@@ -96,9 +96,9 @@ N & \text{if } N < D, \\
 and \(\lambda_{\mathrm{set}} \mid \lambda_{\mathrm{multiset}}\) in every
 case (so in particular \(\lambda_{\mathrm{set}} \le \lambda_{\mathrm{multiset}}\)),
 with equality if and only if \(N \le D\).  The proof reduces the
-geometry to the distribution of \(N\) consecutive residue classes
-modulo~\(D\).  When this distribution is nonuniform, the residue classes
-with larger multiplicity form a proper cyclic interval after passing to the
+geometry to the residues of \(N\) consecutive integers multiplied by a
+unit modulo~\(D\).  When their distribution is nonuniform, the residue
+classes with larger multiplicity form a proper cyclic interval after passing to the
 \(m\)-stepping parametrization (a relabeling of the residues by the
 invertible multiplier \(m \equiv -\alpha\beta^{-1} \pmod{D}\)); its only
 translational symmetry is the identity,
@@ -356,7 +356,7 @@ line, and we treat both in this paper.
 
 \begin{description}
     \item[Multiset convention.]  Projected values are counted with
-    multiplicity.  Thus, if \(k \ge 2\) distinct accepted lattice points have
+    multiplicity.  Thus, if exactly \(k \ge 2\) accepted lattice points have
     the same projected coordinate, they contribute \(k\) consecutive entries to
     the sorted sequence and produce \(k - 1\) zero gaps.  Equivalently, we study the
     gap sequence of the projected lattice-point \emph{multiset}.
@@ -659,7 +659,8 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
 \end{tikzpicture}
 \caption{The same setup as Figure~\ref{fig:construction}
   (\(\alpha = 2\), \(\beta = 1\), \(\omega = 1\)), now decomposed by the
-  invariant \(r = \alpha x - \beta y\).  Each coloured line is a \emph{track}:
+  invariant \(r = \alpha x - \beta y\).  The lattice points on each
+  coloured line form one \emph{track},
   the set of accepted lattice points sharing one value of \(r\).  The four
   admissible values \(r \in \{-1, 0, 1, 2\}\) give \(N = 4\) tracks, all
   parallel to the direction \((\beta, \alpha) = (1, 2)\) of the line~\(f\) (purple
@@ -1524,9 +1525,11 @@ congruent to \(4\) modulo~\(5\), the gap sequence is
 \subsection{Gap values and their frequencies}\label{subsec:gapvalues}
 
 Theorems~\ref{thm:main} and~\ref{thm:setperiod} give the length of the
-repeating block of gaps, not its content.  The content is governed by the
-three-distance theorem (Section~\ref{sec:literature}) in its quantitative
-form.  Recall that the \emph{Farey sequence of order~\(N\)} is the increasing
+repeating block of gaps, not its content.  For \(N < D\) it is governed
+by the three-distance theorem (Section~\ref{sec:literature}) in its
+quantitative form; for \(N \ge D\) every residue class is hit, and all
+gaps are \(0\) or~\(1\).  Recall that the
+\emph{Farey sequence of order~\(N\)} is the increasing
 sequence of reduced fractions in \([0, 1]\) with denominator at most~\(N\),
 and let \(m \in \{1, \ldots, D-1\}\) be the representative of
 \(-\alpha\beta^{-1}\) modulo~\(D\) (Section~\ref{subsec:step4}).
@@ -1611,9 +1614,12 @@ at \(x_j\) for every~\(j\), and the three ranges contain \(N - b\),
 \noindent(b)  For \(N \ge D\) every integer is a projected value (proof of
 Theorem~\ref{thm:setperiod}).  Hence all set-valued gaps equal~\(1\), and
 all multiset gaps lie in \(\{0, 1\}\).  Each interval \([kD, (k+1)D)\)
-contains exactly \(N\) entries of the sorted multiset, so every block of
-\(N\) consecutive multiset gaps sums to~\(D\); it therefore consists of
-\(D\) ones and \(N - D\) zeros.
+contains exactly \(N\) entries of the sorted multiset, and the block of
+these entries repeats after translation by~\(D\).  Hence
+\(\tilde{p}_s^{(i+N)} - \tilde{p}_s^{(i)} = D\) for every~\(i\) (proof of
+Proposition~\ref{prop:generic_period}; this step does not use
+\(D \nmid N\)), so every block of \(N\) consecutive multiset gaps sums
+to~\(D\); it therefore consists of \(D\) ones and \(N - D\) zeros.
 \end{proof}
 
 \begin{remark}[Relation to the three-distance theorem]\label{rem:gapvalues}
@@ -1676,7 +1682,7 @@ The body of this paper concerns positive rational slopes \(\alpha/\beta\).
 For completeness we record the complementary regime of irrational slopes,
 where the projected gap sequence fails to be periodic.  This statement is
 not a corollary of Theorem~\ref{thm:main}; we include it to make the
-periodic--aperiodic boundary explicit.
+periodic--aperiodic dichotomy explicit.
 
 In this section we momentarily replace the rational invariants \(r\),
 \(\tilde p\), \(\mathcal{R}\) by the standard physical/internal coordinates
@@ -1870,9 +1876,8 @@ form a complete dichotomy:
     \;\;\Longleftrightarrow\;\;
     \text{the slope is rational.}
 \]
-There are no exceptional irrational slopes that produce a finite period;
-the boundary between the periodic and the aperiodic regime coincides exactly
-with the boundary \(\mathbb{Q}_{>0} \subset \mathbb{R}_{>0}\).  The
+Thus the slopes with a periodic gap sequence are exactly the positive
+rational numbers; there are no exceptional irrational slopes.  The
 aperiodic side is the classical setting of model sets and aperiodic order
 (see Section~\ref{sec:literature}).
 \end{remark}
@@ -2056,7 +2061,7 @@ Bridge to paper formula \(c_r = -\alpha\beta^{-1}r\)
   & \texttt{count\_hits\_unit\_multiplier\_eq\_c\_r\_count} & 2543 \\
 Residue distribution (general) with multiplier
   & \texttt{residue\_distribution\_unit} & 287 \\
-Heavy set under \(c_r\) is cyclic interval (image under \(u\))
+Heavy residues under \(c_r\): \(u\)-image of a cyclic interval
   & \texttt{heavy\_set\_unit\_is\_cyclic\_interval} & 408 \\
 Theorem~\ref{thm:main} for an arbitrary unit twist
   & \texttt{main\_theorem\_unit\_concrete} & 2411 \\
@@ -2163,8 +2168,8 @@ the right-hand side is the value, at the residue of~\(p\), of the hit
 counter \texttt{count\_\allowbreak hits\_\allowbreak unit} of
 Layer~2, taken with the geometric multiplier, the first level
 \(r_0 = -\lfloor\omega\beta\rfloor\) modulo~\(D\) and \(N\) levels.
-This layer reduces the geometric problem to a discrete enumeration of
-\(N\) consecutive residue classes modulo~\(D\) under the multiplier
+This layer reduces the geometric problem to enumerating the residues
+modulo~\(D\) of \(N\) consecutive integers under the multiplier
 \(m = -\alpha\beta^{-1}\).
 
 \paragraph{Layer~2: residue model with the geometric
@@ -2284,12 +2289,12 @@ corollaries of Section~\ref{subsec:omega_corollaries},
 \texttt{set\_\allowbreak main\_\allowbreak theorem\_\allowbreak shifted}),
 \texttt{GapValues.lean} proves Corollary~\ref{cor:gapvalues}, and
 \texttt{Dichotomy.lean} proves the dichotomy of
-Remark~\ref{rem:dichotomy}.  Every numbered statement of
-Sections~\ref{sec:setup} to~\ref{sec:irrational} has a Lean counterpart,
-with two exceptions that remain outside the formalization: the reports
+Remark~\ref{rem:dichotomy}.  The mathematical content of every numbered
+statement of Sections~\ref{sec:setup} to~\ref{sec:irrational} has a Lean
+counterpart.  Outside the formalization remain the reports
 on the computational verification (Remarks~\ref{rem:verification}
 and~\ref{rem:verification_offsets}, and
-Section~\ref{subsec:set_empirical}), and the comparisons with the literature
+Section~\ref{subsec:set_empirical}) and the comparisons with the literature
 in Remarks~\ref{rem:gapvalues} and~\ref{rem:dichotomy}.
 
 % =====================================================================
@@ -2350,15 +2355,15 @@ The difference from Theorem~\ref{thm:main} is significant:
 \subsection{Arithmetic discrete lines and digital geometry}
 
 The strip condition~\eqref{eq:r_range},
-\(-\omega\beta \le \alpha x - \beta y \le \omega\alpha\), has the same form as
+\(-\omega\beta \le \alpha x - \beta y \le \omega\alpha\), describes
 an \emph{arithmetic discrete line} in the sense of
 Reveill\`{e}s~\cite{Reveilles1991},
 \[
     D(\alpha,\beta,\mu,W)
     = \bigl\{(x,y)\in\mathbb{Z}^2 : \mu \le \alpha x - \beta y < \mu + W\bigr\},
 \]
-here with \(\mu = -\omega\beta\) and arithmetic thickness
-\(W = (\alpha+\beta)\,\omega\) (up to the choice of boundary convention).
+here with \(\mu = -\lfloor\omega\beta\rfloor\) and arithmetic thickness
+\(W = N\) (the invariant \(\alpha x - \beta y\) is an integer).
 In this display, \(D(\cdot)\), \(\mu\), and \(W\) are Reveill\`{e}s'
 standard symbols for the digital line, its translation constant, and its
 arithmetic thickness; they are unrelated to the modulus \(D\), the
@@ -2503,7 +2508,8 @@ Two questions that earlier versions of this paper listed as open are
 answered in Section~\ref{sec:corollaries}.  The dependence on the window
 position is settled by Corollary~\ref{cor:offset}: the period formulas hold
 for every transversal offset whose window contains an integer, with the
-number of admissible levels in place of~\(N\).  The gap values and their frequencies within one period are given
+number of admissible levels in place of~\(N\).  The gap values and their
+multiplicities in every block of \(N\) consecutive gaps are given
 by Corollary~\ref{cor:gapvalues}; for \(N < D\) this is the classical
 three-distance theorem, read in the \(\tilde{p}\)-coordinate.  What remains
 open is the following.

@@ -143,8 +143,8 @@ The proof of the two period theorems has two layers, both
 machine-checked.
 
 **Layer 1 (`Strip.lean`):** The strip geometry and projection are
-reduced to a discrete enumeration of $N$ consecutive residue classes
-modulo $D$ under the multiplier $m = -\alpha\beta^{-1}$ (Sections 2,
+reduced to an enumeration of the residues modulo $D$ of $N$ consecutive
+integers under the multiplier $m = -\alpha\beta^{-1}$ (Sections 2,
 4.1 and 4.2 of the paper): for every integer $p$, the accepted lattice
 points with $\beta x + \alpha y = p$ correspond bijectively to the
 levels $r$ with $c_r \equiv p \pmod{D}$ (`invariant_bijOn`,
@@ -179,17 +179,20 @@ Section 7.1, `Shifted.lean` proves Corollary 7.8 (`main_theorem_shifted`,
 `set_main_theorem_shifted`), `GapValues.lean` proves Corollary 7.11, and
 `Dichotomy.lean` proves the dichotomy of Remark 8.2.
 
-Every numbered statement of Sections 2 to 8 of the paper has a Lean
-counterpart, with two exceptions that remain outside the
-formalization: the reports on the computational verification
-(Remarks 3.4 and 7.14, and Section 6.5), and the comparisons with the
-literature in Remarks 7.12 and 8.2.
+The mathematical content of every numbered statement of Sections 2 to 8
+of the paper has a Lean counterpart. Outside the formalization remain
+the reports on the computational verification (Remarks 3.4 and 7.14,
+and Section 6.5) and the comparisons with the literature in
+Remarks 7.12 and 8.2.
 
 ### Relation to Mathlib
 
-The rational period formula is classical; the contribution here is the
-machine-checked formalization. The number-theoretic core (no cut-and-project
-semantics) largely overlaps with existing Mathlib:
+The proofs use classical residue counting. To the author's knowledge, the
+minimal-period formula for the multiset gap sequence does not appear
+explicitly in the standard references (Section 10 of the paper); this
+formalization verifies it and its set-valued counterpart in Lean. The
+number-theoretic core (no cut-and-project semantics) largely overlaps with
+existing Mathlib:
 
 - **Per-class residue count.** `count_hits D r0 N x` (`Basic.lean`, section
   `ResidueDistribution`) counts how many of `N` consecutive integers fall in
