@@ -4,6 +4,8 @@ This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rationa
 
 The formalisation comprises 11,407 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
+The statement skeleton `../../docs/superpowers/plans/2026-12-09-lean-full-formalization/Skeleton.lean` is not part of this package. It records the statements of the eleven further files as they were fixed before the proofs were written, one `sorry` per statement (335 in all); `check.py` in the same folder verifies that every one of them occurs word for word in its Lean file.
+
 Three files (4,621 lines) prove the theorems:
 
 * `Basic.lean` (2,862 lines) — rational case: both period theorems (multiset and set conventions) for the residue model.

@@ -133,8 +133,8 @@ If multiplicities are discarded, the resulting ordinary point-set gap
 sequence can collapse all the way to period~$1$.  We give a complete
 period length formula for \emph{both} conventions.
 
-Let the rational slope be \(\alpha/\beta\), with
-\(\gcd(\alpha,\beta)=1\), and let \(\omega\ge0\) be the window parameter.
+Let the rational slope be \(\alpha/\beta\), with coprime positive integers
+\(\alpha,\beta\), and let \(\omega\ge0\) be the window parameter.
 We prove that the multiset gap sequence has minimal period
 \[
     \lambda_{\mathrm{multiset}} =
@@ -415,7 +415,7 @@ line, and we treat both in this paper.
   \end{scope}
 
 \end{tikzpicture}
-\caption{Multiset versus set convention on one length-\(D\) window of
+\caption{Multiset versus set convention on one interval of length~\(D\) of
 the \(\tilde p\)-axis (here \(D=5\), with multiplicities
 \((1,1,2,1,2)\), so \(N=7\); realized by
 \((\alpha,\beta)=(1,2)\) with \(\omega\in[2,5/2)\)).
@@ -536,7 +536,7 @@ and \(\lambda_{\mathrm{set}}\):
           \(D \nmid N\) (51{,}011 with \(N < D\), one with \(N \ge D\));
           see file \texttt{multiset\_\allowbreak and\_\allowbreak set\_\allowbreak new\_\allowbreak find\_\allowbreak patterns\_\allowbreak 51012\_\allowbreak lines.csv}
           in the repository's \texttt{tests/} folder.
-    \item 477 cases at \((\alpha, \beta) = (1, 2)\) with rational \(\omega\)
+    \item 477 rows (365 of them distinct) at \((\alpha, \beta) = (1, 2)\) with rational \(\omega\)
           chosen so that \(D \mid N\) (with \(N\) up to \({\sim}4{,}300\)),
           verifying the \(\lambda = N/D\) branch; see file
           \texttt{multiset\_\allowbreak and\_\allowbreak set\_\allowbreak degenerate\_\allowbreak patterns\_\allowbreak 5000\_\allowbreak lines.csv}
@@ -548,7 +548,7 @@ and \(\lambda_{\mathrm{set}}\):
           \(N \ge D\) and spanning 25 distinct \((\alpha, \beta)\) pairs;
           see file \texttt{set\_\allowbreak theorem\_\allowbreak balanced\_\allowbreak test.csv}.
 \end{itemize}
-All 51{,}729 cases produce exact matches with zero failures for both the
+All 51{,}729 rows (51{,}616 of them distinct) produce exact matches with zero failures for both the
 multiset formula~\eqref{eq:formula} and the set formula~\eqref{eq:setformula}
 (see Theorem~\ref{thm:setperiod} below).  These computations are used only
 as consistency checks; the proofs below are independent of the empirical
@@ -578,7 +578,7 @@ equivalently
     \underbrace{\alpha x - \beta y}_{=:\,r}
     \;\le\; \omega\alpha.
 \end{equation}
-Since \(r \in \mathbb{Z}\), it takes values in
+Since \(r \in \mathbb{Z}\), it takes values, called \emph{levels}, in
 \begin{equation}
     \mathcal{R} \;:=\;
     \bigl\{-\lfloor\omega\beta\rfloor,\;
@@ -718,7 +718,7 @@ projected values is
 \[
     S = \bigcup_{r \in \mathcal{R}} P_r,
 \]
-where the union is understood as a multiset union.
+where the union is a multiset sum: multiplicities add.
 
 \subsection{Step 3: Coprimality lemmas}\label{subsec:step3}
 
@@ -800,8 +800,8 @@ them separately for reuse and clarity.
 \begin{lemma}[Minimal period divides every period]
 \label{lem:minperiod_divides_periods}
 Let \((a_i)_{i\in\mathbb Z}\) be a bi-infinite sequence with minimal
-positive period~\(\lambda\).  If \(M > 0\) is also a period, then
-\(\lambda \mid M\).
+positive period~\(\lambda\).  If \(M > 0\) is also a period, that is,
+\(a_{i+M} = a_i\) for all~\(i\), then \(\lambda \mid M\).
 \end{lemma}
 
 \begin{proof}
@@ -825,7 +825,7 @@ then \(\tau \equiv 0 \pmod{D}\).
 \end{lemma}
 
 \begin{proof}
-The element \(x_0\) lies in \(H\) while \(x_0 - 1\) does not, so
+The element \(x_0\) lies in \(H\) while \(x_0 - 1\) does not (as \(s < D\)), so
 \(x_0\) is the unique element of \(H\) whose predecessor is not in
 \(H\).  If \(H + \tau = H\), then \(x_0 + \tau\) must have the same
 property and therefore equals \(x_0\), giving
@@ -982,9 +982,9 @@ Now suppose, for contradiction, that the minimal period \(\lambda_0\) satisfies
 Lemma~\ref{lem:minperiod_divides_periods} the minimal period divides
 \(N\).  Thus we may write
 \[
-    N = k\lambda_0
+    N = \ell\lambda_0
 \]
-with \(k>1\).
+with \(\ell>1\).
 
 Let
 \[
@@ -1011,13 +1011,13 @@ On the other hand, \(N\) consecutive gaps always sum to \(D\), because
 \[
     \tilde{p}_s^{(i+N)}-\tilde{p}_s^{(i)} = D.
 \]
-Since \(N=k\lambda_0\), this gives
+Since \(N=\ell\lambda_0\), this gives
 \[
-    k\sigma = D.
+    \ell\sigma = D.
 \]
-Thus \(\sigma = D/k\) is a positive integer (positive because \(D>0\)
-and \(k\ge 1\)) and \(k\mid D\).  In particular \(0 < \sigma < D\),
-since \(k>1\).
+Thus \(\sigma = D/\ell\) is a positive integer (positive because \(D>0\)
+and \(\ell\ge 1\)) and \(\ell\mid D\).  In particular \(0 < \sigma < D\),
+since \(\ell>1\).
 
 Since translation by an integer \(\sigma\) sends an integer \(\tilde p\)
 with residue class \(c \bmod D\) to the integer \(\tilde p + \sigma\)
@@ -1042,7 +1042,7 @@ by Lemma~\ref{lem:cyclic_interval_stabilizer} the equality
 This contradiction shows that the minimal period is not smaller than
 \(N\).  Since \(N\) is a period, it follows that the minimal period is
 \[
-    \lambda = N.
+    \lambda = N. \qedhere
 \]
 \end{proof}
 
@@ -1257,7 +1257,7 @@ multiplicity \(2\) and the remaining \(21\) classes with
 multiplicity \(1\).
 
 \medskip
-\noindent\emph{Multiset side.}  Within each half-open window of length~\(D\) on the
+\noindent\emph{Multiset side.}  Within each half-open interval of length~\(D\) on the
 \(\tilde{p}\)-axis, the \(N = 29\) projected entries (counted with
 multiplicity) include four duplicated values: each of the four
 heavy residue classes contributes a coincident pair, hence a zero
@@ -1287,7 +1287,7 @@ values.
 The dichotomy \(N < D\) versus \(N \ge D\) is verified by the same datasets
 listed in Remark~\ref{rem:verification}, since each row of those CSVs
 records \(\lambda_{\mathrm{set}}\) alongside \(\lambda_{\mathrm{multiset}}\).
-All 51{,}729 cases match formula~\eqref{eq:setformula} with zero failures.
+All 51{,}729 rows match formula~\eqref{eq:setformula} with zero failures.
 
 % =====================================================================
 \section{Corollaries}\label{sec:corollaries}
@@ -1428,7 +1428,7 @@ degenerate case of Theorem~\ref{thm:degenerate}, which gives
 
 The strip of Section~\ref{subsec:construction} is positioned so that the
 window \([-\omega\beta,\,\omega\alpha]\) of the invariant
-\(r = \alpha x - \beta y\) contains~\(0\).  The period formulas do not depend
+\(r = \alpha x - \beta y\) contains~\(0\).  The form of the period formulas does not depend
 on this choice.  For \(t \in \mathbb{R}\), move the window to
 \[
     I_t \;:=\; [\,t - \omega\beta,\; t + \omega\alpha\,],
@@ -1789,7 +1789,7 @@ meanwhile
 negative direction is symmetric: the bound on \(|s(K p_0, K q_0)|\) is
 symmetric in sign, so the negated point \((-K p_0, -K q_0)\) also
 satisfies \(|s(-K p_0, -K q_0)| < \min(a\omega, \omega)\) and therefore
-lies in \(A\) (even though \(W\) itself is asymmetric when \(a\ne 1\)).
+lies in \(A\) (even though \(W\) itself is asymmetric, as \(a\ne 1\)).
 Applying the construction to \(-M\) in place of \(M\) and negating the
 resulting lattice point thus produces a member of \(A\) with
 \(\tilde p\)-value below \(M\).  The gap sequence is therefore
@@ -2040,7 +2040,7 @@ Heavy set is cyclic interval
   & \texttt{heavy\_set\_is\_cyclic\_interval} & 379 \\
 Lemma~\ref{lem:cyclic_interval_stabilizer} (trivial stabilizer)
   & \texttt{cyclic\_interval\_stabilizer\_trivial} & 464 \\
-Proposition~\ref{prop:generic_period} (generic minimality)
+Proposition~\ref{prop:generic_period}, minimality part
   & \texttt{generic\_minimality} & 523 \\
 Theorem~\ref{thm:degenerate} (\(D \mid N\) case)
   & \texttt{period\_degenerate\_concrete} & 1853 \\
@@ -2080,7 +2080,7 @@ Set size positivity (well-defined modulo)
   & \texttt{set\_size\_pos} & 2219 \\
 Theorem~\ref{thm:setperiod} (concrete wrapper)
   & \texttt{set\_main\_theorem\_concrete} & 2562 \\
-Theorem~\ref{thm:setperiod} for an arbitrary unit twist
+Theorem~\ref{thm:setperiod} for an arbitrary unit twist (abstract)
   & \texttt{set\_main\_theorem\_unit} & 2815 \\
 Theorem~\ref{thm:setperiod} for \(c_r\) enumeration (geometric)
   & \texttt{set\_main\_theorem\_geometric\_concrete} & 2849 \\
@@ -2364,11 +2364,11 @@ Reveill\`{e}s~\cite{Reveilles1991},
 \]
 here with \(\mu = -\lfloor\omega\beta\rfloor\) and arithmetic thickness
 \(W = N\) (the invariant \(\alpha x - \beta y\) is an integer).
-In this display, \(D(\cdot)\), \(\mu\), and \(W\) are Reveill\`{e}s'
-standard symbols for the digital line, its translation constant, and its
-arithmetic thickness; they are unrelated to the modulus \(D\), the
-multiplicity function \(\mu\), and the window \(W\) used elsewhere in
-this paper.
+In this display, \(D(\cdot)\) and \(\mu\) are the customary symbols for
+the discrete line and its translation parameter; \(W\) stands for the
+arithmetic thickness, customarily written~\(\omega\).  They are unrelated
+to the modulus \(D\), the multiplicity function \(\mu\), and the window
+\(W\) used elsewhere in this paper.
 This family of objects has been studied extensively in digital geometry, and
 two of its periodicity results are directly comparable to ours:
 \begin{itemize}
@@ -2411,9 +2411,10 @@ BaakeGrimm2017, Senechal1995, Meyer1972, HaynesEtAl2016} focuses largely
 on irrational slopes and aperiodic order.
 Rational slopes yield periodic structures and are therefore often less
 central from that perspective.  The closest work in the gap-statistics
-direction is~\cite{HaynesEtAl2016}, which studies gap and patch-frequency
-distributions for irrational cut-and-project sets; the rational,
-sorted-gap minimal period obtained here is a different invariant.
+direction is~\cite{HaynesEtAl2016}, which connects gaps problems in
+Diophantine approximation with the frequencies of patches in cut-and-project
+sets; the rational, sorted-gap minimal period obtained here is a different
+invariant.
 
 This exclusion is explicit in the standard pedagogical accounts of the area.
 Haynes's lecture notes call the rational-slope case for \(k=2\), \(d=1\)
@@ -2518,8 +2519,8 @@ open is the following.
 \smallskip
 \noindent\textbf{Higher dimensions.}
 The cut-and-project construction generalizes to higher-dimensional
-lattices.  Whether analogous period length formulas hold in dimension
-\(d \ge 2\) is unexplored.
+lattices.  We have not examined whether analogous formulas hold in
+dimension \(d \ge 2\).
 
 % =====================================================================
 \section*{Acknowledgments}
@@ -2632,7 +2633,7 @@ vol.~161, no.~1, pp.~65--85, 2016.
 \bibitem{HaynesNotes}
 Alan Haynes,
 \emph{Notes on Diophantine approximation and aperiodic order},
-lecture notes, University of Houston, June~2016.
+lecture notes, June~2016.
 Available at \url{https://www.math.uh.edu/~haynes/notes.html}.
 
 \bibitem{KoivusaloLagace2024}
@@ -2661,19 +2662,19 @@ Henna Koivusalo and James J.\ Walton,
 Dirk Kunert,
 ``Period Length Formulas for Rational Cut-and-Project Strip Projections:
 Multiset and Set Cases,'' with Lean~4 formalization,
-\emph{Repository cut-and-project}, version \texttt{v1.15}, 2026.\newline
-Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.15}.
+\emph{Repository cut-and-project}, version \texttt{v1.16}, 2026.\newline
+Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.16}.
 
 \bibitem{KunertThreeGap2026}
 Dirk Kunert,
 ``A Lean~4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
 Rotation Number,''
-\emph{Repository three-gap-theorem-lean}, version \texttt{v1.10}, 2026.\newline
+\emph{Repository three-gap-theorem-lean}, version \texttt{v1.11}, 2026.\newline
 Available at:
-\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.10}.
+\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.11}.
 
 \bibitem{LachaudSaid2013}
-Jacques-Olivier Lachaud and Mouhammad Sa\"{i}d,
+Jacques-Olivier Lachaud and Mouhammad Said,
 ``Two efficient algorithms for computing the characteristics of a subsegment
 of a digital straight line,''
 \emph{Discrete Applied Mathematics}, vol.~161, no.~15, pp.~2293--2315, 2013.
@@ -2738,7 +2739,7 @@ HAL: \href{https://theses.hal.science/tel-01279525}{tel-01279525}.
 Marjorie Senechal,
 \emph{Quasicrystals and Geometry},
 Cambridge University Press, 1995.
-ISBN: 978-0-521-57541-6.
+ISBN: 978-0-521-37259-6.
 
 \bibitem{ThreeGap}
 Vera T.\ S\'{o}s,

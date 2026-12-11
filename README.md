@@ -62,6 +62,9 @@ no finite period.
   correspondence in Table 1).
 - **[Download the PDF](https://github.com/dkunert/cut-and-project/releases/latest/download/rational_cut_and_project_gap_periods.pdf)**
   (built by CI from the latest tagged release).
+- `LaTeX/statements_compendium.tex` — companion compendium: the formal
+  statements of the main paper without proofs, under the same numbers.
+  Build it with `latexmk -pdf statements_compendium.tex` in `LaTeX/`.
 
 ## Companion work
 
@@ -78,18 +81,20 @@ companion project:
 ## Lean 4 formalization
 
 The paper is formalized in `Lean/CutAndProject/CutAndProject/` across
-fourteen files, totaling ~11,400 lines with no `sorry`, `admit`, or
-`axiom`. Three files (~4,620 lines) prove the period theorems:
+fourteen files, totaling 11,407 lines with no `sorry`, `admit`, or
+`axiom`; its declarations depend on no axioms other than `propext`,
+`Classical.choice` and `Quot.sound`. Three files (4,621 lines) prove the
+period theorems:
 
-- `Basic.lean` (~2,862 lines) — both period theorems for the residue
+- `Basic.lean` (2,862 lines) — both period theorems for the residue
   model of the rational case (multiset and set conventions).
-- `Strip.lean` (~863 lines) — the strip-to-residue reduction, and both
+- `Strip.lean` (863 lines) — the strip-to-residue reduction, and both
   period theorems for the accepted lattice points of the strip itself.
-- `Irrational.lean` (~896 lines) — Proposition 8.1 of the paper:
+- `Irrational.lean` (896 lines) — Proposition 8.1 of the paper:
   for positive irrational slope and window parameter $\omega > 0$,
   the projected gap sequence has no finite period.
 
-Eleven further files (~6,800 lines) cover the corollaries, remarks and
+Eleven further files (6,786 lines) cover the corollaries, remarks and
 worked examples of the paper:
 
 - `Periods.lean`, `Window.lean`, `Levels.lean` — periods of sequences
@@ -299,8 +304,9 @@ creation of the Lean formalization, all under the author's direction.
 The author has independently verified the mathematical content and
 accepts full responsibility for the results and any errors. The
 correctness of the Lean formalization rests not on this provenance but
-on the Lean 4 kernel: anyone can rebuild it and inspect the axiom list
-(no `sorry`, `admit`, or `axiom`).
+on the Lean 4 kernel: anyone can rebuild it and inspect the axioms its
+theorems depend on (only `propext`, `Classical.choice` and `Quot.sound`;
+the source contains no `sorry`, `admit`, or `axiom`).
 
 ## License
 
