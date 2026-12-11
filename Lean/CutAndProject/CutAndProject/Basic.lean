@@ -2270,7 +2270,7 @@ so neither requires its caller to provide it. -/
 /--
 Concrete multiset-valued period theorem. Wrapper around `main_theorem`
 (line 1903) that internalises the `GeometricProjectionConcrete` instance,
-so callers only need `h_coprime` and `h_ω`. -/
+so callers only need `h_coprime`, `h_ω`, and `[NeZero (α ^ 2 + β ^ 2)]`. -/
 theorem main_theorem_concrete
     (α β : ℕ) (h_coprime : Nat.Coprime α β) (ω : ℝ) (h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)] :

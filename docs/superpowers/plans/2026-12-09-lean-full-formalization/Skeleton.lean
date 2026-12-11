@@ -21,7 +21,7 @@ namespace CutAndProject
 theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
     (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M := sorry
 
-/-- A sequence has at most one period length. -/
+/-- An integer sequence has at most one period length. -/
 theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
     (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' := sorry
 
@@ -1890,8 +1890,8 @@ lemma orthProj_toPlane (α β : ℕ) (z : ℤ × ℤ) :
 lemma euclidDist_direction_sq (α β : ℕ) :
     euclidDist (0, 0) ((β : ℝ), (α : ℝ)) ^ 2 = ((α ^ 2 + β ^ 2 : ℕ) : ℝ) := sorry
 
-/-- Sections 2.4 and 7.3: Euclidean distances between projected points are the differences
-of `p̃`, divided by `√D`. -/
+/-- Sections 2.4 and 7.3: Euclidean distances between projected points are the absolute
+differences of `p̃`, divided by `√D`. -/
 theorem euclidDist_orthProj (α β : ℕ) (hβ : 0 < β) (z w : ℤ × ℤ) :
     euclidDist (orthProj α β (toPlane z)) (orthProj α β (toPlane w)) =
       |(ptilde α β z : ℝ) - (ptilde α β w : ℝ)| / Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := sorry

@@ -41,7 +41,7 @@ lake build
 python3 ../../docs/superpowers/plans/2026-12-09-lean-full-formalization/check.py final
 ```
 
-`check.py final` needs a finished `lake build`. It checks that every statement of `Skeleton.lean` (same folder; statements only, one `sorry` each, not part of the Lake package) occurs word for word in its Lean file, that these theorems depend only on `propext`, `Classical.choice` and `Quot.sound`, and that `Basic.lean`, `Irrational.lean` and `Strip.lean` are the files of tag `v1.13`.
+`check.py final` needs a finished `lake build`. It checks that every statement of `Skeleton.lean` (same folder; statements only, one `sorry` each, not part of the Lake package) occurs word for word in its Lean file, that these theorems depend only on `propext`, `Classical.choice` and `Quot.sound`, and that `Basic.lean`, `Irrational.lean` and `Strip.lean` are the pinned files (line count and git blob hash recorded in `check.py`).
 
 Table 1 of the paper cites declarations of `Basic.lean`, `Irrational.lean` and `Strip.lean` by **line number**. Do not add or remove lines in these three files; if that cannot be avoided, update Table 1 in the same change.
 

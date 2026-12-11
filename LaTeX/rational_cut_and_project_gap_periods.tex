@@ -2031,9 +2031,9 @@ Corollary~\ref{cor:inverse} (residue bijection)
   & \texttt{residue\_bijection} & 43 \\
 Residue distribution (general)
   & \texttt{residue\_distribution} & 140 \\
-Lemma~\ref{lem:nonuniform} (nonuniform distribution, \(D \nmid N\))
+Lemma~\ref{lem:nonuniform} (nonuniform, \(u=1\), \(D \nmid N\))
   & \texttt{non\_uniform\_residue\_distribution\_of\_not\_dvd} & 211 \\
-Lemma~\ref{lem:uniform} (uniform distribution, \(D \mid N\))
+Lemma~\ref{lem:uniform} (uniform, \(u=1\), \(D \mid N\))
   & \texttt{uniform\_residue\_distribution} & 231 \\
 Heavy set is cyclic interval
   & \texttt{heavy\_set\_is\_cyclic\_interval} & 379 \\
@@ -2045,7 +2045,7 @@ Theorem~\ref{thm:degenerate} (\(D \mid N\) case)
   & \texttt{period\_degenerate\_concrete} & 1853 \\
 \(\sigma N = LD\) from periodicity
   & \texttt{sigma\_of\_period\_concrete} & 1826 \\
-Theorem~\ref{thm:main} (main result, abstract)
+Theorem~\ref{thm:main} (main result, from the typeclass)
   & \texttt{main\_theorem} & 1903 \\
 Theorem~\ref{thm:main} (concrete wrapper)
   & \texttt{main\_theorem\_concrete} & 2274 \\
@@ -2535,7 +2535,7 @@ creation of the Lean formalization.
 The extension to shifted windows (Corollary~\ref{cor:offset}), the gap values and
 their frequencies (Corollary~\ref{cor:gapvalues}), and the corrected account
 of~\cite{GaehlerHuntonKellendonk2013} in Section~\ref{sec:literature} follow a
-review of version~\texttt{v1.8} of this paper by OpenAI's GPT-6.2~Astra.
+review of version~\texttt{v1.8} by OpenAI's GPT-6.2~Astra.
 Anthropic's Claude Fable~5.2, working through the Claude~Code agent, checked the
 claims of that review and drafted the corresponding text, including the proof of
 Corollary~\ref{cor:gapvalues}; GPT-6.2~Astra reviewed the draft.
@@ -2546,9 +2546,10 @@ The review of version~\texttt{v1.8} formulated that lemma as a fibrewise
 bijection between the strip and the residue model; Claude Fable~5.2 proved it in
 \texttt{Strip.lean} and derived both period theorems for the strip.
 Claude Fable~5.2 also formalized the corollaries, remarks and examples in the
-eleven further Lean files (Section~\ref{subsec:lean_scope}).
+eleven further Lean files.
+Google's Gemini~4~Neon reviewed version~\texttt{v1.16}.
 The author has independently verified the mathematical content and accepts full
-responsibility for the results and any errors.
+responsibility for the results and any errors.\looseness=-1
 
 % =====================================================================
 \sloppy
@@ -2661,16 +2662,16 @@ Henna Koivusalo and James J.\ Walton,
 Dirk Kunert,
 ``Period Length Formulas for Rational Cut-and-Project Strip Projections:
 Multiset and Set Cases,'' with Lean~4 formalization,
-\emph{Repository cut-and-project}, version \texttt{v1.16}, 2026.\newline
-Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.16}.
+\emph{Repository cut-and-project}, version \texttt{v1.17}, 2026.\newline
+Available at: \url{https://github.com/dkunert/cut-and-project/tree/v1.17}.
 
 \bibitem{KunertThreeGap2026}
 Dirk Kunert,
 ``A Lean~4 Formalization of the Three-Gap (Steinhaus) Theorem, Uniform in the
 Rotation Number,''
-\emph{Repository three-gap-theorem-lean}, version \texttt{v1.11}, 2026.\newline
+\emph{Repository three-gap-theorem-lean}, version \texttt{v1.12}, 2026.\newline
 Available at:
-\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.11}.
+\url{https://github.com/dkunert/three-gap-theorem-lean/tree/v1.12}.
 
 \bibitem{LachaudSaid2013}
 Jacques-Olivier Lachaud and Mouhammad Said,

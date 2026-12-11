@@ -25,7 +25,7 @@ namespace CutAndProject.Irrational
 
 variable (a ω : ℝ)
 
-/-- Physical (signed-position) projection used in the irrational
+/-- Rescaled physical projection coordinate used in the irrational
 case: `p̃(x,y) = x + a*y`. -/
 def tildeP : ℤ × ℤ → ℝ := fun z => (z.1 : ℝ) + a * (z.2 : ℝ)
 
@@ -535,11 +535,11 @@ lemma mem_acceptedSet_iff (z : ℤ × ℤ) :
 def projectedSet : Set ℝ := tildeP a '' acceptedSet a ω
 
 /-- Bi-infinite enumeration of the projected accepted set.
-    The forward map `enumerate i` is the i-th projected lattice point. -/
+    The forward map `enumerate i` is the i-th projected value. -/
 noncomputable def enumerate
     (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) :
     ℤ ≃o (projectedSet a ω) := by
-  -- LocallyFiniteOrder via the Task-5 finiteness theorem
+  -- LocallyFiniteOrder via `accepted_preimage_finite`
   letI : LocallyFiniteOrder (projectedSet a ω) :=
     LocallyFiniteOrder.ofFiniteIcc (fun (u v : projectedSet a ω) => by
       -- Show finiteness of `Set.Icc u v` on the subtype.

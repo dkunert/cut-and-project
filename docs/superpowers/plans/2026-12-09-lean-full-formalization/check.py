@@ -6,8 +6,8 @@
                                         (default: sections whose file exists)
     check.py axioms [SECTION ...]       `#print axioms` for every theorem of the sections;
                                         only propext, Classical.choice, Quot.sound may occur
-    check.py pins                       Basic.lean, Irrational.lean, Strip.lean are the files
-                                        of tag v1.13 (compared by git blob hash)
+    check.py pins                       Basic.lean, Irrational.lean, Strip.lean are the pinned
+                                        files (compared by line count and git blob hash)
     check.py final                      all of the above for all sections, and no escape hatch
                                         (sorry, admit, native_decide, axiom) in the new files
 
@@ -42,10 +42,12 @@ FILE_OF_SECTION = {
     "dichotomy": "Dichotomy.lean",
     "examples": "Examples.lean",
 }
-# line count and git blob hash of the three pinned files at tag v1.13
+# line count and git blob hash of the three pinned files: Strip.lean as at tag v1.13;
+# Basic.lean and Irrational.lean as at tag v1.13 with four comment lines reworded on
+# 2026-12-11 (Basic.lean 2273; Irrational.lean 28, 538, 542), no line added or removed
 PINNED = {
-    "Basic.lean": (2862, "0b2a160dc561769a81ee979a459608266171bb48"),
-    "Irrational.lean": (896, "3c575a1d2ccc893f78fb287e113412e90fc4db00"),
+    "Basic.lean": (2862, "01ff8e59e7f92bdfb1c91e688864c2efa549bf3e"),
+    "Irrational.lean": (896, "6edb2bebe37d194f9525fc907d7123ac7322199e"),
     "Strip.lean": (863, "c60de394ee4bea9868ca9c4c466f480234306034"),
 }
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}

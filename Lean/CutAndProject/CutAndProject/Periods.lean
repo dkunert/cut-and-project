@@ -8,7 +8,7 @@ General facts about periods of `ℤ`-indexed sequences that the later files use.
 * `hasPeriodLengthOf_dvd_of_isPeriodOf` -- Lemma `lem:minperiod_divides_periods` of the
   paper: the minimal period divides every period, for sequences with values in an
   arbitrary type.  `hasPeriodLength_dvd_of_isPeriod` is the same for integer
-  sequences.  `hasPeriodLength_unique`: a sequence has at most one period length.
+  sequences.  `hasPeriodLength_unique`: an integer sequence has at most one period length.
 * `exists_addSubgroup_shift_fixes` -- from the proof of that lemma: the integers `k`
   for which the index shift by `k` fixes a sequence form a subgroup of `ℤ`.
 * `IsPeriodOf`, `HasPeriodLengthOf` -- periods and the period length of
@@ -91,7 +91,7 @@ theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
     (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M :=
   hasPeriodLengthOf_dvd_of_isPeriodOf hL hM
 
-/-- A sequence has at most one period length. -/
+/-- An integer sequence has at most one period length. -/
 theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
     (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' :=
   le_antisymm (h.2 L' h'.1.1 h'.1) (h'.2 L h.1.1 h.1)

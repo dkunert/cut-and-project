@@ -23,9 +23,9 @@ this sequence is the integer gap sequence of `Strip.lean`, divided by `√D` wit
   `β p̃ / D`.
 * `euclidDist_direction_sq` -- Remark `rem:D`: `D` is the squared length of the
   direction vector `(β, α)`.
-* `euclidDist_orthProj` -- Section 2.4 and the last part of Remark `rem:gapvalues`:
-  the Euclidean distance between two projected lattice points is the difference
-  of their values `p̃`, divided by `√D`.
+* `euclidDist_orthProj` -- Section 2.4 and Remark `rem:gapvalues`:
+  the Euclidean distance between two projected lattice points is the absolute
+  difference of their values `p̃`, divided by `√D`.
 * `monotone_orthProj_fst_iff` -- Section 2.2: the order along the line is the order
   of `p̃`.
 * `intCast_div_injective` -- dividing by a nonzero constant is injective on the
@@ -130,8 +130,8 @@ lemma euclidDist_direction_sq (α β : ℕ) :
   push_cast
   ring
 
-/-- Sections 2.4 and 7.3: Euclidean distances between projected points are the differences
-of `p̃`, divided by `√D`. -/
+/-- Sections 2.4 and 7.3: Euclidean distances between projected points are the absolute
+differences of `p̃`, divided by `√D`. -/
 theorem euclidDist_orthProj (α β : ℕ) (hβ : 0 < β) (z w : ℤ × ℤ) :
     euclidDist (orthProj α β (toPlane z)) (orthProj α β (toPlane w)) =
       |(ptilde α β z : ℝ) - (ptilde α β w : ℝ)| / Real.sqrt ((α : ℝ) ^ 2 + (β : ℝ) ^ 2) := by
