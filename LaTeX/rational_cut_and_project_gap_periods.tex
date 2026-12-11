@@ -48,7 +48,7 @@ period length, set-valued period, multiplicity conventions,
 rational slope, residue classes, lattice projection,
 Lean~4 formalization}
 
-\date{December 10, 2026}
+\date{December 11, 2026}
 
 % amsart's \footnoterule has a non-zero net height (11pt - \footnotesep) that
 % TeX's page builder does not see, so a tightly filled page with footnotes
@@ -2375,18 +2375,19 @@ two of its periodicity results are directly comparable to ours:
     \item the arithmetic discrete line \(D(\alpha,\beta,\mu,W)\) is invariant
           under translation by the direction vector \((\beta,\alpha)\)
           \cite{Reveilles1991}; and
-    \item the chain code (Freeman word) of the digital straight line of
-          rational slope \(\alpha/\beta\) is periodic, its period governed by
-          the Stern--Brocot / continued-fraction structure of the slope
+    \item the chain code (Freeman word) of a standard (4-connected) digital
+          straight line of rational slope \(\alpha/\beta\) is periodic; its
+          repeating pattern can be constructed from the continued-fraction
+          expansion of the slope
           \cite{LachaudSaid2013, BerstelEtAl2008}.
 \end{itemize}
 
 These results are nevertheless structurally distinct from
 Theorem~\ref{thm:main}:
 \begin{enumerate}
-    \item \textbf{Different combinatorial object.} The digital-geometry
-          results describe the chain code read in geometric order along the
-          line, whereas Theorem~\ref{thm:main} concerns the sequence of
+    \item \textbf{Different combinatorial object.} The chain-code result
+          describes the successive lattice steps along a standard line,
+          whereas Theorem~\ref{thm:main} concerns the sequence of
           distances between consecutive lattice points after projection and
           \emph{sorting} by \(\tilde{p} = \beta x + \alpha y\).
     \item \textbf{Dependence on \(\omega\).} The translation period of a

@@ -195,12 +195,17 @@ number-theoretic core (no cut-and-project semantics) largely overlaps with
 existing Mathlib:
 
 - **Per-class residue count.** `count_hits D r0 N x` (`Basic.lean`, section
-  `ResidueDistribution`) counts how many of `N` consecutive integers fall in
-  residue class `x` mod `D`. This is exactly `Nat.Ico_filter_modEq_card`, and its
-  closed value `⌊N/D⌋ + [v % D < N % D]` is `Nat.count_modEq_card`, both in
+  `ResidueDistribution`) counts how many of the `N` consecutive integers
+  `r0, …, r0 + N − 1` fall in residue class `x` mod `D`. Mathlib counts these
+  integers in `Nat.Ico_filter_modEq_card` (interval `[r0, r0 + N)`). After
+  shifting the interval to start at zero, `Nat.count_modEq_card` gives the
+  closed value `⌊N/D⌋ + [v < N % D]`, where `v` is the least nonnegative
+  representative of `x − r0` mod `D`. Both lemmas are in
   `Mathlib/Data/Int/CardIntervalMod.lean`. The supporting lemmas
-  `count_hits_D` / `_lt_D` / `_mul_D` / `_eq` reprove this per-class count, and the
-  `⌊N/D⌋`/`⌈N/D⌉` two-valuedness is also
+  `count_hits_D` / `_lt_D` / `_mul_D` / `_eq` reprove the form `⌊N/D⌋ + c` with
+  `c ≤ 1`; which classes receive the extra hit is `heavy_set_is_cyclic_interval`.
+  The counts thus take at most two values, `⌊N/D⌋` and `⌊N/D⌋ + 1`; that is,
+  they are equitable (`Set.EquitableOn`), by the characterization
   `Set.equitableOn_iff_exists_eq_eq_add_one`.
 - **Aggregate distribution over `ZMod D`.** `residue_distribution` packages the
   aggregate counts (exactly `N % D` heavy classes, `D − N % D` light;
