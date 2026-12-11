@@ -4,10 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Mathematical research project investigating period lengths of one-dimensional cut-and-project sequences. The project has three components:
-- **C** (`src/c/multiset/` and `src/c/set/`): High-performance computation for testing mathematical conjectures (multiset and set conventions)
-- **Python** (`src/python/`): Statistical analysis and ML modeling of computed results
-- **LaTeX** (`LaTeX/`): Academic paper source and compiled PDF
+Mathematical research project on the period lengths of one-dimensional rational cut-and-project gap sequences (multiset and set conventions). The project has four components:
+- **LaTeX** (`LaTeX/`): the paper `rational_cut_and_project_gap_periods.tex` and the proof-free `statements_compendium.tex`
+- **Lean** (`Lean/CutAndProject/`): Lean 4 / Mathlib formalization of the paper, fourteen files in `CutAndProject/`, no `sorry`
+- **C** (`src/c/multiset/` and `src/c/set/`): brute-force computation of period lengths, used to test the period formulas empirically
+- **Python** (`src/python/`): verification of the paper's formulas against the CSVs in `tests/` and by direct lattice enumeration
 
 ## Build & Run Commands
 
@@ -31,21 +32,48 @@ make run        # Run verify_paper.py against tests/*.csv, then verify_offsets_a
 make clean      # Remove venv and __pycache__
 ```
 
+### Lean Formalization
+
+```bash
+cd Lean/CutAndProject
+lake exe cache get   # download the Mathlib build cache
+lake build
+python3 ../../docs/superpowers/plans/2026-12-09-lean-full-formalization/check.py final
+```
+
+`check.py final` needs a finished `lake build`. It checks that every statement of `Skeleton.lean` (same folder; statements only, one `sorry` each, not part of the Lake package) occurs word for word in its Lean file, that these theorems depend only on `propext`, `Classical.choice` and `Quot.sound`, and that `Basic.lean`, `Irrational.lean` and `Strip.lean` are the files of tag `v1.13`.
+
+Table 1 of the paper cites declarations of `Basic.lean`, `Irrational.lean` and `Strip.lean` by **line number**. Do not add or remove lines in these three files; if that cannot be avoided, update Table 1 in the same change.
+
+### Paper
+
+```bash
+cd LaTeX
+latexmk -pdf rational_cut_and_project_gap_periods.tex
+latexmk -pdf statements_compendium.tex
+```
+
+The compendium quotes the statements of the paper; a statement changed in one file must be changed in the other.
+
+### Companion Repository
+
+The paper and the paper of the companion repository `three-gap-theorem-lean` cite each other by tagged version. `python3 check_companions.py` (repository root; expects the companion repository checked out next to this one) verifies both citations; run it before tagging.
+
 ## Configuration Before Running C Code
 
 Edit `src/c/multiset/constants.h` before building/running:
 
 - `X_MIN`, `X_MAX`: x-interval for computation (default: 0 to 1,000,000)
-- `NUMBER_OF_CONJECTURE_TESTS`: Number of random test iterations (default: 1000)
-- `TASKS`: Bitwise flags — `TEST | TEST_CONJECTURES` (both enabled by default)
-- `CREATE_FILE_TO_FIND_A_PATTERN`: Set to `true` to generate CSV output (default: `false`)
+- `NUMBER_OF_NUMBER_OF_CONJECTURE_TESTS`: Number of random test iterations (default: 1000)
+- `TASKS`: Bitwise flags selecting what `main` runs; the flag names are listed in `main.c` (as checked in: `GENERATE_CONJECTURE_DEGENERATE_CSV`)
+- `CREATE_FILE_TO_FIND_A_PATTERN`: `true` writes the pattern CSV (as checked in: `true`)
 - `MAX_PERIOD_ARRAY_SIZE`: Controls memory allocation of 8-byte entries (defaults: 10,000,000 ≈ 80 MB in `src/c/multiset/`, 4,000,000,000 ≈ 32 GB in `src/c/set/`)
 
 ## Architecture
 
 ### C Code Structure
 
-**`main.c`** — Entry point: allocates aligned memory (`dx` array), then dispatches to `test()` and/or `test_conjectures()` based on `TASKS` flags.
+**`main.c`** — Entry point: allocates aligned memory (`dx` array), then dispatches on the `TASKS` flags.
 
 **`mathematics.h` / `mathematics.c`** — Core algorithm. Key types:
 - `number_t` (`int_fast64_t`): Primary integer type
@@ -59,7 +87,7 @@ Key functions:
 
 **`test.c`** — Unit tests for GCD, rational arithmetic, and period-finding logic.
 
-**`conjectures.c`** — Tests all 6 mathematical conjectures using random α, β (coprime) and γ, δ (ω ratio) values.
+**`conjectures.c`** — Tests the period formula (λ = N if D ∤ N, else N / D; a conjecture when the code was written, now Theorem 3.1 of the paper) on random coprime α, β and rational ω, re-checks it against a CSV, and generates the CSV of degenerate cases (D | N).
 
 ### Python Code Structure
 
@@ -77,4 +105,4 @@ The C program can generate the pattern CSV by setting `CREATE_FILE_TO_FIND_A_PAT
 
 ## Mathematical Context
 
-The project studies cut-and-project sequences defined by coprime α, β ∈ ℕ, parameter ω ≥ 0, and an x-interval. Points are projected onto f(x) = (α/β)x, Euclidean distances are computed, and the period length λ is determined. The 6 conjectures relate λ to Λ_{α,β} (a reference period) depending on the value of ω.
+The project studies cut-and-project sequences defined by coprime α, β ∈ ℕ and a window parameter ω ≥ 0. The lattice points of the strip are projected onto f(x) = (α/β)x and sorted; λ is the minimal period of the sequence of consecutive gaps. With N = ⌊ωα⌋ + ⌊ωβ⌋ + 1 and D = α² + β², the paper proves λ_multiset = N if D ∤ N and N / D if D | N (projected points counted with multiplicity), and λ_set = N if N < D and 1 if N ≥ D (multiplicities discarded). For positive irrational slope and ω > 0 the gap sequence has no finite period.

@@ -355,13 +355,13 @@ There are two natural ways to enumerate the projected points along the
 line, and we treat both in this paper.
 
 \begin{description}
-    \item[Multiset convention.]  Projected values are counted with
+    \item[Multiset convention]  Projected values are counted with
     multiplicity.  Thus, if exactly \(k \ge 2\) accepted lattice points have
     the same projected coordinate, they contribute \(k\) consecutive entries to
     the sorted sequence and produce \(k - 1\) zero gaps.  Equivalently, we study the
     gap sequence of the projected lattice-point \emph{multiset}.
 
-    \item[Set convention.]  Coincident projected values are identified, so
+    \item[Set convention]  Coincident projected values are identified, so
     each value occurs at most once in the sorted sequence.  Equivalently,
     we study the gap sequence of the underlying projected \emph{point
     set}.
@@ -455,17 +455,16 @@ multiplicities retained, to obtain
 \begin{equation}\label{eq:delta}
     \delta^{(i)} \;:=\; \tilde{p}^{(i+1)}_s - \tilde{p}^{(i)}_s.
 \end{equation}
-Since orthogonal projection onto the line rescales the ordered
-\(\tilde{p}\)-coordinate by a positive constant, the period length of
-\((\delta^{(i)})\) equals the period length of the corresponding Euclidean
-gap sequence between consecutive projected multiset entries, including
-zero distances arising from coincident projected points.
-
 \begin{definition}\label{def:period}
 The sequence \((\delta^{(i)})_{i \in \mathbb{Z}}\) has \emph{period length}
 \(\lambda \in \mathbb{N}\) if \(\lambda\) is the smallest positive integer
 such that \(\delta^{(i+\lambda)} = \delta^{(i)}\) for all~\(i\).
 \end{definition}
+
+Since orthogonal projection onto the line rescales the ordered
+\(\tilde{p}\)-coordinate by a positive constant, the period length of
+\((\delta^{(i)})\) equals that of the corresponding Euclidean gap sequence
+between consecutive projected multiset entries, zero gaps included.
 
 \subsection{\texorpdfstring{The trivial case \(\omega = 0\)}{The trivial case omega = 0}}\label{subsec:omega0}
 
@@ -645,7 +644,7 @@ The step \((\beta, \alpha)\) is the direction of~\(f\).
 
   % direction (beta, alpha) arrow on track r=0
   \draw[->, very thick, purple!70!black] (1,2) -- (2,4);
-  \node[above left, font=\scriptsize, purple!70!black] at (1.5,3)
+  \node[left, font=\scriptsize, purple!70!black] at (1.2,3.6)
     {$(\beta,\alpha)$};
 
   % axes
