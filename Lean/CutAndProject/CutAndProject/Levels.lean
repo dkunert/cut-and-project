@@ -37,7 +37,7 @@ Section 2 (`mem_acceptedPoints_iff_levels`) and a shifted strip (Corollary
 * `ptilde_enumeration_gap_of_dvd` -- hence, for `D ∣ N`, the gap sequence is
   `0, …, 0, 1` with `N / D − 1` zeros, repeated (proof of Theorem
   `thm:degenerate`).
-* `ptilde_enumeration_eq_windowSeq`, `isPeriod_gap_levels` -- proof of
+* `ptilde_enumeration_eq_windowSeq`, `periodic_gap_levels` -- proof of
   Proposition `prop:generic_period`: up to a translation of the index, the
   enumerated projected values are the model sequence
   `p̃_s^{(kN + j)} = kD + v_j` of `Window.lean`, and `N` is a period of the gap
@@ -255,12 +255,13 @@ theorem ptilde_enumeration_eq_windowSeq (α β : ℕ) (h : Nat.Coprime α β)
 
 /-- Proof of Proposition `prop:generic_period`: `N = b + 1 − a` is a period of the gap
 sequence, whether `D` divides `N` or not. -/
-theorem isPeriod_gap_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+theorem periodic_gap_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
     (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
-    IsPeriod (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) (b + 1 - a).toNat := by
+    0 < (b + 1 - a).toNat ∧ Function.Periodic
+      (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) ((b + 1 - a).toNat : ℤ) := by
   haveI := neZero_sq_add_sq α β h
-  exact (isWindowEnum_of_enumeration α β h a b S hS e he).isPeriod_gap
+  exact (isWindowEnum_of_enumeration α β h a b S hS e he).periodic_gap
 
 /-- The strip of Section 2 is the set of lattice points with level in `[−⌊ωβ⌋, ⌊ωα⌋]`
 (equation `eq:r_range`). -/

@@ -408,20 +408,20 @@ lemma exists_shift_of_monotone {s t : ℤ → ℤ} (hs : Monotone s) (ht : Monot
   simpa using this
 
 /-- Shifting the index does not change the periods of a sequence. -/
-lemma isPeriod_shift (f : ℤ → ℤ) (k : ℤ) (L : ℕ) :
-    IsPeriod (fun i => f (i + k)) L ↔ IsPeriod f L := by
-  unfold IsPeriod
+lemma periodic_shift {γ : Type*} (f : ℤ → γ) (k c : ℤ) :
+    Function.Periodic (fun i => f (i + k)) c ↔ Function.Periodic f c := by
+  unfold Function.Periodic
   constructor
-  · rintro ⟨hL, h⟩
-    refine ⟨hL, fun i => ?_⟩
+  · intro h
+    refine fun i => ?_
     have := h (i - k)
     simp only [sub_add_cancel] at this
     rw [← this]
     congr 1
     ring
-  · rintro ⟨hL, h⟩
-    refine ⟨hL, fun i => ?_⟩
-    change f (i + L + k) = f (i + k)
+  · intro h
+    refine fun i => ?_
+    change f (i + c + k) = f (i + k)
     rw [← h (i + k)]
     congr 1
     ring
@@ -430,7 +430,7 @@ lemma isPeriod_shift (f : ℤ → ℤ) (k : ℤ) (L : ℕ) :
 lemma hasPeriodLength_shift (f : ℤ → ℤ) (k : ℤ) (L : ℕ) :
     HasPeriodLength (fun i => f (i + k)) L ↔ HasPeriodLength f L := by
   unfold HasPeriodLength
-  simp only [isPeriod_shift]
+  simp only [periodic_shift]
 
 end Uniqueness
 

@@ -81,7 +81,7 @@ companion project:
 ## Lean 4 formalization
 
 The paper is formalized in `Lean/CutAndProject/CutAndProject/` across
-fourteen files, totaling 11,407 lines with no `sorry`, `admit`, or
+fourteen files, totaling 11,369 lines with no `sorry`, `admit`, or
 `axiom`; its declarations depend on no axioms other than `propext`,
 `Classical.choice` and `Quot.sound`. Three files (4,621 lines) prove the
 period theorems:
@@ -94,7 +94,7 @@ period theorems:
   for positive irrational slope and window parameter $\omega > 0$,
   the projected gap sequence has no finite period.
 
-Eleven further files (6,786 lines) cover the corollaries, remarks and
+Eleven further files (6,748 lines) cover the corollaries, remarks and
 worked examples of the paper:
 
 - `Periods.lean`, `Window.lean`, `Levels.lean` — periods of sequences

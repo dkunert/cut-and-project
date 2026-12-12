@@ -598,9 +598,9 @@ noncomputable def ell (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (i : �
 noncomputable def gap (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (i : ℤ) : ℝ :=
   ell a ω ha ha_pos hω (i + 1) - ell a ω ha ha_pos hω i
 
-/-- The gap sequence has period λ. -/
-def IsGapPeriod (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (lam : ℕ) : Prop :=
-  0 < lam ∧ ∀ i : ℤ, gap a ω ha ha_pos hω (i + lam) = gap a ω ha ha_pos hω i
+/- That `lam` is a period of the gap sequence (Definition `def:period` of the paper) is
+stated below as `0 < lam ∧ Function.Periodic (gap a ω ha ha_pos hω) (lam : ℤ)`: `lam` is
+positive, and the index shift by `lam` fixes the gap sequence (Mathlib's `Function.Periodic`). -/
 
 /-- The enumeration is strictly monotone, so ℓ is strictly increasing. -/
 lemma ell_strictMono (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) :
@@ -621,7 +621,7 @@ lemma gap_pos (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (i : ℤ) :
 /-- The partial sum of `λ` consecutive gaps starting at `i` is independent of `i`. -/
 private lemma telescoping_sum
     (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (lam : ℕ)
-    (hp : IsGapPeriod a ω ha ha_pos hω lam) (i : ℤ) :
+    (hp : 0 < lam ∧ Function.Periodic (gap a ω ha ha_pos hω) (lam : ℤ)) (i : ℤ) :
     ell a ω ha ha_pos hω (i + lam) - ell a ω ha ha_pos hω i =
       ell a ω ha ha_pos hω (0 + lam) - ell a ω ha ha_pos hω 0 := by
   -- Define the abbreviation `F i := ell(i + lam) - ell i` (locally).
@@ -703,7 +703,7 @@ private lemma ell_mem_projectedSet
 non-zero lattice translation `v` with `tildeP v > 0` that preserves `acceptedSet`. -/
 theorem period_lifts_to_lattice_translation
     (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
-    (lam : ℕ) (hp : IsGapPeriod a ω ha ha_pos hω lam) :
+    (lam : ℕ) (hp : 0 < lam ∧ Function.Periodic (gap a ω ha ha_pos hω) (lam : ℤ)) :
     ∃ v : ℤ × ℤ, v ≠ 0 ∧
       0 < tildeP a v ∧
       ∀ z ∈ acceptedSet a ω, z + v ∈ acceptedSet a ω := by
@@ -878,7 +878,7 @@ For `a ∈ ℝ_{>0} ∖ ℚ` and `ω > 0`, the projected gap sequence has
 no finite period. -/
 theorem prop_irrational
     (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) :
-    ¬ ∃ lam : ℕ, IsGapPeriod a ω ha ha_pos hω lam := by
+    ¬ ∃ lam : ℕ, 0 < lam ∧ Function.Periodic (gap a ω ha ha_pos hω) (lam : ℤ) := by
   rintro ⟨lam, hp⟩
   obtain ⟨v, hv_ne, _, hv_inv⟩ :=
     period_lifts_to_lattice_translation a ω ha ha_pos hω lam hp

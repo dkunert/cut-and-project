@@ -2,9 +2,9 @@
 
 This directory contains a Lean 4 formalisation of the paper `../../LaTeX/rational_cut_and_project_gap_periods.tex` on one-dimensional cut-and-project gap sequences: the two rational minimal-period theorems, the irrational aperiodicity result, and the corollaries, remarks and worked examples that accompany them.
 
-The formalisation comprises 11,407 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
+The formalisation comprises 11,369 lines of verified code split across fourteen files in `CutAndProject/`, and contains no `sorry`, `admit`, or `axiom`. Its declarations depend on no axioms other than `propext`, `Classical.choice` and `Quot.sound`.
 
-The statement skeleton `../../docs/superpowers/plans/2026-12-09-lean-full-formalization/Skeleton.lean` is not part of this package. It records the statements of the eleven further files as they were fixed before the proofs were written, one `sorry` per statement (335 in all); `check.py` in the same folder verifies that every one of them occurs word for word in its Lean file.
+The statement skeleton `../../docs/superpowers/plans/2026-12-09-lean-full-formalization/Skeleton.lean` is not part of this package. It records the statements of the eleven further files as they were fixed before the proofs were written, one `sorry` per statement (333 in all); `check.py` in the same folder verifies that every one of them occurs word for word in its Lean file.
 
 Three files (4,621 lines) prove the theorems:
 
@@ -12,11 +12,11 @@ Three files (4,621 lines) prove the theorems:
 * `Strip.lean` (863 lines) — rational case: the strip-to-residue reduction, and both period theorems for the accepted lattice points of the strip itself.
 * `Irrational.lean` (896 lines) — irrational case: aperiodicity of the projected gap sequence for irrational slope.
 
-Eleven files (6,786 lines) build on them and cover the corollaries, remarks and examples of the paper:
+Eleven files (6,748 lines) build on them and cover the corollaries, remarks and examples of the paper:
 
-* `Periods.lean` (208 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
-* `Window.lean` (587 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
-* `Levels.lean` (273 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
+* `Periods.lean` (168 lines) — Lemma 4.5 (the minimal period divides every period), and periods of sequences with values in an arbitrary type.
+* `Window.lean` (588 lines) — both period theorems for an arbitrary window of levels: any modulus `D`, multiplier `u`, first level `r0` and number `N` of levels.
+* `Levels.lean` (274 lines) — both period theorems for the lattice points whose level lies in an arbitrary interval `[a, b]`.
 * `Shifted.lean` (189 lines) — Corollary 7.8 (shifted window).
 * `Corollaries.lean` (600 lines) — the period lengths `λ_multiset` and `λ_set` as predicates; Proposition 4.7, Theorem 5.1, Corollaries 6.2, 7.1–7.4 and 7.6 and Remarks 7.5 and 7.7 as statements about them, and the account of the set convention in the preamble of Section 7.1.
 * `Farey.lean` (188 lines) — consecutive Farey fractions: Hardy–Wright, Theorems 28 and 30. Depends on Mathlib only.
@@ -80,9 +80,9 @@ Beyond the proposition itself, the file establishes the supporting infrastructur
 
 `Periods.lean` collects the general facts about periods of `ℤ`-indexed sequences that the files below use.
 
-* `hasPeriodLengthOf_dvd_of_isPeriodOf` — Lemma 4.5: the minimal period of a sequence divides every period; the values of the sequence may lie in an arbitrary type. `hasPeriodLength_dvd_of_isPeriod` is the same for integer sequences. `hasPeriodLength_unique`: an integer sequence has at most one period length.
+* `hasPeriodLengthOf_dvd_of_periodic` — Lemma 4.5: the minimal period of a sequence divides every period; the values of the sequence may lie in an arbitrary type. `hasPeriodLength_dvd_of_periodic` is the same for integer sequences. `hasPeriodLength_unique`: an integer sequence has at most one period length.
 * `exists_addSubgroup_shift_fixes` — from the proof of Lemma 4.5: the integers `k` for which the index shift by `k` fixes a sequence form a subgroup of `ℤ`.
-* `IsPeriodOf`, `HasPeriodLengthOf` — periods and the period length of Definition 2.1 for sequences with values in an arbitrary type (the Euclidean gaps are real numbers). For integer sequences they are `IsPeriod` and `HasPeriodLength` of `Basic.lean` (`isPeriodOf_iff_isPeriod`, `hasPeriodLengthOf_iff_hasPeriodLength`). A shift of the index does not change the periods (`isPeriodOf_shift`), and neither does an injective map of the values (`isPeriodOf_comp_injective`, `hasPeriodLengthOf_comp_injective`).
+* `HasPeriodLengthOf` — the period length of Definition 2.1 for sequences with values in an arbitrary type (the Euclidean gaps are real numbers). Mathlib's `Function.Periodic f c` says that the index shift by the integer `c` fixes the sequence `f` (it holds for `c = 0`); a period, here as in Definition 2.1, is a positive such `c`. For integer sequences `HasPeriodLengthOf` is `HasPeriodLength` of `Basic.lean` (`hasPeriodLengthOf_iff_hasPeriodLength`). A shift of the index does not change the periods (`periodic_shift` of `Strip.lean`), and neither does an injective map of the values (`periodic_comp_injective`, `hasPeriodLengthOf_comp_injective`).
 * `exists_shift_eq_ediv`, `gap_ediv_eq_ite`, `hasPeriodLength_gap_ediv` — the sequence that lists each integer `q` times, from the proof of Theorem 5.1 (`q = N / D`): up to a shift of the index it is `i ↦ ⌊i / q⌋`; its gap after the index `i` is `1` if `q ∣ i + 1` and `0` otherwise, which is the gap sequence `0, …, 0, 1` of the paper; and this gap sequence has minimal period `q`.
 
 ## Scope: arbitrary windows of levels (`Window.lean`)
@@ -94,7 +94,7 @@ Beyond the proposition itself, the file establishes the supporting infrastructur
 
 A window with at least one level has such enumerations: `isWindowEnum_windowSeq` for the model sequence `p̃_s^{(kN + j)} = kD + v_j` from the proof of Proposition 4.7, and `exists_isWindowSetEnum`. A window without levels has none (`IsWindowEnum.N_pos`, `IsWindowSetEnum.N_pos`).
 
-The steps of the paper's proofs are stated on their own: the list of the `v_j` has `N` entries, they lie below `D` and are nondecreasing (`residueList_length`, `windowV_lt`, `windowV_le_windowV`), and the model sequence takes the value `kD + v_j` at the index `kN + j`, `0 ≤ j < N` (`windowSeq_mul_add`); every enumeration is the model sequence up to a translation of the index (`IsWindowEnum.exists_shift_eq_windowSeq`) and satisfies `s (i + N) = s i + D` (`IsWindowEnum.add_N`), so `N` is a period of its gap sequence, whether `D` divides `N` or not (`IsWindowEnum.isPeriod_gap`); a period `L` of the gap sequence translates the multiset by some `σ` with `σ N = L D` (`IsWindowEnum.sigma_of_period`); for `D ∤ N` the multiplicity function is invariant under no nonzero translation (`eq_zero_of_count_hits_unit_invariant`, by Lemma 4.6; the two facts of the paper's proof of that lemma are `cyclic_interval_left_end`, for `0 < s < D` the left end `x₀` of the cyclic interval `H` lies in `H` and `x₀ − 1` does not, and `eq_left_end_of_pred_not_mem`, an element of `H` whose predecessor is not in `H` is `x₀`); for `D ∣ N` the enumeration lists every integer `N / D` times (`IsWindowEnum.exists_shift_eq_ediv`), so its gap sequence is `0, …, 0, 1` with `N / D − 1` zeros, repeated (`IsWindowEnum.exists_shift_gap_eq_ite`); and below `D` levels the set enumerations are the multiset enumerations (`IsWindowSetEnum.isWindowEnum`, `IsWindowEnum.isWindowSetEnum`). `exists_equiv_of_fibre_ncard` enumerates a type along a sequence whose fibres have the same finite sizes (Section 2.4).
+The steps of the paper's proofs are stated on their own: the list of the `v_j` has `N` entries, they lie below `D` and are nondecreasing (`residueList_length`, `windowV_lt`, `windowV_le_windowV`), and the model sequence takes the value `kD + v_j` at the index `kN + j`, `0 ≤ j < N` (`windowSeq_mul_add`); every enumeration is the model sequence up to a translation of the index (`IsWindowEnum.exists_shift_eq_windowSeq`) and satisfies `s (i + N) = s i + D` (`IsWindowEnum.add_N`), so `N` is a period of its gap sequence, whether `D` divides `N` or not (`IsWindowEnum.periodic_gap`); a period `L` of the gap sequence translates the multiset by some `σ` with `σ N = L D` (`IsWindowEnum.sigma_of_period`); for `D ∤ N` the multiplicity function is invariant under no nonzero translation (`eq_zero_of_count_hits_unit_invariant`, by Lemma 4.6; the two facts of the paper's proof of that lemma are `cyclic_interval_left_end`, for `0 < s < D` the left end `x₀` of the cyclic interval `H` lies in `H` and `x₀ − 1` does not, and `eq_left_end_of_pred_not_mem`, an element of `H` whose predecessor is not in `H` is `x₀`); for `D ∣ N` the enumeration lists every integer `N / D` times (`IsWindowEnum.exists_shift_eq_ediv`), so its gap sequence is `0, …, 0, 1` with `N / D − 1` zeros, repeated (`IsWindowEnum.exists_shift_gap_eq_ite`); and below `D` levels the set enumerations are the multiset enumerations (`IsWindowSetEnum.isWindowEnum`, `IsWindowEnum.isWindowSetEnum`). `exists_equiv_of_fibre_ncard` enumerates a type along a sequence whose fibres have the same finite sizes (Section 2.4).
 
 ## Scope: level intervals (`Levels.lean`)
 
@@ -103,7 +103,7 @@ The steps of the paper's proofs are stated on their own: the list of the `v_j` h
 * `main_theorem_levels` — for every bijection `e` from `ℤ` onto `S` for which `i ↦ ptilde (e i)` is nondecreasing, the gap sequence has minimal period `N / D` if `D ∣ N`, and `N` otherwise.
 * `set_main_theorem_levels` — for every strictly increasing `s : ℤ → ℤ` whose range is the set of projected values of `S`, the gap sequence has minimal period `N` if `N < D`, and `1` otherwise.
 
-`exists_levels_enumeration` and `exists_levels_set_enumeration` show that such enumerations exist if `a ≤ b`. `levels_fibre_finite`, `levels_fibre_ncard` and `image_ptilde_levels` are Steps 1 and 2 of the paper for `S`: the number of points of `S` with projection `p` is the hit counter at the residue of `p`. `isWindowEnum_of_enumeration` and `isWindowSetEnum_of_range` turn the enumerations of `S` into enumerations of a window in the sense of `Window.lean`. `ptilde_enumeration_add_N` and `ptilde_enumeration_eq_ediv` state the two facts behind the periods for the lattice points: `p̃_s^{(i+N)} = p̃_s^{(i)} + D`, and for `D ∣ N` every integer is listed `N / D` times. Three further steps of the paper's proofs are stated for the lattice points as well: for `D ∣ N` the gap sequence is `0, …, 0, 1` with `N / D − 1` zeros, repeated (`ptilde_enumeration_gap_of_dvd`); up to a translation of the index, the enumerated projected values are the model sequence `p̃_s^{(kN + j)} = kD + v_j` of `Window.lean` (`ptilde_enumeration_eq_windowSeq`); and `N` is a period of the gap sequence, whether `D` divides `N` or not (`isPeriod_gap_levels`).
+`exists_levels_enumeration` and `exists_levels_set_enumeration` show that such enumerations exist if `a ≤ b`. `levels_fibre_finite`, `levels_fibre_ncard` and `image_ptilde_levels` are Steps 1 and 2 of the paper for `S`: the number of points of `S` with projection `p` is the hit counter at the residue of `p`. `isWindowEnum_of_enumeration` and `isWindowSetEnum_of_range` turn the enumerations of `S` into enumerations of a window in the sense of `Window.lean`. `ptilde_enumeration_add_N` and `ptilde_enumeration_eq_ediv` state the two facts behind the periods for the lattice points: `p̃_s^{(i+N)} = p̃_s^{(i)} + D`, and for `D ∣ N` every integer is listed `N / D` times. Three further steps of the paper's proofs are stated for the lattice points as well: for `D ∣ N` the gap sequence is `0, …, 0, 1` with `N / D − 1` zeros, repeated (`ptilde_enumeration_gap_of_dvd`); up to a translation of the index, the enumerated projected values are the model sequence `p̃_s^{(kN + j)} = kD + v_j` of `Window.lean` (`ptilde_enumeration_eq_windowSeq`); and `N` is a period of the gap sequence, whether `D` divides `N` or not (`periodic_gap_levels`).
 
 ## Scope: shifted window (`Shifted.lean`)
 
@@ -270,9 +270,9 @@ Lean/CutAndProject/
 │   ├── Basic.lean               # rational case, residue model (2,862 lines)
 │   ├── Strip.lean               # rational case, strip level (863 lines)
 │   ├── Irrational.lean          # irrational case (896 lines)
-│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (208 lines)
-│   ├── Window.lean              # period theorems for arbitrary windows (587 lines)
-│   ├── Levels.lean              # period theorems for level intervals (273 lines)
+│   ├── Periods.lean             # periods of sequences, Lemma 4.5 (168 lines)
+│   ├── Window.lean              # period theorems for arbitrary windows (588 lines)
+│   ├── Levels.lean              # period theorems for level intervals (274 lines)
 │   ├── Shifted.lean             # shifted window, Corollary 7.8 (189 lines)
 │   ├── Corollaries.lean         # period lengths, Corollaries 6.2, 7.1–7.4, 7.6 (600 lines)
 │   ├── Farey.lean               # consecutive Farey fractions (188 lines)

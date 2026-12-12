@@ -395,8 +395,8 @@ private lemma apply_eq_apply_zero_of_succ {F : ℤ → ℝ} (h : ∀ j, F (j + 1
 `λ`, the sum `σ` of `λ` consecutive gaps does not depend on the start,
 `ℓ_{i+λ} − ℓ_i = ℓ_λ − ℓ_0` for all `i`.  This is a step of a proof by contradiction: by
 `Irrational.prop_irrational` the gap sequence has no period, so no `λ` satisfies `hp`. -/
-theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
-    (lam : ℕ) (hp : Irrational.IsGapPeriod a ω ha ha_pos hω lam) (i : ℤ) :
+theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (lam : ℕ)
+    (hp : 0 < lam ∧ Function.Periodic (Irrational.gap a ω ha ha_pos hω) (lam : ℤ)) (i : ℤ) :
     Irrational.ell a ω ha ha_pos hω (i + lam) - Irrational.ell a ω ha ha_pos hω i =
       Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0 := by
   have hstep : ∀ j : ℤ,
@@ -417,7 +417,7 @@ theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (h�
 contradiction: by `Irrational.prop_irrational` the gap sequence has no period, so no `λ`
 satisfies `hp`. -/
 theorem projectedSet_add_period (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
-    (lam : ℕ) (hp : Irrational.IsGapPeriod a ω ha ha_pos hω lam) :
+    (lam : ℕ) (hp : 0 < lam ∧ Function.Periodic (Irrational.gap a ω ha ha_pos hω) (lam : ℤ)) :
     0 < Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0 ∧
       (fun x => x + (Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0)) ''
         Irrational.projectedSet a ω = Irrational.projectedSet a ω := by
@@ -515,7 +515,7 @@ theorem sInternal_eq_zero_iff (a : ℝ) (ha : Irrational a) (v : ℤ × ℤ) :
 sequence of every increasing enumeration of the projected set has no period. -/
 theorem no_period_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
     (s : ℤ → ℝ) (hs : StrictMono s) (hrange : Set.range s = Irrational.projectedSet a ω) :
-    ¬ ∃ L : ℕ, IsPeriodOf (fun i => s (i + 1) - s i) L := by
+    ¬ ∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ) := by
   rintro ⟨L, hL⟩
   -- `s` is the enumeration `ℓ` of `Irrational.lean`, up to a shift of the index
   obtain ⟨k, hk⟩ := exists_shift_of_strictMono hs (Irrational.ell_strictMono a ω ha ha_pos hω)
@@ -524,7 +524,7 @@ theorem no_period_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a
       fun i => Irrational.gap a ω ha ha_pos hω (i + k) := by
     funext i
     rw [hk (i + 1), hk i, Irrational.gap, add_right_comm]
-  rw [hgap, isPeriodOf_shift (Irrational.gap a ω ha ha_pos hω) k L] at hL
+  rw [hgap, periodic_shift (Irrational.gap a ω ha ha_pos hω) k L] at hL
   exact Irrational.prop_irrational a ω ha ha_pos hω ⟨L, hL⟩
 
 /-- For rational slope, the gap sequence of every increasing enumeration of the projected
@@ -532,7 +532,7 @@ set has a period (Corollary `cor:finite`, in the notation of Section 8). -/
 theorem exists_period_of_rational (a ω : ℝ) (ha : ¬ Irrational a) (ha_pos : 0 < a)
     (hω : 0 ≤ ω) (s : ℤ → ℝ) (hs : StrictMono s)
     (hrange : Set.range s = Irrational.projectedSet a ω) :
-    ∃ L : ℕ, IsPeriodOf (fun i => s (i + 1) - s i) L := by
+    ∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ) := by
   obtain ⟨α, β, h, -, hβ, rfl⟩ := exists_coprime_of_not_irrational ha ha_pos
   exact ⟨setPeriod α β ω, (set_main_theorem_slope α β h hβ ω hω s hs hrange).1⟩
 
@@ -580,7 +580,7 @@ theorem exists_enumeration_acceptedSet (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < 
 `a` and `ω > 0`, the gap sequence has a finite period if and only if `a` is rational. -/
 theorem period_dichotomy (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < ω)
     (s : ℤ → ℝ) (hs : StrictMono s) (hrange : Set.range s = Irrational.projectedSet a ω) :
-    (∃ L : ℕ, IsPeriodOf (fun i => s (i + 1) - s i) L) ↔ ¬ Irrational a :=
+    (∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ)) ↔ ¬ Irrational a :=
   ⟨fun hL ha => no_period_of_irrational a ω ha ha_pos hω s hs hrange hL,
     fun ha => exists_period_of_rational a ω ha ha_pos hω.le s hs hrange⟩
 
@@ -588,8 +588,8 @@ theorem period_dichotomy (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < ω)
 theorem period_dichotomy_multiset (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < ω)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ Irrational.acceptedSet a ω})
     (he : Monotone (fun i => Irrational.tildeP a (e i))) :
-    (∃ L : ℕ, IsPeriodOf
-        (fun i => Irrational.tildeP a (e (i + 1)) - Irrational.tildeP a (e i)) L) ↔
+    (∃ L : ℕ, 0 < L ∧ Function.Periodic
+        (fun i => Irrational.tildeP a (e (i + 1)) - Irrational.tildeP a (e i)) (L : ℤ)) ↔
       ¬ Irrational a := by
   constructor
   · -- irrational slope: `p̃` is injective, so `i ↦ p̃ (e i)` enumerates the projected set
@@ -614,7 +614,7 @@ theorem no_period_euclidean_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_p
     (hω : 0 < ω) (g : ℤ → ℝ × ℝ) (hg : StrictMono (fun i => (g i).1))
     (hrange : Set.range g =
       (fun z : ℤ × ℤ => orthProjReal a (toPlane z)) '' Irrational.acceptedSet a ω) :
-    ¬ ∃ L : ℕ, IsPeriodOf (fun i => euclidDist (g (i + 1)) (g i)) L := by
+    ¬ ∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => euclidDist (g (i + 1)) (g i)) (L : ℤ) := by
   rintro ⟨L, hL⟩
   have hpos : (0 : ℝ) < 1 + a ^ 2 := by positivity
   -- every point `g i` is the projection of an accepted lattice point `z i`
@@ -650,7 +650,7 @@ theorem no_period_euclidean_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_p
     fun _ _ hxy => (div_left_inj' (Real.sqrt_pos.mpr hpos).ne').mp hxy
   rw [hgap] at hL
   exact no_period_of_irrational a ω ha ha_pos hω _ hs hsrange
-    ⟨L, (isPeriodOf_comp_injective hinj _ L).mp hL⟩
+    ⟨L, hL.1, (periodic_comp_injective hinj _ L).mp hL.2⟩
 
 /-- An enumeration as in `no_period_euclidean_of_irrational` exists: for irrational slope
 the orthogonal projections of the accepted lattice points of Proposition `prop:irrational`

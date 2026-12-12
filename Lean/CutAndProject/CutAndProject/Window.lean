@@ -28,7 +28,7 @@ has multiplicity `count_hits_unit D u r0 N p`.
 * `IsWindowEnum.N_pos`, `IsWindowSetEnum.N_pos` -- a window without levels has
   no enumeration.
 * `IsWindowEnum.exists_shift_eq_windowSeq`, `IsWindowEnum.add_N`,
-  `IsWindowEnum.isPeriod_gap` -- proof of Proposition `prop:generic_period`:
+  `IsWindowEnum.periodic_gap` -- proof of Proposition `prop:generic_period`:
   every enumeration is the model sequence up to a translation of the index; it
   satisfies `p̃_s^{(i+N)} = p̃_s^{(i)} + D`; hence `N` is a period of its gap
   sequence, whether `D` divides `N` or not.
@@ -278,8 +278,9 @@ theorem IsWindowEnum.add_N {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s
 
 /-- Proof of Proposition `prop:generic_period`: `N` is a period of the gap sequence of every
 enumeration of the window, whether `D` divides `N` or not. -/
-theorem IsWindowEnum.isPeriod_gap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
-    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) : IsPeriod (fun i => s (i + 1) - s i) N := by
+theorem IsWindowEnum.periodic_gap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) :
+    0 < N ∧ Function.Periodic (fun i => s (i + 1) - s i) (N : ℤ) := by
   refine ⟨hs.N_pos, fun i => ?_⟩
   change s (i + N + 1) - s (i + N) = s (i + 1) - s i
   rw [add_right_comm, hs.add_N, hs.add_N]
@@ -385,13 +386,13 @@ private lemma add_mul_of_add {f : ℤ → ℤ} {a c : ℤ} (h : ∀ i, f (i + a)
 `σ N = L D`, and the multiplicity function is invariant under `σ`. -/
 theorem IsWindowEnum.sigma_of_period {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
     {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (L : ℕ)
-    (hL : IsPeriod (fun i => s (i + 1) - s i) L) :
+    (hL : Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ)) :
     ∃ σ : ℕ, σ * N = L * D ∧
       ∀ x : ZMod D, count_hits_unit D u r0 N (x + (σ : ZMod D)) = count_hits_unit D u r0 N x := by
   -- `c = s L − s 0 ≥ 0`, and `i ↦ s (i + L) − s i` is constant because its increments vanish
   set c : ℤ := s L - s 0 with hc
   have hc0 : 0 ≤ c := sub_nonneg.mpr (hs.mono (Int.natCast_nonneg L))
-  have hgap : ∀ j : ℤ, s (j + L + 1) - s (j + L) = s (j + 1) - s j := hL.2
+  have hgap : ∀ j : ℤ, s (j + L + 1) - s (j + L) = s (j + 1) - s j := hL
   have hstep : ∀ i : ℤ, s (i + L) = s i + c := by
     intro i
     induction i using Int.induction_on with

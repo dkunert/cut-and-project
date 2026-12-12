@@ -42,13 +42,16 @@ FILE_OF_SECTION = {
     "dichotomy": "Dichotomy.lean",
     "examples": "Examples.lean",
 }
-# line count and git blob hash of the three pinned files: Strip.lean as at tag v1.13;
-# Basic.lean and Irrational.lean as at tag v1.13 with four comment lines reworded on
-# 2026-12-11 (Basic.lean 2273; Irrational.lean 28, 538, 542), no line added or removed
+# line count and git blob hash of the three pinned files: the files as at tag v1.17, with
+# the definitions `IsPeriod` and `Irrational.IsGapPeriod` replaced by Mathlib's
+# `Function.Periodic` on 2026-12-12 (Basic.lean: 29 lines, namely 496-502 with the docstring
+# and the definition `HasPeriodLength`, and 22 single lines; Strip.lean: nine lines in
+# 411-433; Irrational.lean: 601-603, 624, 706 and 881); no line added or removed in any of
+# the three files
 PINNED = {
-    "Basic.lean": (2862, "01ff8e59e7f92bdfb1c91e688864c2efa549bf3e"),
-    "Irrational.lean": (896, "6edb2bebe37d194f9525fc907d7123ac7322199e"),
-    "Strip.lean": (863, "c60de394ee4bea9868ca9c4c466f480234306034"),
+    "Basic.lean": (2862, "1fd650f27aa45168b55a7c26a5f296ec284e0fdb"),
+    "Irrational.lean": (896, "50c7e8e38767b4ab674e5311d63fce0eb86212f8"),
+    "Strip.lean": (863, "3d387219a9b0bb012dedb1125a11387b6539a281"),
 }
 ALLOWED_AXIOMS = {"propext", "Classical.choice", "Quot.sound"}
 KEYWORD = re.compile(r"^(noncomputable )?(theorem|lemma|def|structure|instance)\b")

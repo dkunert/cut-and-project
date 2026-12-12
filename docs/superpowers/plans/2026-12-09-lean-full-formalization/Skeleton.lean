@@ -16,49 +16,38 @@ import CutAndProject.Irrational
 namespace CutAndProject
 
 -- @begin periods
-/-- Lemma `lem:minperiod_divides_periods` for integer sequences, in the vocabulary of
-`Basic.lean`. -/
-theorem hasPeriodLength_dvd_of_isPeriod {f : ℤ → ℤ} {L M : ℕ}
-    (hL : HasPeriodLength f L) (hM : IsPeriod f M) : L ∣ M := sorry
-
-/-- An integer sequence has at most one period length. -/
-theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
-    (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' := sorry
-
-/-- `IsPeriod` for sequences with values in an arbitrary type (used for real-valued gaps). -/
-def IsPeriodOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
-  0 < L ∧ ∀ i : ℤ, f (i + (L : ℤ)) = f i
-
 /-- `HasPeriodLength` (Definition `def:period` of the paper) for sequences with values in an
-arbitrary type. -/
+arbitrary type: `L` is a positive period of `f`, and no positive period of `f` is smaller. -/
 def HasPeriodLengthOf {γ : Type*} (f : ℤ → γ) (L : ℕ) : Prop :=
-  IsPeriodOf f L ∧ ∀ L' > 0, IsPeriodOf f L' → L ≤ L'
-
-/-- For an integer sequence, `IsPeriodOf` is `IsPeriod` (Definition `def:period`). -/
-lemma isPeriodOf_iff_isPeriod (f : ℤ → ℤ) (L : ℕ) : IsPeriodOf f L ↔ IsPeriod f L := Iff.rfl
+  (0 < L ∧ Function.Periodic f (L : ℤ)) ∧
+    ∀ L' : ℕ, 0 < L' → Function.Periodic f (L' : ℤ) → L ≤ L'
 
 /-- For an integer sequence, `HasPeriodLengthOf` is `HasPeriodLength` (Definition `def:period`). -/
 lemma hasPeriodLengthOf_iff_hasPeriodLength (f : ℤ → ℤ) (L : ℕ) :
     HasPeriodLengthOf f L ↔ HasPeriodLength f L := Iff.rfl
 
 /-- Proof of Lemma `lem:minperiod_divides_periods`: the integers `k` for which the index shift
-by `k` fixes the sequence form a subgroup of `ℤ`.  Every period `L` of the sequence is such a
-`k`, by the definition of `IsPeriodOf`. -/
+by `k` fixes the sequence, that is `Function.Periodic f k`, form a subgroup of `ℤ`. -/
 theorem exists_addSubgroup_shift_fixes {γ : Type*} (f : ℤ → γ) :
-    ∃ H : AddSubgroup ℤ, ∀ k : ℤ, k ∈ H ↔ ∀ i : ℤ, f (i + k) = f i := sorry
+    ∃ H : AddSubgroup ℤ, ∀ k : ℤ, k ∈ H ↔ Function.Periodic f k := sorry
 
 /-- **Lemma `lem:minperiod_divides_periods` of the paper.**  The minimal period of a sequence
 divides every period.  The values of the sequence may lie in an arbitrary type. -/
-theorem hasPeriodLengthOf_dvd_of_isPeriodOf {γ : Type*} {f : ℤ → γ} {L M : ℕ}
-    (hL : HasPeriodLengthOf f L) (hM : IsPeriodOf f M) : L ∣ M := sorry
+theorem hasPeriodLengthOf_dvd_of_periodic {γ : Type*} {f : ℤ → γ} {L M : ℕ}
+    (hL : HasPeriodLengthOf f L) (hM : Function.Periodic f (M : ℤ)) : L ∣ M := sorry
 
-/-- Shifting the index does not change the periods (any value type). -/
-lemma isPeriodOf_shift {γ : Type*} (f : ℤ → γ) (k : ℤ) (L : ℕ) :
-    IsPeriodOf (fun i => f (i + k)) L ↔ IsPeriodOf f L := sorry
+/-- Lemma `lem:minperiod_divides_periods` for integer sequences, in the vocabulary of
+`Basic.lean`. -/
+theorem hasPeriodLength_dvd_of_periodic {f : ℤ → ℤ} {L M : ℕ}
+    (hL : HasPeriodLength f L) (hM : Function.Periodic f (M : ℤ)) : L ∣ M := sorry
+
+/-- An integer sequence has at most one period length. -/
+theorem hasPeriodLength_unique {f : ℤ → ℤ} {L L' : ℕ}
+    (h : HasPeriodLength f L) (h' : HasPeriodLength f L') : L = L' := sorry
 
 /-- Applying an injective map to the values does not change the periods. -/
-lemma isPeriodOf_comp_injective {γ δ : Type*} {g : γ → δ} (hg : Function.Injective g)
-    (f : ℤ → γ) (L : ℕ) : IsPeriodOf (fun i => g (f i)) L ↔ IsPeriodOf f L := sorry
+lemma periodic_comp_injective {γ δ : Type*} {g : γ → δ} (hg : Function.Injective g)
+    (f : ℤ → γ) (c : ℤ) : Function.Periodic (fun i => g (f i)) c ↔ Function.Periodic f c := sorry
 
 /-- Applying an injective map to the values does not change the period length. -/
 lemma hasPeriodLengthOf_comp_injective {γ δ : Type*} {g : γ → δ} (hg : Function.Injective g)
@@ -157,8 +146,9 @@ theorem IsWindowEnum.add_N {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ} {s
 
 /-- Proof of Proposition `prop:generic_period`: `N` is a period of the gap sequence of every
 enumeration of the window, whether `D` divides `N` or not. -/
-theorem IsWindowEnum.isPeriod_gap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
-    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) : IsPeriod (fun i => s (i + 1) - s i) N := sorry
+theorem IsWindowEnum.periodic_gap {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
+    {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) :
+    0 < N ∧ Function.Periodic (fun i => s (i + 1) - s i) (N : ℤ) := sorry
 
 /-- A type whose fibres over `ℤ` are finite and have the cardinalities of the fibres of the
 sequence `t` can be enumerated along `t` (Section 2.4: "it therefore admits a nondecreasing
@@ -193,7 +183,7 @@ lemma eq_zero_of_count_hits_unit_invariant (D : ℕ) [NeZero D] (u : (ZMod D)ˣ)
 `σ N = L D`, and the multiplicity function is invariant under `σ`. -/
 theorem IsWindowEnum.sigma_of_period {D : ℕ} [NeZero D] {u : (ZMod D)ˣ} {r0 N : ℕ}
     {s : ℤ → ℤ} (hs : IsWindowEnum D u r0 N s) (L : ℕ)
-    (hL : IsPeriod (fun i => s (i + 1) - s i) L) :
+    (hL : Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ)) :
     ∃ σ : ℕ, σ * N = L * D ∧
       ∀ x : ZMod D, count_hits_unit D u r0 N (x + (σ : ZMod D)) = count_hits_unit D u r0 N x :=
   sorry
@@ -349,10 +339,11 @@ theorem ptilde_enumeration_eq_windowSeq (α β : ℕ) (h : Nat.Coprime α β)
 
 /-- Proof of Proposition `prop:generic_period`: `N = b + 1 − a` is a period of the gap
 sequence, whether `D` divides `N` or not. -/
-theorem isPeriod_gap_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
+theorem periodic_gap_levels (α β : ℕ) (h : Nat.Coprime α β) (a b : ℤ)
     (S : Set (ℤ × ℤ)) (hS : ∀ z, z ∈ S ↔ invariant α β z ∈ Finset.Icc a b)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ S}) (he : Monotone (fun i => ptilde α β (e i))) :
-    IsPeriod (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) (b + 1 - a).toNat := sorry
+    0 < (b + 1 - a).toNat ∧ Function.Periodic
+      (fun i => ptilde α β (e (i + 1)) - ptilde α β (e i)) ((b + 1 - a).toNat : ℤ) := sorry
 
 /-- The strip of Section 2 is the set of lattice points with level in `[−⌊ωβ⌋, ⌊ωα⌋]`
 (equation `eq:r_range`). -/
@@ -2075,8 +2066,8 @@ theorem dense_fract_orbit (a : ℝ) (ha : Irrational a) :
 `λ`, the sum `σ` of `λ` consecutive gaps does not depend on the start,
 `ℓ_{i+λ} − ℓ_i = ℓ_λ − ℓ_0` for all `i`.  This is a step of a proof by contradiction: by
 `Irrational.prop_irrational` the gap sequence has no period, so no `λ` satisfies `hp`. -/
-theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
-    (lam : ℕ) (hp : Irrational.IsGapPeriod a ω ha ha_pos hω lam) (i : ℤ) :
+theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω) (lam : ℕ)
+    (hp : 0 < lam ∧ Function.Periodic (Irrational.gap a ω ha ha_pos hω) (lam : ℤ)) (i : ℤ) :
     Irrational.ell a ω ha ha_pos hω (i + lam) - Irrational.ell a ω ha ha_pos hω i =
       Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0 := sorry
 
@@ -2085,7 +2076,7 @@ theorem ell_add_period_sub (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (h�
 contradiction: by `Irrational.prop_irrational` the gap sequence has no period, so no `λ`
 satisfies `hp`. -/
 theorem projectedSet_add_period (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
-    (lam : ℕ) (hp : Irrational.IsGapPeriod a ω ha ha_pos hω lam) :
+    (lam : ℕ) (hp : 0 < lam ∧ Function.Periodic (Irrational.gap a ω ha ha_pos hω) (lam : ℤ)) :
     0 < Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0 ∧
       (fun x => x + (Irrational.ell a ω ha ha_pos hω lam - Irrational.ell a ω ha ha_pos hω 0)) ''
         Irrational.projectedSet a ω = Irrational.projectedSet a ω := sorry
@@ -2114,14 +2105,14 @@ theorem sInternal_eq_zero_iff (a : ℝ) (ha : Irrational a) (v : ℤ × ℤ) :
 sequence of every increasing enumeration of the projected set has no period. -/
 theorem no_period_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_pos : 0 < a) (hω : 0 < ω)
     (s : ℤ → ℝ) (hs : StrictMono s) (hrange : Set.range s = Irrational.projectedSet a ω) :
-    ¬ ∃ L : ℕ, IsPeriodOf (fun i => s (i + 1) - s i) L := sorry
+    ¬ ∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ) := sorry
 
 /-- For rational slope, the gap sequence of every increasing enumeration of the projected
 set has a period (Corollary `cor:finite`, in the notation of Section 8). -/
 theorem exists_period_of_rational (a ω : ℝ) (ha : ¬ Irrational a) (ha_pos : 0 < a)
     (hω : 0 ≤ ω) (s : ℤ → ℝ) (hs : StrictMono s)
     (hrange : Set.range s = Irrational.projectedSet a ω) :
-    ∃ L : ℕ, IsPeriodOf (fun i => s (i + 1) - s i) L := sorry
+    ∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ) := sorry
 
 /-- For every positive slope the projected set has an increasing enumeration by `ℤ`. -/
 theorem exists_enumeration_projectedSet (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < ω) :
@@ -2137,14 +2128,15 @@ theorem exists_enumeration_acceptedSet (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < 
 `a` and `ω > 0`, the gap sequence has a finite period if and only if `a` is rational. -/
 theorem period_dichotomy (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < ω)
     (s : ℤ → ℝ) (hs : StrictMono s) (hrange : Set.range s = Irrational.projectedSet a ω) :
-    (∃ L : ℕ, IsPeriodOf (fun i => s (i + 1) - s i) L) ↔ ¬ Irrational a := sorry
+    (∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => s (i + 1) - s i) (L : ℤ)) ↔
+      ¬ Irrational a := sorry
 
 /-- **Remark `rem:dichotomy` (period dichotomy), multiset convention.** -/
 theorem period_dichotomy_multiset (a ω : ℝ) (ha_pos : 0 < a) (hω : 0 < ω)
     (e : ℤ ≃ {z : ℤ × ℤ // z ∈ Irrational.acceptedSet a ω})
     (he : Monotone (fun i => Irrational.tildeP a (e i))) :
-    (∃ L : ℕ, IsPeriodOf
-        (fun i => Irrational.tildeP a (e (i + 1)) - Irrational.tildeP a (e i)) L) ↔
+    (∃ L : ℕ, 0 < L ∧ Function.Periodic
+        (fun i => Irrational.tildeP a (e (i + 1)) - Irrational.tildeP a (e i)) (L : ℤ)) ↔
       ¬ Irrational a := sorry
 
 /-- Proposition `prop:irrational` for the Euclidean gap sequence. -/
@@ -2152,7 +2144,7 @@ theorem no_period_euclidean_of_irrational (a ω : ℝ) (ha : Irrational a) (ha_p
     (hω : 0 < ω) (g : ℤ → ℝ × ℝ) (hg : StrictMono (fun i => (g i).1))
     (hrange : Set.range g =
       (fun z : ℤ × ℤ => orthProjReal a (toPlane z)) '' Irrational.acceptedSet a ω) :
-    ¬ ∃ L : ℕ, IsPeriodOf (fun i => euclidDist (g (i + 1)) (g i)) L := sorry
+    ¬ ∃ L : ℕ, 0 < L ∧ Function.Periodic (fun i => euclidDist (g (i + 1)) (g i)) (L : ℤ) := sorry
 
 /-- An enumeration as in `no_period_euclidean_of_irrational` exists: for irrational slope
 the orthogonal projections of the accepted lattice points of Proposition `prop:irrational`

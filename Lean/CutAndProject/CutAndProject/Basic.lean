@@ -493,13 +493,13 @@ end Minimality
 
 
 /--
-Definition of a sequence having a period L.
+`L` is the period length of the sequence `s`: `L` is a positive period of `s`
+(`Function.Periodic s L`, Mathlib), and no positive period of `s` is smaller.
+This is Definition `def:period` of the paper.
 -/
-def IsPeriod (s : ℤ → ℤ) (L : ℕ) : Prop :=
-  L > 0 ∧ ∀ i : ℤ, s (i + (L : ℤ)) = s i
-
 def HasPeriodLength (s : ℤ → ℤ) (L : ℕ) : Prop :=
-  IsPeriod s L ∧ ∀ L' > 0, IsPeriod s L' → L ≤ L'
+  (0 < L ∧ Function.Periodic s (L : ℤ)) ∧
+    ∀ L' : ℕ, 0 < L' → Function.Periodic s (L' : ℤ) → L ≤ L'
 
 /--
 Abstract interface for the combinatorial residue model obtained by reducing
@@ -511,10 +511,10 @@ connection to the accepted lattice points of the strip. The instance
 -/
 class GeometricProjection (α β : ℕ) (ω : ℝ) (s : ℤ → ℤ) [NeZero (α ^ 2 + β ^ 2)] where
   N_pos : 0 < (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat
-  period_N : IsPeriod s (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat
+  period_N : 0 < (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat ∧ Function.Periodic s ((⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat : ℤ)
   period_degenerate : (α ^ 2 + β ^ 2) ∣ (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat → 
     HasPeriodLength s ((⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat / (α ^ 2 + β ^ 2))
-  sigma_of_period : ∀ L > 0, IsPeriod s L →
+  sigma_of_period : ∀ L : ℕ, 0 < L → Function.Periodic s (L : ℤ) →
     ∃ σ : ℕ, σ * (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat = L * (α ^ 2 + β ^ 2) ∧ 
     ∃ r0 : ℕ, ∀ x : ZMod (α ^ 2 + β ^ 2), count_hits (α ^ 2 + β ^ 2) r0 (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat (x + (σ : ZMod (α ^ 2 + β ^ 2))) = count_hits (α ^ 2 + β ^ 2) r0 (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat x
 
@@ -523,7 +523,7 @@ open GeometricProjection
 lemma generic_minimality (α β : ℕ) (ω : ℝ) (seq : ℤ → ℤ) [NeZero (α ^ 2 + β ^ 2)] [GeometricProjection α β ω seq] :
     let N := (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat
     let D := α ^ 2 + β ^ 2
-    ¬ (D ∣ N) → ∀ L > 0, IsPeriod seq L → N ≤ L := by
+    ¬ (D ∣ N) → ∀ L : ℕ, 0 < L → Function.Periodic seq (L : ℤ) → N ≤ L := by
   intro N D hdvd L hL_pos hL_period
   haveI hD : NeZero D := inferInstance
   have h_sigma := sigma_of_period (α:=α) (β:=β) (ω:=ω) (s:=seq) L hL_pos hL_period
@@ -649,9 +649,9 @@ lemma N_pos_concrete (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) : 0 < (⌊ω * �
 
 lemma period_N_concrete (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)] :
     let N := (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat
-    IsPeriod (difference_sequence α β ω) N := by
+    0 < N ∧ Function.Periodic (difference_sequence α β ω) (N : ℤ) := by
   intro N
-  unfold IsPeriod
+  unfold Function.Periodic
   constructor
   · exact N_pos_concrete α β ω h_ω
   · intro i
@@ -756,7 +756,7 @@ Then f(i+1) - f(i) = difference_sequence(i+L) - difference_sequence(i) = 0
 by periodicity. So f is constant = f(0).
 -/
 lemma sorted_shift_constant (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
-    (L : ℕ) (hL : IsPeriod (difference_sequence α β ω) L) (i : ℤ) :
+    (L : ℕ) (hL : Function.Periodic (difference_sequence α β ω) (L : ℤ)) (i : ℤ) :
     sorted_multiset α β ω (i + ↑L) - sorted_multiset α β ω i =
     sorted_multiset α β ω ↑L - sorted_multiset α β ω 0 := by
   -- f(i) := sorted_multiset(i + L) - sorted_multiset(i) is constant
@@ -766,7 +766,7 @@ lemma sorted_shift_constant (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
       sorted_multiset α β ω (j + 1 + ↑L) - sorted_multiset α β ω (j + 1) =
       sorted_multiset α β ω (j + ↑L) - sorted_multiset α β ω j := by
     intro j
-    have hper := hL.2 j
+    have hper := hL j
     simp only [difference_sequence] at hper
     have h1 : j + 1 + ↑L = j + ↑L + 1 := by ring
     rw [h1]; linarith
@@ -810,7 +810,7 @@ From sorted_multiset(i+N) = sorted_multiset(i) + D and
 sorted_multiset(i+L) = sorted_multiset(i) + σ, applied NL times both ways.
 -/
 lemma shift_times_N_eq (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)]
-    (L : ℕ) (hL : IsPeriod (difference_sequence α β ω) L) :
+    (L : ℕ) (hL : Function.Periodic (difference_sequence α β ω) (L : ℤ)) :
     let N := (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat
     let D := α ^ 2 + β ^ 2
     let σ := sorted_multiset α β ω ↑L - sorted_multiset α β ω 0
@@ -850,7 +850,7 @@ lemma shift_times_N_eq (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 
 Helper: the shift σ is nonneg (sorted_multiset is non-decreasing).
 -/
 lemma shift_nonneg (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)]
-    (L : ℕ) (hL_pos : 0 < L) (hL : IsPeriod (difference_sequence α β ω) L) :
+    (L : ℕ) (hL_pos : 0 < L) (hL : Function.Periodic (difference_sequence α β ω) (L : ℤ)) :
     0 ≤ sorted_multiset α β ω ↑L - sorted_multiset α β ω 0 := by
   -- N * σ = L * D with L, D, N > 0, so σ ≥ 0.
   set σ := sorted_multiset α β ω ↑L - sorted_multiset α β ω 0
@@ -914,14 +914,14 @@ to the untwisted proof with `difference_sequence_unit`/`sorted_multiset_unit`
 substituted. -/
 lemma sorted_shift_constant_unit (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
-    (L : ℕ) (hL : IsPeriod (difference_sequence_unit α β ω u) L) (i : ℤ) :
+    (L : ℕ) (hL : Function.Periodic (difference_sequence_unit α β ω u) (L : ℤ)) (i : ℤ) :
     sorted_multiset_unit α β ω u (i + ↑L) - sorted_multiset_unit α β ω u i =
     sorted_multiset_unit α β ω u ↑L - sorted_multiset_unit α β ω u 0 := by
   have h_step : ∀ j : ℤ,
       sorted_multiset_unit α β ω u (j + 1 + ↑L) - sorted_multiset_unit α β ω u (j + 1) =
       sorted_multiset_unit α β ω u (j + ↑L) - sorted_multiset_unit α β ω u j := by
     intro j
-    have hper := hL.2 j
+    have hper := hL j
     simp only [difference_sequence_unit] at hper
     have h1 : j + 1 + ↑L = j + ↑L + 1 := by ring
     rw [h1]; linarith
@@ -958,7 +958,7 @@ lemma sorted_shift_constant_unit (α β : ℕ) (ω : ℝ) [NeZero (α ^ 2 + β ^
 /-- Unit-aware analogue of `shift_times_N_eq`. -/
 lemma shift_times_N_eq_unit (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
-    (L : ℕ) (hL : IsPeriod (difference_sequence_unit α β ω u) L) :
+    (L : ℕ) (hL : Function.Periodic (difference_sequence_unit α β ω u) (L : ℤ)) :
     let N := (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat
     let D := α ^ 2 + β ^ 2
     let σ := sorted_multiset_unit α β ω u ↑L - sorted_multiset_unit α β ω u 0
@@ -991,7 +991,7 @@ lemma shift_times_N_eq_unit (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (
 /-- Unit-aware analogue of `shift_nonneg`. -/
 lemma shift_nonneg_unit (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
-    (L : ℕ) (hL_pos : 0 < L) (hL : IsPeriod (difference_sequence_unit α β ω u) L) :
+    (L : ℕ) (hL_pos : 0 < L) (hL : Function.Periodic (difference_sequence_unit α β ω u) (L : ℤ)) :
     0 ≤ sorted_multiset_unit α β ω u ↑L - sorted_multiset_unit α β ω u 0 := by
   set σ := sorted_multiset_unit α β ω u ↑L - sorted_multiset_unit α β ω u 0
   have hN_pos : (0 : ℤ) < ↑(⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat := by
@@ -1051,7 +1051,7 @@ Key residue shift: sorted_multiset((j+L)%N) ≡ sorted_multiset(j) + σ (mod D).
 -/
 lemma sorted_residue_shift (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)]
-    (L : ℕ) (hL : IsPeriod (difference_sequence α β ω) L) (j : ℕ) :
+    (L : ℕ) (hL : Function.Periodic (difference_sequence α β ω) (L : ℤ)) (j : ℕ) :
     let D := α ^ 2 + β ^ 2
     let σ_ℤ := sorted_multiset α β ω ↑L - sorted_multiset α β ω 0
     (sorted_multiset α β ω ↑((j + L) %
@@ -1315,7 +1315,7 @@ private lemma mod_add_inv (N L k : ℕ) (hN : 0 < N) (hk : k < N) :
 
 lemma count_hits_shift_invariant (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)]
-    (L : ℕ) (hL_pos : 0 < L) (hL : IsPeriod (difference_sequence α β ω) L) :
+    (L : ℕ) (hL_pos : 0 < L) (hL : Function.Periodic (difference_sequence α β ω) (L : ℤ)) :
     let N := (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat
     let D := α ^ 2 + β ^ 2
     let σ := (sorted_multiset α β ω ↑L - sorted_multiset α β ω 0).toNat
@@ -1382,7 +1382,7 @@ lemma count_hits_shift_invariant (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
 /-- Unit-aware analogue of `sorted_residue_shift`. -/
 lemma sorted_residue_shift_unit (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)] (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
-    (L : ℕ) (hL : IsPeriod (difference_sequence_unit α β ω u) L) (j : ℕ) :
+    (L : ℕ) (hL : Function.Periodic (difference_sequence_unit α β ω u) (L : ℤ)) (j : ℕ) :
     let D := α ^ 2 + β ^ 2
     let σ_ℤ := sorted_multiset_unit α β ω u ↑L - sorted_multiset_unit α β ω u 0
     (sorted_multiset_unit α β ω u ↑((j + L) %
@@ -1599,7 +1599,7 @@ lemma count_hits_eq_sorted_count_unit (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
 /-- Unit-aware analogue of `count_hits_shift_invariant`. -/
 lemma count_hits_shift_invariant_unit (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
     [NeZero (α ^ 2 + β ^ 2)] (u : (ZMod (α ^ 2 + β ^ 2))ˣ)
-    (L : ℕ) (hL_pos : 0 < L) (hL : IsPeriod (difference_sequence_unit α β ω u) L) :
+    (L : ℕ) (hL_pos : 0 < L) (hL : Function.Periodic (difference_sequence_unit α β ω u) (L : ℤ)) :
     let N := (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat
     let D := α ^ 2 + β ^ 2
     let σ := (sorted_multiset_unit α β ω u ↑L - sorted_multiset_unit α β ω u 0).toNat
@@ -1824,7 +1824,7 @@ private lemma sorted_multiset_add_q (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω)
     rw [hD_sub_cast]; push_cast; ring
 
 lemma sigma_of_period_concrete (α β : ℕ) (_h_coprime : Nat.Coprime α β) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)] :
-    ∀ L > 0, IsPeriod (difference_sequence α β ω) L →
+    ∀ L : ℕ, 0 < L → Function.Periodic (difference_sequence α β ω) (L : ℤ) →
     ∃ σ : ℕ, σ * (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat = L * (α ^ 2 + β ^ 2) ∧
     ∃ r0 : ℕ, ∀ x : ZMod (α ^ 2 + β ^ 2),
       count_hits (α ^ 2 + β ^ 2) r0 (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat (x + (σ : ZMod (α ^ 2 + β ^ 2))) = count_hits (α ^ 2 + β ^ 2) r0 (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat x := by
@@ -1860,7 +1860,7 @@ lemma period_degenerate_concrete (α β : ℕ) (h_coprime : Nat.Coprime α β) (
   have hN_pos : 0 < N := N_pos_concrete α β ω h_ω
   have hq_pos : 0 < q := Nat.div_pos (Nat.le_of_dvd hN_pos h_dvd) hD_pos
   constructor
-  · -- IsPeriod (difference_sequence α β ω) q
+  · -- `q` is a positive period
     constructor
     · exact hq_pos
     · intro i
@@ -1870,7 +1870,7 @@ lemma period_degenerate_concrete (α β : ℕ) (h_coprime : Nat.Coprime α β) (
       dsimp only at h1 h2
       have h3 : i + 1 + ↑q = i + ↑q + 1 := by ring
       rw [h3] at h1; linarith
-  · -- Minimality: ∀ L' > 0, IsPeriod → q ≤ L'
+  · -- Minimality: no positive period is smaller than `q`
     intro L' hL'_pos hL'_period
     have h_sigma := sigma_of_period_concrete α β h_coprime ω h_ω L' hL'_pos hL'_period
     rcases h_sigma with ⟨σ, h_eq, _⟩
@@ -2351,7 +2351,7 @@ private lemma difference_sequence_unit_eq_difference_sequence_of_dvd
 lemma period_N_unit_concrete (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ) :
     let N := (⌊ω * α⌋ + ⌊ω * β⌋ + 1).toNat
-    IsPeriod (difference_sequence_unit α β ω u) N := by
+    0 < N ∧ Function.Periodic (difference_sequence_unit α β ω u) (N : ℤ) := by
   intro N
   refine ⟨N_pos_concrete α β ω h_ω, ?_⟩
   intro i
@@ -2366,7 +2366,7 @@ lemma period_N_unit_concrete (α β : ℕ) (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero 
 lemma sigma_of_period_unit_concrete (α β : ℕ) (_h_coprime : Nat.Coprime α β)
     (ω : ℝ) (h_ω : 0 ≤ ω) [NeZero (α ^ 2 + β ^ 2)]
     (u : (ZMod (α ^ 2 + β ^ 2))ˣ) :
-    ∀ L > 0, IsPeriod (difference_sequence_unit α β ω u) L →
+    ∀ L : ℕ, 0 < L → Function.Periodic (difference_sequence_unit α β ω u) (L : ℤ) →
     ∃ σ : ℕ, σ * (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat = L * (α ^ 2 + β ^ 2) ∧
     ∃ r0 : ℕ, ∀ x : ZMod (α ^ 2 + β ^ 2),
       count_hits_unit (α ^ 2 + β ^ 2) u r0 (⌊ω * ↑α⌋ + ⌊ω * ↑β⌋ + 1).toNat
