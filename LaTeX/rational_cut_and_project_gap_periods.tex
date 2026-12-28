@@ -48,7 +48,7 @@ period length, set-valued period, multiplicity conventions,
 rational slope, residue classes, lattice projection,
 Lean~4 formalization}
 
-\date{December 11, 2026}
+\date{December 28, 2026}
 
 % amsart's \footnoterule has a non-zero net height (11pt - \footnotesep) that
 % TeX's page builder does not see, so a tightly filled page with footnotes
@@ -2477,6 +2477,32 @@ higher-dimensional Euclidean schemes as well) and asks when an aperiodic set of
 irrational slope is substitutional; the rational slope studied here is precisely the
 periodic case those results exclude.
 
+In the physics of quasicrystals, by contrast, the rational case is in regular
+use: a cut-and-project chain of rational slope serves as a \emph{periodic
+approximant} of a quasiperiodic one.  For a slope \(\tau = p/q\) in lowest
+terms with \(0 < \tau < 1\) and the half-open strip
+\(0 \le y - \tau x < 1 + \tau\), which has the width of the strip swept out
+by the unit square, Sire and
+Mosseri~\cite{SireMosseri1989, SireMosseri1990}, using coordinates introduced
+by Mosseri~\cite{Mosseri1988}, describe the chain as periodic with \(p+q\)
+sites per unit cell and write the lattice points of the strip as
+\(\ell h + k\,(q,p)\), where \(0 \le \ell < p+q\), \(k \in \mathbb{Z}\), and
+the generator \(h = (q',p') \in \mathbb{Z}^2\) satisfies \(p'q - pq' = 1\);
+the number \(\ell\) is the \emph{CO-number} of the
+point~\cite{SireMosseri1990}.  In the notation of the present paper, with
+\(\alpha = p\) and \(\beta = q\), these lattice points form the set
+\(\mathbf{C}_t\) of Section~\ref{subsec:offsets} for \(\omega = 1\) and
+\(-\alpha < t < 1 - \alpha\), so that \(N_t = \alpha + \beta\), and the
+CO-number of a lattice point is \(-r\).  For this window the decomposition
+into levels in Sections~\ref{subsec:step1} and~\ref{subsec:step2} is
+therefore the CO-numbering, and the multiplier \(m\) of
+Section~\ref{subsec:step4} is congruent modulo~\(D\) to \(-(qq' + pp')\), the
+negative of the \(\tilde{p}\)-value of the generator.  Since
+\(\alpha < \beta\) here, one has \(\alpha + \beta < D\), so that
+Corollary~\ref{cor:offset} gives the period \(\alpha + \beta\) in both
+conventions for this window, and the cases \(D \mid N_t\) and \(N_t \ge D\)
+arise only for wider windows (\(\omega > 1\)).
+
 To the author's knowledge, the specific minimal-period formula for
 the multiset gap sequence in the rational strip-projection model
 considered here does not appear explicitly in the standard
@@ -2704,6 +2730,15 @@ Yves Meyer,
 \emph{Algebraic Numbers and Harmonic Analysis},
 North-Holland, Amsterdam, 1972.
 
+\bibitem{Mosseri1988}
+R\'{e}my Mosseri,
+``Contribution to the Theory of Quasicrystal Approximants,''
+in \emph{Universalities in Condensed Matter},
+edited by R.\ Jullien, L.\ Peliti, R.\ Rammal, and N.\ Boccara,
+Springer Proceedings in Physics, vol.~32, Springer, Berlin, 1988, pp.~9--14.
+\textsc{doi}: \href{https://doi.org/10.1007/978-3-642-51005-2_3}%
+{10.1007/978-3-642-51005-2\_3}.
+
 \bibitem{Moura2021}
 Leonardo de Moura and Sebastian Ullrich,
 ``The Lean~4 theorem prover and programming language,''
@@ -2741,6 +2776,21 @@ Marjorie Senechal,
 \emph{Quasicrystals and Geometry},
 Cambridge University Press, 1995.
 ISBN: 978-0-521-37259-6.
+
+\bibitem{SireMosseri1989}
+Cl\'{e}ment Sire and R\'{e}my Mosseri,
+``Spectrum of 1D quasicrystals near the periodic chain,''
+\emph{Journal de Physique}, vol.~50, no.~24, pp.~3447--3461, 1989.
+\textsc{doi}: \href{https://doi.org/10.1051/jphys:0198900500240344700}%
+{10.1051/jphys:0198900500240344700}.
+
+\bibitem{SireMosseri1990}
+Cl\'{e}ment Sire and R\'{e}my Mosseri,
+``Excitation spectrum, extended states, gap closing: some exact results for
+codimension one quasicrystals,''
+\emph{Journal de Physique}, vol.~51, no.~15, pp.~1569--1583, 1990.
+\textsc{doi}: \href{https://doi.org/10.1051/jphys:0199000510150156900}%
+{10.1051/jphys:0199000510150156900}.
 
 \bibitem{ThreeGap}
 Vera T.\ S\'{o}s,
